@@ -1,0 +1,17 @@
+[package]
+name = "prohori_database"
+description = "SQLite metadata store: migrations and scan history. Stores metadata only, never file contents."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+prohori_core.workspace = true
+rusqlite.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

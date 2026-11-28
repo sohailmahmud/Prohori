@@ -1,0 +1,33 @@
+# Platform Support
+
+| Platform | Build | Tests | Status |
+|---|---|---|---|
+| Linux x64 (Ubuntu 24.04) | `flutter build linux --release` ✅ | Rust ✅, Flutter ✅, integration ✅ (xvfb) | **Verified** |
+| macOS | Scaffolded (`apps/desktop/macos`, cargokit podspec) | Not run | **Unverified** |
+| Windows 10/11 | Scaffolded (`apps/desktop/windows`, cargokit CMake) | Not run | **Unverified** |
+
+Cross-platform support is not claimed until each platform's CI job passes.
+
+## Behaviour by platform
+
+| Capability | Linux / macOS | Windows |
+|---|---|---|
+| No-follow metadata | `lstat` via `DirEntry::metadata` | Find data via `DirEntry::metadata` (no follow) |
+| Symlinks | Counted, never entered | Counted, never entered |
+| Reparse points (junctions, mount points) | n/a | Detected by `FILE_ATTRIBUTE_REPARSE_POINT`, not entered (**unverified**) |
+| Mount boundary | `st_dev` comparison | **Not implemented.** Needs a volume-serial adapter |
+| Allocated size | `st_blocks × 512` | **Not reported** (`GetCompressedFileSizeW` planned) |
+| Hard-link dedupe | `(st_dev, st_ino)` when `nlink > 1` | **Not implemented** (file index via handle planned) |
+| Data directory | XDG data home (`~/.local/share/dev.prohori.prohori`), `~/Library/Application Support/…` on macOS | `%APPDATA%\…` via `path_provider` |
+
+## macOS notes
+
+TCC protects folders such as Desktop, Documents and Downloads. Scanning them may produce
+permission-denied issues until the user grants access. Prohori reports these rather than
+implying access. App Sandbox entitlements for user-selected folders must be reviewed before
+distribution. The only entitlement added is `com.apple.security.files.user-selected.read-only`, which the folder picker needs. Read-only matches this milestone. Not yet verified on a Mac.
+
+## Linux notes
+
+Requires GTK 3. Respect XDG conventions. System-owned paths are scanned only if the user
+selects them and has read access.

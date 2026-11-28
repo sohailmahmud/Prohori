@@ -1,0 +1,25 @@
+[package]
+name = "prohori_bridge"
+description = "Typed Dart/Rust bridge (flutter_rust_bridge) exposing the Prohori engine to the desktop UI."
+version.workspace = true
+# flutter_rust_bridge generated code targets edition 2021 (`#[no_mangle]` without `unsafe(...)`).
+edition = "2021"
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+prohori_core.workspace = true
+prohori_filesystem.workspace = true
+prohori_scanner.workspace = true
+prohori_database.workspace = true
+anyhow.workspace = true
+flutter_rust_bridge = "=2.13.0"
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
