@@ -75,6 +75,10 @@ class SettingsPage extends StatelessWidget {
                 'Interrupted scans recovered at start',
                 '${info.interruptedScansRecovered}',
               ),
+              _row(
+                'Interrupted detections recovered at start',
+                '${info.interruptedDiscoveriesRecovered}',
+              ),
             ],
           ),
         ),

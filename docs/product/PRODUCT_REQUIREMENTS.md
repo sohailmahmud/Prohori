@@ -23,17 +23,18 @@ component allowed to validate or mutate the filesystem. See
 
 | ID | Requirement | Status |
 |---|---|---|
-| FR-01 | Application discovery (Claude Code, Cursor, Codex first) | Planned, Phase 2 |
+| FR-01 | Application discovery: Claude Code, Cursor, Codex; standard paths per OS; env-var overrides; versions where derivable; confidence; inaccessible/link locations reported; links never followed | **Done** (Linux verified; macOS/Windows path logic unit-tested only). Custom user-added paths: Planned |
 | FR-02 | Storage scanning: user-selected directory, streaming, bounded concurrency, progress, cancellation, partial results, permission/vanished handling, logical + allocated size, no symlink/reparse/mount crossing | **Done** (Linux); Windows reparse handling Unverified; Windows allocated size not reported yet |
 | FR-03 | Storage analysis: largest files and directories, top-level breakdown | **Done** |
-| FR-03 | Aggregation by application / category; duplicate detection | Planned (needs FR-01) |
+| FR-03 | Aggregation by application and classification | **Done** |
+| FR-03 | Duplicate detection | Planned |
 | FR-04 | Dashboard: total analysed, recent scans | **Done** |
-| FR-04 | Reclaimable / protected / unknown split | Planned. Shown as explicitly unavailable, never estimated |
+| FR-04 | Reclaimable / needs review / protected / unknown split | **Done** for detected tools' data, from the latest completed detection |
 | FR-04 | Storage trends | Planned, Phase 5 |
 | FR-05 | Cleanup preview | Planned, Phase 3 |
 | FR-06 | Cleanup execution with revalidation | Planned, Phase 3 |
 | FR-07 | Quarantine and restore | Planned, Phase 3 |
-| FR-08 | History: scan sessions, errors | **Done** (scans). Cleanup/quarantine history Planned |
+| FR-08 | History: scan sessions, errors, detection runs | **Done**. Cleanup/quarantine history Planned |
 | FR-09 | Rules and scheduled scans | Planned, Phase 5 |
 
 ## Milestone 01 acceptance
@@ -51,3 +52,13 @@ read-only behaviour.
 Cloud sync/accounts, remote management, registry cleaning, uninstallation, autonomous cleanup,
 automatic deletion of AI conversation history or local models, direct deletion of Docker's
 internal storage.
+
+## Phase 2 acceptance
+
+> Detect Claude Code, Cursor and OpenAI Codex. Classify every resource with an explanation,
+> using versioned manifests and protected-data policies.
+
+**Met on Linux.** Evidence: `crates/prohori_discovery/tests/detectors.rs` (layouts, overrides,
+links, per-OS paths), `prohori_classifier` exhaustive guard tests, engine tests (classify,
+measure, persist, cancel, recover), `integration_test/discovery_flow_test.dart` (real app against a
+fake home). Evidence sources: [`DETECTORS.md`](DETECTORS.md).

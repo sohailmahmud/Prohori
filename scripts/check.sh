@@ -17,11 +17,24 @@ echo "== Flutter: analyze"; flutter analyze
 echo "== Flutter: tests";   flutter test
 
 if [[ "${1:-}" == "--integration" ]]; then
-  echo "== Integration (real engine, synthetic fixtures)"
-  if [[ "$(uname)" == "Linux" && -z "${DISPLAY:-}" ]]; then
-    xvfb-run -a flutter test integration_test -d linux
-  else
-    flutter test integration_test -d "$(uname | tr '[:upper:]' '[:lower:]' | sed 's/darwin/macos/')"
-  fi
+  if [[ "$(uname)" == "Linux" ]]; then device=linux; elif [[ "$(uname)" == "Darwin" ]]; then device=macos; else device=windows; fi
+  run() { if [[ "$device" == "linux" && -z "${DISPLAY:-}" ]]; then xvfb-run -a "$@"; else "$@"; fi; }
+
+  echo "== Integration: scan (real engine, synthetic fixtures)"
+  run flutter test integration_test/scan_flow_test.dart -d "$device"
+
+  # Detection reads $HOME. Run it against a disposable fake home only; the test
+  # refuses to run otherwise. Toolchain locations are pinned to the real home.
+  echo "== Integration: detection (fake HOME)"
+  real_home="$HOME"
+  fake_home="$(mktemp -d -t prohori-fake-home.XXXXXX)"
+  trap 'rm -rf "$fake_home"' EXIT
+  run env HOME="$fake_home" \
+    GIT_CONFIG_GLOBAL="${GIT_CONFIG_GLOBAL:-$real_home/.gitconfig}" \
+    PUB_CACHE="${PUB_CACHE:-$real_home/.pub-cache}" \
+    CARGO_HOME="${CARGO_HOME:-$real_home/.cargo}" \
+    RUSTUP_HOME="${RUSTUP_HOME:-$real_home/.rustup}" \
+    XDG_CONFIG_HOME= XDG_DATA_HOME= XDG_CACHE_HOME= CLAUDE_CONFIG_DIR= CODEX_HOME= \
+    flutter test integration_test/discovery_flow_test.dart -d "$device"
 fi
 echo "All checks passed."

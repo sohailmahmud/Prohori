@@ -611,10 +611,22 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "flutter_rust_bridge",
+ "prohori_classifier",
  "prohori_core",
  "prohori_database",
+ "prohori_discovery",
  "prohori_filesystem",
+ "prohori_platform",
  "prohori_scanner",
+ "tempfile",
+]
+
+[[package]]
+name = "prohori_classifier"
+version = "0.1.0"
+dependencies = [
+ "prohori_core",
+ "prohori_filesystem",
  "tempfile",
 ]
 
@@ -635,12 +647,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "prohori_discovery"
+version = "0.1.0"
+dependencies = [
+ "prohori_core",
+ "prohori_filesystem",
+ "prohori_platform",
+ "tempfile",
+]
+
+[[package]]
 name = "prohori_filesystem"
 version = "0.1.0"
 dependencies = [
  "prohori_core",
  "tempfile",
 ]
+
+[[package]]
+name = "prohori_platform"
+version = "0.1.0"
 
 [[package]]
 name = "prohori_scanner"

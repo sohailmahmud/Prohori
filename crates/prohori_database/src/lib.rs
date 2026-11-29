@@ -4,6 +4,7 @@
 //! filesystem change: later cleanup phases must revalidate against the live
 //! filesystem before any mutation.
 
+mod discovery;
 mod migrations;
 mod scans;
 
@@ -12,6 +13,7 @@ use std::path::Path;
 use prohori_core::{ProhoriError, Result};
 use rusqlite::Connection;
 
+pub use discovery::DiscoveryRunRow;
 pub use migrations::{LATEST_VERSION, current_version};
 pub use scans::{ScanSessionRow, load_report};
 

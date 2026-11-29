@@ -8,9 +8,10 @@ using their disk: AI coding agents, build systems, dependency caches, containers
 models. Over time it will help them reclaim space safely, with no guessing about what is
 safe to remove.
 
-> **Current status: Milestone 01 (read-only foundation).** Prohori can scan a folder you
-> choose and report exactly what is using space. It **cannot modify, move or delete
-> anything**: there is no cleanup code in this build. See [Status](#status).
+> **Current status: Phase 2 (read-only detection).** Prohori scans folders you choose, and
+> detects Claude Code, Cursor and OpenAI Codex. It explains what each stores and classifies
+> every location as Protected, Unknown, Needs review or Verified disposable, citing its evidence.
+> It **cannot modify, move or delete anything**: there is no cleanup code in this build.
 
 ## Principles
 
@@ -32,7 +33,9 @@ phases) · unknown data is never cleanup-eligible. The full brief is in
 | SQLite scan history, migrations, interrupted-scan recovery | Implemented, tested |
 | Overview dashboard (measured values only) | Implemented, tested |
 | macOS and Windows builds | Scaffolded, **not yet built or verified** |
-| Detectors (Claude Code, Cursor, Codex), classification | Planned, Phase 2 |
+| Detectors: Claude Code, Cursor, Codex ([evidence](docs/product/DETECTORS.md)) | Implemented, tested (Linux); macOS/Windows paths unit-tested only |
+| Classifier safety guards (monotonic, authoritative) | Implemented, tested |
+| Applications page; Overview reclaimable / review / protected / unknown | Implemented, tested (Linux) |
 | Cleanup preview, approval, quarantine, restore | Planned, Phase 3 |
 | Ecosystem detectors, insights, scheduling | Planned, Phases 4–5 |
 
@@ -49,6 +52,9 @@ apps/desktop/            Flutter desktop app (UI only; no filesystem mutation)
 crates/
   prohori_core/          contracts: options, progress, reports, errors, cancellation
   prohori_filesystem/    root validation, no-follow metadata, platform adapters
+  prohori_platform/      home / XDG / AppData / Library resolution (injectable env)
+  prohori_discovery/     detector contract, rule engine, built-in detectors
+  prohori_classifier/    authoritative safety guards
   prohori_analyzer/      bounded top-N aggregation
   prohori_scanner/       read-only traversal engine
   prohori_database/      SQLite migrations and scan history
@@ -83,7 +89,8 @@ cd apps/desktop && flutter_rust_bridge_codegen generate
 
 ```bash
 scripts/check.sh                 # fmt, clippy, Rust tests, codegen drift, Dart analyze/tests
-scripts/check.sh --integration   # + end-to-end test with the real engine (xvfb on Linux)
+scripts/check.sh --integration   # + end-to-end tests with the real engine (xvfb on Linux);
+                                 #   detection runs against a temporary fake HOME
 ```
 
 Tests only ever use synthetic fixtures in temporary directories.

@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1594327138;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1989515583;
 
 // Section: executor
 
@@ -47,6 +47,36 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
+fn wire__crate__api__discovery__cancel_discovery_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "cancel_discovery",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_run_id = <i64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::discovery::cancel_discovery(api_run_id))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__scan__cancel_scan_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -175,6 +205,40 @@ fn wire__crate__api__scan__init_engine_impl(
         },
     )
 }
+fn wire__crate__api__discovery__latest_discovery_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "latest_discovery",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok = crate::api::discovery::latest_discovery()?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__scan__list_scans_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -245,6 +309,44 @@ fn wire__crate__api__scan__load_scan_impl(
         },
     )
 }
+fn wire__crate__api__discovery__start_discovery_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "start_discovery",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_sink = <StreamSink<
+                crate::api::discovery::DiscoveryEvent,
+                flutter_rust_bridge::for_generated::SseCodec,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || {
+                        let output_ok = crate::api::discovery::start_discovery(api_sink)?;
+                        std::result::Result::Ok(output_ok)
+                    })(),
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__scan__start_scan_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -296,6 +398,19 @@ impl SseDecode for flutter_rust_bridge::for_generated::anyhow::Error {
 }
 
 impl SseDecode
+    for StreamSink<
+        crate::api::discovery::DiscoveryEvent,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return StreamSink::deserialize(inner);
+    }
+}
+
+impl SseDecode
     for StreamSink<crate::api::scan::ScanEvent, flutter_rust_bridge::for_generated::SseCodec>
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -320,6 +435,140 @@ impl SseDecode for bool {
     }
 }
 
+impl SseDecode for crate::api::discovery::ClassificationDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::discovery::ClassificationDto::Protected,
+            1 => crate::api::discovery::ClassificationDto::Unknown,
+            2 => crate::api::discovery::ClassificationDto::ReviewRequired,
+            3 => crate::api::discovery::ClassificationDto::VerifiedDisposable,
+            _ => unreachable!("Invalid variant for ClassificationDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::discovery::ClassificationTotalsDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_protected = <i64>::sse_decode(deserializer);
+        let mut var_unknown = <i64>::sse_decode(deserializer);
+        let mut var_reviewRequired = <i64>::sse_decode(deserializer);
+        let mut var_verifiedDisposable = <i64>::sse_decode(deserializer);
+        let mut var_total = <i64>::sse_decode(deserializer);
+        return crate::api::discovery::ClassificationTotalsDto {
+            protected: var_protected,
+            unknown: var_unknown,
+            review_required: var_reviewRequired,
+            verified_disposable: var_verifiedDisposable,
+            total: var_total,
+        };
+    }
+}
+
+impl SseDecode for crate::api::discovery::ConfidenceDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::discovery::ConfidenceDto::Low,
+            1 => crate::api::discovery::ConfidenceDto::Medium,
+            2 => crate::api::discovery::ConfidenceDto::High,
+            _ => unreachable!("Invalid variant for ConfidenceDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::discovery::DiscoveredAppDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_detectorId = <String>::sse_decode(deserializer);
+        let mut var_displayName = <String>::sse_decode(deserializer);
+        let mut var_detectorVersion = <String>::sse_decode(deserializer);
+        let mut var_confidence = <crate::api::discovery::ConfidenceDto>::sse_decode(deserializer);
+        let mut var_appVersions = <Vec<String>>::sse_decode(deserializer);
+        let mut var_locations = <Vec<crate::api::discovery::LocationDto>>::sse_decode(deserializer);
+        let mut var_resources = <Vec<crate::api::discovery::ResourceDto>>::sse_decode(deserializer);
+        let mut var_notes = <Vec<String>>::sse_decode(deserializer);
+        let mut var_totals =
+            <crate::api::discovery::ClassificationTotalsDto>::sse_decode(deserializer);
+        return crate::api::discovery::DiscoveredAppDto {
+            detector_id: var_detectorId,
+            display_name: var_displayName,
+            detector_version: var_detectorVersion,
+            confidence: var_confidence,
+            app_versions: var_appVersions,
+            locations: var_locations,
+            resources: var_resources,
+            notes: var_notes,
+            totals: var_totals,
+        };
+    }
+}
+
+impl SseDecode for crate::api::discovery::DiscoveryEvent {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_kind = <crate::api::discovery::DiscoveryEventKind>::sse_decode(deserializer);
+        let mut var_runId = <i64>::sse_decode(deserializer);
+        let mut var_done = <u32>::sse_decode(deserializer);
+        let mut var_total = <u32>::sse_decode(deserializer);
+        let mut var_currentPath = <Option<String>>::sse_decode(deserializer);
+        let mut var_report =
+            <Option<crate::api::discovery::DiscoveryReportDto>>::sse_decode(deserializer);
+        let mut var_error = <Option<String>>::sse_decode(deserializer);
+        let mut var_persistenceWarning = <Option<String>>::sse_decode(deserializer);
+        return crate::api::discovery::DiscoveryEvent {
+            kind: var_kind,
+            run_id: var_runId,
+            done: var_done,
+            total: var_total,
+            current_path: var_currentPath,
+            report: var_report,
+            error: var_error,
+            persistence_warning: var_persistenceWarning,
+        };
+    }
+}
+
+impl SseDecode for crate::api::discovery::DiscoveryEventKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::discovery::DiscoveryEventKind::Started,
+            1 => crate::api::discovery::DiscoveryEventKind::Progress,
+            2 => crate::api::discovery::DiscoveryEventKind::Completed,
+            3 => crate::api::discovery::DiscoveryEventKind::Failed,
+            _ => unreachable!("Invalid variant for DiscoveryEventKind: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::discovery::DiscoveryReportDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_runId = <i64>::sse_decode(deserializer);
+        let mut var_status = <crate::api::scan::ScanStatusDto>::sse_decode(deserializer);
+        let mut var_os = <String>::sse_decode(deserializer);
+        let mut var_startedAtMs = <i64>::sse_decode(deserializer);
+        let mut var_durationMs = <i64>::sse_decode(deserializer);
+        let mut var_apps = <Vec<crate::api::discovery::DiscoveredAppDto>>::sse_decode(deserializer);
+        let mut var_totals =
+            <crate::api::discovery::ClassificationTotalsDto>::sse_decode(deserializer);
+        return crate::api::discovery::DiscoveryReportDto {
+            run_id: var_runId,
+            status: var_status,
+            os: var_os,
+            started_at_ms: var_startedAtMs,
+            duration_ms: var_durationMs,
+            apps: var_apps,
+            totals: var_totals,
+        };
+    }
+}
+
 impl SseDecode for crate::api::scan::EngineInfo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -327,12 +576,14 @@ impl SseDecode for crate::api::scan::EngineInfo {
         let mut var_schemaVersion = <i64>::sse_decode(deserializer);
         let mut var_databasePath = <String>::sse_decode(deserializer);
         let mut var_interruptedScansRecovered = <u32>::sse_decode(deserializer);
+        let mut var_interruptedDiscoveriesRecovered = <u32>::sse_decode(deserializer);
         let mut var_allocatedSizeSupported = <bool>::sse_decode(deserializer);
         return crate::api::scan::EngineInfo {
             engine_version: var_engineVersion,
             schema_version: var_schemaVersion,
             database_path: var_databasePath,
             interrupted_scans_recovered: var_interruptedScansRecovered,
+            interrupted_discoveries_recovered: var_interruptedDiscoveriesRecovered,
             allocated_size_supported: var_allocatedSizeSupported,
         };
     }
@@ -372,6 +623,19 @@ impl SseDecode for crate::api::scan::EntrySummaryDto {
     }
 }
 
+impl SseDecode for crate::api::discovery::EvidenceKindDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::discovery::EvidenceKindDto::OfficialDocumentation,
+            1 => crate::api::discovery::EvidenceKindDto::CommunityReport,
+            2 => crate::api::discovery::EvidenceKindDto::ProhoriPolicy,
+            _ => unreachable!("Invalid variant for EvidenceKindDto: {}", inner),
+        };
+    }
+}
+
 impl SseDecode for i32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -401,6 +665,32 @@ impl SseDecode for crate::api::scan::IssueKindDto {
     }
 }
 
+impl SseDecode for Vec<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<String>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::discovery::DiscoveredAppDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::discovery::DiscoveredAppDto>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::scan::EntrySummaryDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -415,6 +705,20 @@ impl SseDecode for Vec<crate::api::scan::EntrySummaryDto> {
     }
 }
 
+impl SseDecode for Vec<crate::api::discovery::LocationDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::discovery::LocationDto>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -422,6 +726,20 @@ impl SseDecode for Vec<u8> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<u8>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::discovery::ResourceDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::discovery::ResourceDto>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -451,11 +769,54 @@ impl SseDecode for Vec<crate::api::scan::ScanSessionDto> {
     }
 }
 
+impl SseDecode for crate::api::discovery::LocationDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_label = <String>::sse_decode(deserializer);
+        let mut var_path = <String>::sse_decode(deserializer);
+        let mut var_status = <crate::api::discovery::LocationStatusDto>::sse_decode(deserializer);
+        let mut var_detail = <Option<String>>::sse_decode(deserializer);
+        return crate::api::discovery::LocationDto {
+            label: var_label,
+            path: var_path,
+            status: var_status,
+            detail: var_detail,
+        };
+    }
+}
+
+impl SseDecode for crate::api::discovery::LocationStatusDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::discovery::LocationStatusDto::Present,
+            1 => crate::api::discovery::LocationStatusDto::Missing,
+            2 => crate::api::discovery::LocationStatusDto::NotInspected,
+            3 => crate::api::discovery::LocationStatusDto::Inaccessible,
+            _ => unreachable!("Invalid variant for LocationStatusDto: {}", inner),
+        };
+    }
+}
+
 impl SseDecode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<String>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::discovery::DiscoveryReportDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::discovery::DiscoveryReportDto>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -505,6 +866,81 @@ impl SseDecode for Option<u32> {
         } else {
             return None;
         }
+    }
+}
+
+impl SseDecode for crate::api::discovery::ResourceCategoryDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::discovery::ResourceCategoryDto::Credentials,
+            1 => crate::api::discovery::ResourceCategoryDto::Configuration,
+            2 => crate::api::discovery::ResourceCategoryDto::AiSessions,
+            3 => crate::api::discovery::ResourceCategoryDto::UserContent,
+            4 => crate::api::discovery::ResourceCategoryDto::Extensions,
+            5 => crate::api::discovery::ResourceCategoryDto::Installation,
+            6 => crate::api::discovery::ResourceCategoryDto::Logs,
+            7 => crate::api::discovery::ResourceCategoryDto::Cache,
+            8 => crate::api::discovery::ResourceCategoryDto::ApplicationState,
+            9 => crate::api::discovery::ResourceCategoryDto::Unrecognized,
+            _ => unreachable!("Invalid variant for ResourceCategoryDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::discovery::ResourceDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_path = <String>::sse_decode(deserializer);
+        let mut var_kind = <crate::api::scan::EntryKindDto>::sse_decode(deserializer);
+        let mut var_category =
+            <crate::api::discovery::ResourceCategoryDto>::sse_decode(deserializer);
+        let mut var_classification =
+            <crate::api::discovery::ClassificationDto>::sse_decode(deserializer);
+        let mut var_risk = <crate::api::discovery::RiskLevelDto>::sse_decode(deserializer);
+        let mut var_confidence = <crate::api::discovery::ConfidenceDto>::sse_decode(deserializer);
+        let mut var_evidenceKind =
+            <crate::api::discovery::EvidenceKindDto>::sse_decode(deserializer);
+        let mut var_evidenceSummary = <String>::sse_decode(deserializer);
+        let mut var_sourceUrl = <Option<String>>::sse_decode(deserializer);
+        let mut var_policyNotes = <Vec<String>>::sse_decode(deserializer);
+        let mut var_logicalBytes = <i64>::sse_decode(deserializer);
+        let mut var_allocatedBytes = <Option<i64>>::sse_decode(deserializer);
+        let mut var_fileCount = <i64>::sse_decode(deserializer);
+        let mut var_measuredComplete = <bool>::sse_decode(deserializer);
+        let mut var_cleanupEligible = <bool>::sse_decode(deserializer);
+        return crate::api::discovery::ResourceDto {
+            path: var_path,
+            kind: var_kind,
+            category: var_category,
+            classification: var_classification,
+            risk: var_risk,
+            confidence: var_confidence,
+            evidence_kind: var_evidenceKind,
+            evidence_summary: var_evidenceSummary,
+            source_url: var_sourceUrl,
+            policy_notes: var_policyNotes,
+            logical_bytes: var_logicalBytes,
+            allocated_bytes: var_allocatedBytes,
+            file_count: var_fileCount,
+            measured_complete: var_measuredComplete,
+            cleanup_eligible: var_cleanupEligible,
+        };
+    }
+}
+
+impl SseDecode for crate::api::discovery::RiskLevelDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::discovery::RiskLevelDto::Low,
+            1 => crate::api::discovery::RiskLevelDto::Medium,
+            2 => crate::api::discovery::RiskLevelDto::High,
+            3 => crate::api::discovery::RiskLevelDto::Critical,
+            _ => unreachable!("Invalid variant for RiskLevelDto: {}", inner),
+        };
     }
 }
 
@@ -715,11 +1151,13 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        3 => wire__crate__api__scan__init_app_impl(port, ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__scan__init_engine_impl(port, ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__scan__list_scans_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__scan__load_scan_impl(port, ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__scan__start_scan_impl(port, ptr, rust_vec_len, data_len),
+        4 => wire__crate__api__scan__init_app_impl(port, ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__scan__init_engine_impl(port, ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__discovery__latest_discovery_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__scan__list_scans_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__scan__load_scan_impl(port, ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__discovery__start_discovery_impl(port, ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__scan__start_scan_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -732,14 +1170,188 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__api__scan__cancel_scan_impl(ptr, rust_vec_len, data_len),
-        2 => wire__crate__api__scan__default_scan_concurrency_impl(ptr, rust_vec_len, data_len),
+        1 => wire__crate__api__discovery__cancel_discovery_impl(ptr, rust_vec_len, data_len),
+        2 => wire__crate__api__scan__cancel_scan_impl(ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__scan__default_scan_concurrency_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
 
 // Section: rust2dart
 
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::discovery::ClassificationDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Protected => 0.into_dart(),
+            Self::Unknown => 1.into_dart(),
+            Self::ReviewRequired => 2.into_dart(),
+            Self::VerifiedDisposable => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::discovery::ClassificationDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::discovery::ClassificationDto>
+    for crate::api::discovery::ClassificationDto
+{
+    fn into_into_dart(self) -> crate::api::discovery::ClassificationDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::discovery::ClassificationTotalsDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.protected.into_into_dart().into_dart(),
+            self.unknown.into_into_dart().into_dart(),
+            self.review_required.into_into_dart().into_dart(),
+            self.verified_disposable.into_into_dart().into_dart(),
+            self.total.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::discovery::ClassificationTotalsDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::discovery::ClassificationTotalsDto>
+    for crate::api::discovery::ClassificationTotalsDto
+{
+    fn into_into_dart(self) -> crate::api::discovery::ClassificationTotalsDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::discovery::ConfidenceDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Low => 0.into_dart(),
+            Self::Medium => 1.into_dart(),
+            Self::High => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::discovery::ConfidenceDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::discovery::ConfidenceDto>
+    for crate::api::discovery::ConfidenceDto
+{
+    fn into_into_dart(self) -> crate::api::discovery::ConfidenceDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::discovery::DiscoveredAppDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.detector_id.into_into_dart().into_dart(),
+            self.display_name.into_into_dart().into_dart(),
+            self.detector_version.into_into_dart().into_dart(),
+            self.confidence.into_into_dart().into_dart(),
+            self.app_versions.into_into_dart().into_dart(),
+            self.locations.into_into_dart().into_dart(),
+            self.resources.into_into_dart().into_dart(),
+            self.notes.into_into_dart().into_dart(),
+            self.totals.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::discovery::DiscoveredAppDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::discovery::DiscoveredAppDto>
+    for crate::api::discovery::DiscoveredAppDto
+{
+    fn into_into_dart(self) -> crate::api::discovery::DiscoveredAppDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::discovery::DiscoveryEvent {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.kind.into_into_dart().into_dart(),
+            self.run_id.into_into_dart().into_dart(),
+            self.done.into_into_dart().into_dart(),
+            self.total.into_into_dart().into_dart(),
+            self.current_path.into_into_dart().into_dart(),
+            self.report.into_into_dart().into_dart(),
+            self.error.into_into_dart().into_dart(),
+            self.persistence_warning.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::discovery::DiscoveryEvent
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::discovery::DiscoveryEvent>
+    for crate::api::discovery::DiscoveryEvent
+{
+    fn into_into_dart(self) -> crate::api::discovery::DiscoveryEvent {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::discovery::DiscoveryEventKind {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Started => 0.into_dart(),
+            Self::Progress => 1.into_dart(),
+            Self::Completed => 2.into_dart(),
+            Self::Failed => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::discovery::DiscoveryEventKind
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::discovery::DiscoveryEventKind>
+    for crate::api::discovery::DiscoveryEventKind
+{
+    fn into_into_dart(self) -> crate::api::discovery::DiscoveryEventKind {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::discovery::DiscoveryReportDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.run_id.into_into_dart().into_dart(),
+            self.status.into_into_dart().into_dart(),
+            self.os.into_into_dart().into_dart(),
+            self.started_at_ms.into_into_dart().into_dart(),
+            self.duration_ms.into_into_dart().into_dart(),
+            self.apps.into_into_dart().into_dart(),
+            self.totals.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::discovery::DiscoveryReportDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::discovery::DiscoveryReportDto>
+    for crate::api::discovery::DiscoveryReportDto
+{
+    fn into_into_dart(self) -> crate::api::discovery::DiscoveryReportDto {
+        self
+    }
+}
 // Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::scan::EngineInfo {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
@@ -748,6 +1360,9 @@ impl flutter_rust_bridge::IntoDart for crate::api::scan::EngineInfo {
             self.schema_version.into_into_dart().into_dart(),
             self.database_path.into_into_dart().into_dart(),
             self.interrupted_scans_recovered
+                .into_into_dart()
+                .into_dart(),
+            self.interrupted_discoveries_recovered
                 .into_into_dart()
                 .into_dart(),
             self.allocated_size_supported.into_into_dart().into_dart(),
@@ -812,6 +1427,28 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::scan::EntrySummaryDto>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::discovery::EvidenceKindDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::OfficialDocumentation => 0.into_dart(),
+            Self::CommunityReport => 1.into_dart(),
+            Self::ProhoriPolicy => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::discovery::EvidenceKindDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::discovery::EvidenceKindDto>
+    for crate::api::discovery::EvidenceKindDto
+{
+    fn into_into_dart(self) -> crate::api::discovery::EvidenceKindDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::scan::IssueKindDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
@@ -832,6 +1469,138 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::scan::IssueKindDto>
     for crate::api::scan::IssueKindDto
 {
     fn into_into_dart(self) -> crate::api::scan::IssueKindDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::discovery::LocationDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.label.into_into_dart().into_dart(),
+            self.path.into_into_dart().into_dart(),
+            self.status.into_into_dart().into_dart(),
+            self.detail.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::discovery::LocationDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::discovery::LocationDto>
+    for crate::api::discovery::LocationDto
+{
+    fn into_into_dart(self) -> crate::api::discovery::LocationDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::discovery::LocationStatusDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Present => 0.into_dart(),
+            Self::Missing => 1.into_dart(),
+            Self::NotInspected => 2.into_dart(),
+            Self::Inaccessible => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::discovery::LocationStatusDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::discovery::LocationStatusDto>
+    for crate::api::discovery::LocationStatusDto
+{
+    fn into_into_dart(self) -> crate::api::discovery::LocationStatusDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::discovery::ResourceCategoryDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Credentials => 0.into_dart(),
+            Self::Configuration => 1.into_dart(),
+            Self::AiSessions => 2.into_dart(),
+            Self::UserContent => 3.into_dart(),
+            Self::Extensions => 4.into_dart(),
+            Self::Installation => 5.into_dart(),
+            Self::Logs => 6.into_dart(),
+            Self::Cache => 7.into_dart(),
+            Self::ApplicationState => 8.into_dart(),
+            Self::Unrecognized => 9.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::discovery::ResourceCategoryDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::discovery::ResourceCategoryDto>
+    for crate::api::discovery::ResourceCategoryDto
+{
+    fn into_into_dart(self) -> crate::api::discovery::ResourceCategoryDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::discovery::ResourceDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.path.into_into_dart().into_dart(),
+            self.kind.into_into_dart().into_dart(),
+            self.category.into_into_dart().into_dart(),
+            self.classification.into_into_dart().into_dart(),
+            self.risk.into_into_dart().into_dart(),
+            self.confidence.into_into_dart().into_dart(),
+            self.evidence_kind.into_into_dart().into_dart(),
+            self.evidence_summary.into_into_dart().into_dart(),
+            self.source_url.into_into_dart().into_dart(),
+            self.policy_notes.into_into_dart().into_dart(),
+            self.logical_bytes.into_into_dart().into_dart(),
+            self.allocated_bytes.into_into_dart().into_dart(),
+            self.file_count.into_into_dart().into_dart(),
+            self.measured_complete.into_into_dart().into_dart(),
+            self.cleanup_eligible.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::discovery::ResourceDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::discovery::ResourceDto>
+    for crate::api::discovery::ResourceDto
+{
+    fn into_into_dart(self) -> crate::api::discovery::ResourceDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::discovery::RiskLevelDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Low => 0.into_dart(),
+            Self::Medium => 1.into_dart(),
+            Self::High => 2.into_dart(),
+            Self::Critical => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::discovery::RiskLevelDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::discovery::RiskLevelDto>
+    for crate::api::discovery::RiskLevelDto
+{
+    fn into_into_dart(self) -> crate::api::discovery::RiskLevelDto {
         self
     }
 }
@@ -1064,6 +1833,18 @@ impl SseEncode for flutter_rust_bridge::for_generated::anyhow::Error {
 }
 
 impl SseEncode
+    for StreamSink<
+        crate::api::discovery::DiscoveryEvent,
+        flutter_rust_bridge::for_generated::SseCodec,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        unimplemented!("")
+    }
+}
+
+impl SseEncode
     for StreamSink<crate::api::scan::ScanEvent, flutter_rust_bridge::for_generated::SseCodec>
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -1086,6 +1867,112 @@ impl SseEncode for bool {
     }
 }
 
+impl SseEncode for crate::api::discovery::ClassificationDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::discovery::ClassificationDto::Protected => 0,
+                crate::api::discovery::ClassificationDto::Unknown => 1,
+                crate::api::discovery::ClassificationDto::ReviewRequired => 2,
+                crate::api::discovery::ClassificationDto::VerifiedDisposable => 3,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::discovery::ClassificationTotalsDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i64>::sse_encode(self.protected, serializer);
+        <i64>::sse_encode(self.unknown, serializer);
+        <i64>::sse_encode(self.review_required, serializer);
+        <i64>::sse_encode(self.verified_disposable, serializer);
+        <i64>::sse_encode(self.total, serializer);
+    }
+}
+
+impl SseEncode for crate::api::discovery::ConfidenceDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::discovery::ConfidenceDto::Low => 0,
+                crate::api::discovery::ConfidenceDto::Medium => 1,
+                crate::api::discovery::ConfidenceDto::High => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::discovery::DiscoveredAppDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.detector_id, serializer);
+        <String>::sse_encode(self.display_name, serializer);
+        <String>::sse_encode(self.detector_version, serializer);
+        <crate::api::discovery::ConfidenceDto>::sse_encode(self.confidence, serializer);
+        <Vec<String>>::sse_encode(self.app_versions, serializer);
+        <Vec<crate::api::discovery::LocationDto>>::sse_encode(self.locations, serializer);
+        <Vec<crate::api::discovery::ResourceDto>>::sse_encode(self.resources, serializer);
+        <Vec<String>>::sse_encode(self.notes, serializer);
+        <crate::api::discovery::ClassificationTotalsDto>::sse_encode(self.totals, serializer);
+    }
+}
+
+impl SseEncode for crate::api::discovery::DiscoveryEvent {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::discovery::DiscoveryEventKind>::sse_encode(self.kind, serializer);
+        <i64>::sse_encode(self.run_id, serializer);
+        <u32>::sse_encode(self.done, serializer);
+        <u32>::sse_encode(self.total, serializer);
+        <Option<String>>::sse_encode(self.current_path, serializer);
+        <Option<crate::api::discovery::DiscoveryReportDto>>::sse_encode(self.report, serializer);
+        <Option<String>>::sse_encode(self.error, serializer);
+        <Option<String>>::sse_encode(self.persistence_warning, serializer);
+    }
+}
+
+impl SseEncode for crate::api::discovery::DiscoveryEventKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::discovery::DiscoveryEventKind::Started => 0,
+                crate::api::discovery::DiscoveryEventKind::Progress => 1,
+                crate::api::discovery::DiscoveryEventKind::Completed => 2,
+                crate::api::discovery::DiscoveryEventKind::Failed => 3,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::discovery::DiscoveryReportDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i64>::sse_encode(self.run_id, serializer);
+        <crate::api::scan::ScanStatusDto>::sse_encode(self.status, serializer);
+        <String>::sse_encode(self.os, serializer);
+        <i64>::sse_encode(self.started_at_ms, serializer);
+        <i64>::sse_encode(self.duration_ms, serializer);
+        <Vec<crate::api::discovery::DiscoveredAppDto>>::sse_encode(self.apps, serializer);
+        <crate::api::discovery::ClassificationTotalsDto>::sse_encode(self.totals, serializer);
+    }
+}
+
 impl SseEncode for crate::api::scan::EngineInfo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1093,6 +1980,7 @@ impl SseEncode for crate::api::scan::EngineInfo {
         <i64>::sse_encode(self.schema_version, serializer);
         <String>::sse_encode(self.database_path, serializer);
         <u32>::sse_encode(self.interrupted_scans_recovered, serializer);
+        <u32>::sse_encode(self.interrupted_discoveries_recovered, serializer);
         <bool>::sse_encode(self.allocated_size_supported, serializer);
     }
 }
@@ -1124,6 +2012,23 @@ impl SseEncode for crate::api::scan::EntrySummaryDto {
         <Option<i64>>::sse_encode(self.allocated_bytes, serializer);
         <i64>::sse_encode(self.file_count, serializer);
         <bool>::sse_encode(self.complete, serializer);
+    }
+}
+
+impl SseEncode for crate::api::discovery::EvidenceKindDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::discovery::EvidenceKindDto::OfficialDocumentation => 0,
+                crate::api::discovery::EvidenceKindDto::CommunityReport => 1,
+                crate::api::discovery::EvidenceKindDto::ProhoriPolicy => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 
@@ -1160,6 +2065,26 @@ impl SseEncode for crate::api::scan::IssueKindDto {
     }
 }
 
+impl SseEncode for Vec<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <String>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::discovery::DiscoveredAppDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::discovery::DiscoveredAppDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::scan::EntrySummaryDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1170,12 +2095,32 @@ impl SseEncode for Vec<crate::api::scan::EntrySummaryDto> {
     }
 }
 
+impl SseEncode for Vec<crate::api::discovery::LocationDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::discovery::LocationDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <u8>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::discovery::ResourceDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::discovery::ResourceDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -1200,12 +2145,50 @@ impl SseEncode for Vec<crate::api::scan::ScanSessionDto> {
     }
 }
 
+impl SseEncode for crate::api::discovery::LocationDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.label, serializer);
+        <String>::sse_encode(self.path, serializer);
+        <crate::api::discovery::LocationStatusDto>::sse_encode(self.status, serializer);
+        <Option<String>>::sse_encode(self.detail, serializer);
+    }
+}
+
+impl SseEncode for crate::api::discovery::LocationStatusDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::discovery::LocationStatusDto::Present => 0,
+                crate::api::discovery::LocationStatusDto::Missing => 1,
+                crate::api::discovery::LocationStatusDto::NotInspected => 2,
+                crate::api::discovery::LocationStatusDto::Inaccessible => 3,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
 impl SseEncode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <String>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::discovery::DiscoveryReportDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::discovery::DiscoveryReportDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -1247,6 +2230,69 @@ impl SseEncode for Option<u32> {
         if let Some(value) = self {
             <u32>::sse_encode(value, serializer);
         }
+    }
+}
+
+impl SseEncode for crate::api::discovery::ResourceCategoryDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::discovery::ResourceCategoryDto::Credentials => 0,
+                crate::api::discovery::ResourceCategoryDto::Configuration => 1,
+                crate::api::discovery::ResourceCategoryDto::AiSessions => 2,
+                crate::api::discovery::ResourceCategoryDto::UserContent => 3,
+                crate::api::discovery::ResourceCategoryDto::Extensions => 4,
+                crate::api::discovery::ResourceCategoryDto::Installation => 5,
+                crate::api::discovery::ResourceCategoryDto::Logs => 6,
+                crate::api::discovery::ResourceCategoryDto::Cache => 7,
+                crate::api::discovery::ResourceCategoryDto::ApplicationState => 8,
+                crate::api::discovery::ResourceCategoryDto::Unrecognized => 9,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::discovery::ResourceDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.path, serializer);
+        <crate::api::scan::EntryKindDto>::sse_encode(self.kind, serializer);
+        <crate::api::discovery::ResourceCategoryDto>::sse_encode(self.category, serializer);
+        <crate::api::discovery::ClassificationDto>::sse_encode(self.classification, serializer);
+        <crate::api::discovery::RiskLevelDto>::sse_encode(self.risk, serializer);
+        <crate::api::discovery::ConfidenceDto>::sse_encode(self.confidence, serializer);
+        <crate::api::discovery::EvidenceKindDto>::sse_encode(self.evidence_kind, serializer);
+        <String>::sse_encode(self.evidence_summary, serializer);
+        <Option<String>>::sse_encode(self.source_url, serializer);
+        <Vec<String>>::sse_encode(self.policy_notes, serializer);
+        <i64>::sse_encode(self.logical_bytes, serializer);
+        <Option<i64>>::sse_encode(self.allocated_bytes, serializer);
+        <i64>::sse_encode(self.file_count, serializer);
+        <bool>::sse_encode(self.measured_complete, serializer);
+        <bool>::sse_encode(self.cleanup_eligible, serializer);
+    }
+}
+
+impl SseEncode for crate::api::discovery::RiskLevelDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::discovery::RiskLevelDto::Low => 0,
+                crate::api::discovery::RiskLevelDto::Medium => 1,
+                crate::api::discovery::RiskLevelDto::High => 2,
+                crate::api::discovery::RiskLevelDto::Critical => 3,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 

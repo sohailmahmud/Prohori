@@ -16,6 +16,8 @@ pub struct EngineInfo {
     pub database_path: String,
     /// Scans found still "running" from a previous session and marked interrupted.
     pub interrupted_scans_recovered: u32,
+    /// Discovery runs found still "running" and marked interrupted.
+    pub interrupted_discoveries_recovered: u32,
     /// Whether this platform reports allocated (on-disk) size.
     pub allocated_size_supported: bool,
 }

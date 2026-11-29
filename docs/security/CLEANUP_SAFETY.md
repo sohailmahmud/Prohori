@@ -1,6 +1,6 @@
 # Cleanup Safety Policy
 
-**Milestone 01 contains no cleanup capability.** This policy is binding on Phase 3 and later.
+**No cleanup capability exists yet.** Classification is implemented (Phase 2); mutation rules bind Phase 3 and later.
 
 ## Classification
 
@@ -17,6 +17,13 @@ with versioned, platform-specific evidence. Anything unverified stays Unknown.
 Protected by default: source and Git repos, lockfiles and config, AI conversations/sessions/
 context, credentials/SSH keys/env files, databases and documents, preferences, local AI
 models, Android emulators/SDKs, Docker volumes, and anything ambiguous.
+
+## Implemented classification safeguards (Phase 2)
+
+- Detector rules cite evidence; undocumented names are Unknown ([DETECTORS.md](../product/DETECTORS.md)).
+- Classifier guards are monotonic and authoritative ([ADR-0007](../decisions/0007-classifier-safety-guards.md)).
+- `cleanup_eligible` is true only for `VerifiedDisposable`, and is computed in Rust.
+- Stored classifications are `CHECK`-constrained. An unrecognised value reads back as Protected.
 
 ## Mutation rules (Phase 3)
 

@@ -4,6 +4,7 @@ import '../../core/format.dart';
 import '../../core/status.dart';
 import '../../core/widgets/common.dart';
 import '../../data/engine.dart';
+import '../applications/discovery_controller.dart';
 import '../explorer/scan_controller.dart';
 
 /// Dashboard. Shows only measured values from stored scans.
@@ -11,18 +12,22 @@ class OverviewPage extends StatelessWidget {
   const OverviewPage({
     super.key,
     required this.controller,
+    required this.discovery,
     required this.onOpenScan,
     required this.onNewScan,
+    required this.onOpenApplications,
   });
 
   final ScanController controller;
+  final DiscoveryController discovery;
+  final VoidCallback onOpenApplications;
   final void Function(int sessionId) onOpenScan;
   final VoidCallback onNewScan;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: controller,
+      listenable: Listenable.merge([controller, discovery]),
       builder: (context, _) {
         final c = controller;
         final latest = c.history
@@ -58,23 +63,10 @@ class OverviewPage extends StatelessWidget {
                   latest == null ? null : formatCount(latest.totals.files),
                   'run a scan to measure',
                 ),
-                _metric(
-                  'Potentially reclaimable',
-                  null,
-                  'needs detectors (Phase 2)',
-                ),
-                _metric('Protected', null, 'needs detectors (Phase 2)'),
-                _metric('Unknown', null, 'needs detectors (Phase 2)'),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Prohori does not yet classify data. Until verified detectors exist, all scanned '
-              'storage is treated as unknown and nothing is offered for cleanup.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
+            const SizedBox(height: 20),
+            ..._toolStorage(context),
             const SizedBox(height: 24),
             const SectionHeader('Recent scans'),
             _history(context, c),
@@ -82,6 +74,52 @@ class OverviewPage extends StatelessWidget {
         );
       },
     );
+  }
+
+  List<Widget> _toolStorage(BuildContext context) {
+    final t = Theme.of(context);
+    final muted = t.textTheme.bodySmall?.copyWith(
+      color: t.colorScheme.onSurfaceVariant,
+    );
+    final r = discovery.report;
+    final reason = discovery.loaded
+        ? 'run detection in Applications'
+        : 'loading…';
+    String? v(int Function(ClassificationTotalsDto) f) =>
+        r == null ? null : formatBytes(f(r.totals));
+    return [
+      SectionHeader(
+        'AI tool storage',
+        subtitle: r == null
+            ? 'Not yet detected.'
+            : 'Data of ${countOf(r.apps.length, 'detected tool')} · ${formatTimestamp(r.startedAtMs)}',
+        trailing: TextButton(
+          onPressed: onOpenApplications,
+          child: const Text('Open Applications'),
+        ),
+      ),
+      Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          _metric(
+            'Potentially reclaimable',
+            v((t) => t.verifiedDisposable),
+            reason,
+          ),
+          _metric('Needs review', v((t) => t.reviewRequired), reason),
+          _metric('Protected', v((t) => t.protected), reason),
+          _metric('Unknown', v((t) => t.unknown), reason),
+        ],
+      ),
+      const SizedBox(height: 8),
+      Text(
+        'Covers only the data locations of detected tools, not folders you scan in Explorer. '
+        '"Potentially reclaimable" counts only data the tool\'s own documentation describes '
+        'as regenerated. Cleanup itself arrives in a later version.',
+        style: muted,
+      ),
+    ];
   }
 
   Widget _metric(String label, String? value, String reason) => SizedBox(

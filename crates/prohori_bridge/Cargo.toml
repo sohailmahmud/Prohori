@@ -15,6 +15,9 @@ prohori_core.workspace = true
 prohori_filesystem.workspace = true
 prohori_scanner.workspace = true
 prohori_database.workspace = true
+prohori_discovery.workspace = true
+prohori_classifier.workspace = true
+prohori_platform.workspace = true
 anyhow.workspace = true
 flutter_rust_bridge = "=2.13.0"
 

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/engine.dart';
+import '../features/applications/applications_page.dart';
+import '../features/applications/discovery_controller.dart';
 import '../features/explorer/scan_controller.dart';
 import '../features/explorer/storage_explorer_page.dart';
 import '../features/overview/overview_page.dart';
@@ -37,11 +39,14 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   late final ScanController _scan = ScanController(widget.engine)
     ..refreshHistory();
+  late final DiscoveryController _discovery = DiscoveryController(widget.engine)
+    ..loadLatest();
   Section _section = Section.overview;
 
   @override
   void dispose() {
     _scan.dispose();
+    _discovery.dispose();
     super.dispose();
   }
 
@@ -112,6 +117,8 @@ class _AppShellState extends State<AppShell> {
   Widget _page() => switch (_section) {
     Section.overview => OverviewPage(
       controller: _scan,
+      discovery: _discovery,
+      onOpenApplications: () => _go(Section.applications),
       onNewScan: () => _go(Section.explorer),
       onOpenScan: (id) async {
         await _scan.openFromHistory(id);
@@ -127,14 +134,7 @@ class _AppShellState extends State<AppShell> {
       info: widget.engine.info,
       themeMode: widget.themeMode,
     ),
-    Section.applications => const PlannedPage(
-      title: 'Applications',
-      phase: 'Phase 2',
-      icon: Icons.apps_outlined,
-      description:
-          'Detection of Claude Code, Cursor and OpenAI Codex data directories, '
-          'with version-aware, evidence-based classification. No tools are detected yet.',
-    ),
+    Section.applications => ApplicationsPage(controller: _discovery),
     Section.cleanup => const PlannedPage(
       title: 'Cleanup Center',
       phase: 'Phase 3',

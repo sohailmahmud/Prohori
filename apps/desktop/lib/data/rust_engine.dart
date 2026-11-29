@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+import '../src/rust/api/discovery.dart' as discovery;
 import '../src/rust/api/scan.dart' as api;
 import '../src/rust/frb_generated.dart';
 import 'engine.dart';
@@ -39,4 +40,13 @@ class RustEngine implements ProhoriEngine {
   @override
   Future<ScanReportDto> loadScan(int sessionId) =>
       api.loadScan(sessionId: sessionId);
+
+  @override
+  Stream<DiscoveryEvent> startDiscovery() => discovery.startDiscovery();
+
+  @override
+  bool cancelDiscovery(int runId) => discovery.cancelDiscovery(runId: runId);
+
+  @override
+  Future<DiscoveryReportDto?> latestDiscovery() => discovery.latestDiscovery();
 }

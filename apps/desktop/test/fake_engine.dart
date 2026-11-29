@@ -72,9 +72,12 @@ ScanReportDto sampleReport({
 
 /// Scriptable engine. Tests push events through [events].
 class FakeEngine implements ProhoriEngine {
-  FakeEngine({this.history = const []});
+  FakeEngine({this.history = const [], this.latest});
 
   List<ScanSessionDto> history;
+  DiscoveryReportDto? latest;
+  StreamController<DiscoveryEvent>? discoveryEvents;
+  final discoveryCancelled = <int>[];
   final requests = <ScanRequest>[];
   final cancelled = <int>[];
   StreamController<ScanEvent>? events;
@@ -82,9 +85,10 @@ class FakeEngine implements ProhoriEngine {
   @override
   EngineInfo get info => const EngineInfo(
     engineVersion: '0.1.0-test',
-    schemaVersion: 1,
+    schemaVersion: 2,
     databasePath: '/tmp/prohori.sqlite3',
     interruptedScansRecovered: 0,
+    interruptedDiscoveriesRecovered: 0,
     allocatedSizeSupported: true,
   );
 
@@ -110,6 +114,48 @@ class FakeEngine implements ProhoriEngine {
   @override
   Future<ScanReportDto> loadScan(int sessionId) async =>
       sampleReport(id: sessionId);
+
+  @override
+  Stream<DiscoveryEvent> startDiscovery() {
+    discoveryEvents = StreamController<DiscoveryEvent>();
+    return discoveryEvents!.stream;
+  }
+
+  @override
+  bool cancelDiscovery(int runId) {
+    discoveryCancelled.add(runId);
+    return true;
+  }
+
+  @override
+  Future<DiscoveryReportDto?> latestDiscovery() async => latest;
+
+  static DiscoveryEvent dStarted(int id) => DiscoveryEvent(
+    kind: DiscoveryEventKind.started,
+    runId: id,
+    done: 0,
+    total: 0,
+  );
+
+  static DiscoveryEvent dProgress(int id, int done, int total) =>
+      DiscoveryEvent(
+        kind: DiscoveryEventKind.progress,
+        runId: id,
+        done: done,
+        total: total,
+        currentPath: '/home/u/.claude/projects',
+      );
+
+  static DiscoveryEvent dCompleted(
+    int id, {
+    ScanStatusDto status = ScanStatusDto.completed,
+  }) => DiscoveryEvent(
+    kind: DiscoveryEventKind.completed,
+    runId: id,
+    done: 3,
+    total: 3,
+    report: sampleDiscovery(id: id, status: status),
+  );
 
   static ScanEvent started(int id) =>
       ScanEvent(kind: ScanEventKind.started, sessionId: id);
@@ -149,5 +195,85 @@ class FakeEngine implements ProhoriEngine {
     durationMs: 1500,
     totals: _zeroTotals,
     errorMessage: null,
+  );
+}
+
+ClassificationTotalsDto _totals({int p = 0, int u = 0, int r = 0, int v = 0}) =>
+    ClassificationTotalsDto(
+      protected: p,
+      unknown: u,
+      reviewRequired: r,
+      verifiedDisposable: v,
+      total: p + u + r + v,
+    );
+
+ResourceDto _res(
+  String path,
+  ClassificationDto c,
+  int bytes, {
+  List<String> notes = const [],
+  String? url = 'https://code.claude.com/docs/en/claude-directory',
+}) => ResourceDto(
+  path: path,
+  kind: EntryKindDto.directory,
+  category: ResourceCategoryDto.aiSessions,
+  classification: c,
+  risk: RiskLevelDto.high,
+  confidence: ConfidenceDto.high,
+  evidenceKind: EvidenceKindDto.officialDocumentation,
+  evidenceSummary: 'Summary for ${path.split('/').last}',
+  sourceUrl: url,
+  policyNotes: notes,
+  logicalBytes: bytes,
+  allocatedBytes: null,
+  fileCount: 1,
+  measuredComplete: true,
+  cleanupEligible: c == ClassificationDto.verifiedDisposable,
+);
+
+DiscoveryReportDto sampleDiscovery({
+  int id = 1,
+  ScanStatusDto status = ScanStatusDto.completed,
+}) {
+  final app = DiscoveredAppDto(
+    detectorId: 'anthropic.claude-code',
+    displayName: 'Claude Code',
+    detectorVersion: '1.0.0',
+    confidence: ConfidenceDto.high,
+    appVersions: const ['2.1.301'],
+    locations: const [
+      LocationDto(
+        label: 'Configuration and session data',
+        path: '/home/u/.claude',
+        status: LocationStatusDto.present,
+      ),
+    ],
+    resources: [
+      _res(
+        '/home/u/.claude/projects',
+        ClassificationDto.protected,
+        3 * 1024 * 1024,
+      ),
+      _res('/home/u/.claude/debug', ClassificationDto.reviewRequired, 2048),
+      _res(
+        '/home/u/.claude/cache',
+        ClassificationDto.reviewRequired,
+        1024,
+        notes: const [
+          'Needs review: it contains "id_ed25519", a credential, key or version-control name.',
+        ],
+      ),
+    ],
+    notes: const ['On macOS, login credentials are normally in the Keychain.'],
+    totals: _totals(p: 3 * 1024 * 1024, r: 3072),
+  );
+  return DiscoveryReportDto(
+    runId: id,
+    status: status,
+    os: 'linux',
+    startedAtMs: 1764400000000,
+    durationMs: 900,
+    apps: [app],
+    totals: app.totals,
   );
 }

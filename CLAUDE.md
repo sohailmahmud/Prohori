@@ -8,7 +8,10 @@ Product brief: `docs/product/MASTER_PROMPT.md`. Current phase and status: `READM
 - Only Rust mutates the filesystem, and only from Phase 3 onward, with revalidation. Flutter never does.
 - `prohori_scanner` must stay read-only. Its `read_only_guard` test enforces this.
 - No network, telemetry or accounts. Never fabricate numbers in the UI.
-- Never run tests against real user data. Use temp dirs and synthetic fixtures.
+- Never run tests against real user data. Use temp dirs and synthetic fixtures. Detection tests use
+  fake homes; the e2e detection test refuses to run unless `HOME` is a `prohori-fake-home.*` temp dir.
+- Detector paths/classifications need a cited source (`docs/product/DETECTORS.md`, ADR-0006).
+  Community evidence may protect, never mark disposable. Detectors never read file contents.
 - Do not claim a platform works without building and testing on it.
 
 ## Commands

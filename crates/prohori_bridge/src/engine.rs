@@ -22,6 +22,7 @@ pub struct Engine {
     db: Mutex<Database>,
     db_path: PathBuf,
     active: Mutex<HashMap<i64, CancelToken>>,
+    active_discovery: Mutex<HashMap<i64, CancelToken>>,
 }
 
 /// A validated scan with its session row already created.
@@ -63,11 +64,14 @@ impl Engine {
         let db_path = data_dir.join(DATABASE_FILE);
         let db = Database::open(&db_path)?;
         let recovered = db.mark_interrupted_scans()?;
+        let recovered_discoveries = db.mark_interrupted_discoveries()?;
         let info = EngineInfo {
             engine_version: prohori_core::ENGINE_VERSION.to_owned(),
             schema_version: prohori_database::current_version(db.conn())?,
             database_path: db_path.to_string_lossy().into_owned(),
             interrupted_scans_recovered: u32::try_from(recovered).unwrap_or(u32::MAX),
+            interrupted_discoveries_recovered: u32::try_from(recovered_discoveries)
+                .unwrap_or(u32::MAX),
             allocated_size_supported: prohori_filesystem::ALLOCATED_SIZE_SUPPORTED,
         };
         Ok((
@@ -75,6 +79,7 @@ impl Engine {
                 db: Mutex::new(db),
                 db_path,
                 active: Mutex::new(HashMap::new()),
+                active_discovery: Mutex::new(HashMap::new()),
             },
             info,
         ))
@@ -84,10 +89,18 @@ impl Engine {
         &self.db_path
     }
 
-    fn db(&self) -> anyhow::Result<std::sync::MutexGuard<'_, Database>> {
+    pub(crate) fn db(&self) -> anyhow::Result<std::sync::MutexGuard<'_, Database>> {
         self.db
             .lock()
             .map_err(|_| anyhow!("database lock poisoned"))
+    }
+
+    pub(crate) fn active_discovery(
+        &self,
+    ) -> anyhow::Result<std::sync::MutexGuard<'_, HashMap<i64, CancelToken>>> {
+        self.active_discovery
+            .lock()
+            .map_err(|_| anyhow!("registry lock poisoned"))
     }
 
     pub fn prepare_scan(&self, request: &ScanRequest) -> anyhow::Result<PreparedScan> {
@@ -196,7 +209,7 @@ fn event(kind: ScanEventKind, session_id: i64) -> ScanEvent {
     }
 }
 
-fn i(v: u64) -> i64 {
+pub(crate) fn i(v: u64) -> i64 {
     i64::try_from(v).unwrap_or(i64::MAX)
 }
 
@@ -224,7 +237,7 @@ fn totals_dto(t: &ScanTotals) -> ScanTotalsDto {
     }
 }
 
-fn status_dto(s: ScanStatus) -> ScanStatusDto {
+pub(crate) fn status_dto(s: ScanStatus) -> ScanStatusDto {
     match s {
         ScanStatus::Running => ScanStatusDto::Running,
         ScanStatus::Completed => ScanStatusDto::Completed,
@@ -234,15 +247,19 @@ fn status_dto(s: ScanStatus) -> ScanStatusDto {
     }
 }
 
+pub(crate) fn entry_kind_dto(k: EntryKind) -> EntryKindDto {
+    match k {
+        EntryKind::File => EntryKindDto::File,
+        EntryKind::Directory => EntryKindDto::Directory,
+        EntryKind::Symlink => EntryKindDto::Symlink,
+        EntryKind::Other => EntryKindDto::Other,
+    }
+}
+
 fn entry_dto(e: &EntrySummary) -> EntrySummaryDto {
     EntrySummaryDto {
         path: e.path.clone(),
-        kind: match e.kind {
-            EntryKind::File => EntryKindDto::File,
-            EntryKind::Directory => EntryKindDto::Directory,
-            EntryKind::Symlink => EntryKindDto::Symlink,
-            EntryKind::Other => EntryKindDto::Other,
-        },
+        kind: entry_kind_dto(e.kind),
         logical_bytes: i(e.logical_bytes),
         allocated_bytes: e.allocated_bytes.map(i),
         file_count: i(e.file_count),

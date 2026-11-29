@@ -6,6 +6,7 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/discovery.dart';
 import 'api/scan.dart';
 
 import 'dart:async';
@@ -27,6 +28,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AnyhowException dco_decode_AnyhowException(dynamic raw);
 
   @protected
+  RustStreamSink<DiscoveryEvent> dco_decode_StreamSink_discovery_event_Sse(
+    dynamic raw,
+  );
+
+  @protected
   RustStreamSink<ScanEvent> dco_decode_StreamSink_scan_event_Sse(dynamic raw);
 
   @protected
@@ -34,6 +40,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  DiscoveryReportDto dco_decode_box_autoadd_discovery_report_dto(dynamic raw);
 
   @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
@@ -51,6 +60,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
+  ClassificationDto dco_decode_classification_dto(dynamic raw);
+
+  @protected
+  ClassificationTotalsDto dco_decode_classification_totals_dto(dynamic raw);
+
+  @protected
+  ConfidenceDto dco_decode_confidence_dto(dynamic raw);
+
+  @protected
+  DiscoveredAppDto dco_decode_discovered_app_dto(dynamic raw);
+
+  @protected
+  DiscoveryEvent dco_decode_discovery_event(dynamic raw);
+
+  @protected
+  DiscoveryEventKind dco_decode_discovery_event_kind(dynamic raw);
+
+  @protected
+  DiscoveryReportDto dco_decode_discovery_report_dto(dynamic raw);
+
+  @protected
   EngineInfo dco_decode_engine_info(dynamic raw);
 
   @protected
@@ -58,6 +88,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   EntrySummaryDto dco_decode_entry_summary_dto(dynamic raw);
+
+  @protected
+  EvidenceKindDto dco_decode_evidence_kind_dto(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -69,10 +102,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   IssueKindDto dco_decode_issue_kind_dto(dynamic raw);
 
   @protected
+  List<String> dco_decode_list_String(dynamic raw);
+
+  @protected
+  List<DiscoveredAppDto> dco_decode_list_discovered_app_dto(dynamic raw);
+
+  @protected
   List<EntrySummaryDto> dco_decode_list_entry_summary_dto(dynamic raw);
 
   @protected
+  List<LocationDto> dco_decode_list_location_dto(dynamic raw);
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<ResourceDto> dco_decode_list_resource_dto(dynamic raw);
 
   @protected
   List<ScanIssueDto> dco_decode_list_scan_issue_dto(dynamic raw);
@@ -81,7 +126,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanSessionDto> dco_decode_list_scan_session_dto(dynamic raw);
 
   @protected
+  LocationDto dco_decode_location_dto(dynamic raw);
+
+  @protected
+  LocationStatusDto dco_decode_location_status_dto(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  DiscoveryReportDto? dco_decode_opt_box_autoadd_discovery_report_dto(
+    dynamic raw,
+  );
 
   @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
@@ -94,6 +150,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  ResourceCategoryDto dco_decode_resource_category_dto(dynamic raw);
+
+  @protected
+  ResourceDto dco_decode_resource_dto(dynamic raw);
+
+  @protected
+  RiskLevelDto dco_decode_risk_level_dto(dynamic raw);
 
   @protected
   ScanEvent dco_decode_scan_event(dynamic raw);
@@ -135,6 +200,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
 
   @protected
+  RustStreamSink<DiscoveryEvent> sse_decode_StreamSink_discovery_event_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RustStreamSink<ScanEvent> sse_decode_StreamSink_scan_event_Sse(
     SseDeserializer deserializer,
   );
@@ -144,6 +214,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  DiscoveryReportDto sse_decode_box_autoadd_discovery_report_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
@@ -165,6 +240,33 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
+  ClassificationDto sse_decode_classification_dto(SseDeserializer deserializer);
+
+  @protected
+  ClassificationTotalsDto sse_decode_classification_totals_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ConfidenceDto sse_decode_confidence_dto(SseDeserializer deserializer);
+
+  @protected
+  DiscoveredAppDto sse_decode_discovered_app_dto(SseDeserializer deserializer);
+
+  @protected
+  DiscoveryEvent sse_decode_discovery_event(SseDeserializer deserializer);
+
+  @protected
+  DiscoveryEventKind sse_decode_discovery_event_kind(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DiscoveryReportDto sse_decode_discovery_report_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   EngineInfo sse_decode_engine_info(SseDeserializer deserializer);
 
   @protected
@@ -172,6 +274,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   EntrySummaryDto sse_decode_entry_summary_dto(SseDeserializer deserializer);
+
+  @protected
+  EvidenceKindDto sse_decode_evidence_kind_dto(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -183,12 +288,26 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   IssueKindDto sse_decode_issue_kind_dto(SseDeserializer deserializer);
 
   @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer);
+
+  @protected
+  List<DiscoveredAppDto> sse_decode_list_discovered_app_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<EntrySummaryDto> sse_decode_list_entry_summary_dto(
     SseDeserializer deserializer,
   );
 
   @protected
+  List<LocationDto> sse_decode_list_location_dto(SseDeserializer deserializer);
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<ResourceDto> sse_decode_list_resource_dto(SseDeserializer deserializer);
 
   @protected
   List<ScanIssueDto> sse_decode_list_scan_issue_dto(
@@ -201,7 +320,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LocationDto sse_decode_location_dto(SseDeserializer deserializer);
+
+  @protected
+  LocationStatusDto sse_decode_location_status_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  DiscoveryReportDto? sse_decode_opt_box_autoadd_discovery_report_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
@@ -218,6 +350,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  ResourceCategoryDto sse_decode_resource_category_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ResourceDto sse_decode_resource_dto(SseDeserializer deserializer);
+
+  @protected
+  RiskLevelDto sse_decode_risk_level_dto(SseDeserializer deserializer);
 
   @protected
   ScanEvent sse_decode_scan_event(SseDeserializer deserializer);
@@ -262,6 +405,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_StreamSink_discovery_event_Sse(
+    RustStreamSink<DiscoveryEvent> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_StreamSink_scan_event_Sse(
     RustStreamSink<ScanEvent> self,
     SseSerializer serializer,
@@ -272,6 +421,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_discovery_report_dto(
+    DiscoveryReportDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_i_64(
@@ -301,6 +456,45 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_classification_dto(
+    ClassificationDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_classification_totals_dto(
+    ClassificationTotalsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_confidence_dto(ConfidenceDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_discovered_app_dto(
+    DiscoveredAppDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_discovery_event(
+    DiscoveryEvent self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_discovery_event_kind(
+    DiscoveryEventKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_discovery_report_dto(
+    DiscoveryReportDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_engine_info(EngineInfo self, SseSerializer serializer);
 
   @protected
@@ -309,6 +503,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_entry_summary_dto(
     EntrySummaryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_evidence_kind_dto(
+    EvidenceKindDto self,
     SseSerializer serializer,
   );
 
@@ -322,14 +522,35 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_issue_kind_dto(IssueKindDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_discovered_app_dto(
+    List<DiscoveredAppDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_entry_summary_dto(
     List<EntrySummaryDto> self,
     SseSerializer serializer,
   );
 
   @protected
+  void sse_encode_list_location_dto(
+    List<LocationDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_resource_dto(
+    List<ResourceDto> self,
     SseSerializer serializer,
   );
 
@@ -346,7 +567,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_location_dto(LocationDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_location_status_dto(
+    LocationStatusDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_discovery_report_dto(
+    DiscoveryReportDto? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_i_64(
@@ -368,6 +604,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_resource_category_dto(
+    ResourceCategoryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_resource_dto(ResourceDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_risk_level_dto(RiskLevelDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_event(ScanEvent self, SseSerializer serializer);

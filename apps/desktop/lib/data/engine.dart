@@ -1,4 +1,21 @@
+import '../src/rust/api/discovery.dart';
 import '../src/rust/api/scan.dart';
+
+export '../src/rust/api/discovery.dart'
+    show
+        ClassificationDto,
+        ClassificationTotalsDto,
+        ConfidenceDto,
+        DiscoveredAppDto,
+        DiscoveryEvent,
+        DiscoveryEventKind,
+        DiscoveryReportDto,
+        EvidenceKindDto,
+        LocationDto,
+        LocationStatusDto,
+        ResourceCategoryDto,
+        ResourceDto,
+        RiskLevelDto;
 
 export '../src/rust/api/scan.dart'
     show
@@ -34,4 +51,13 @@ abstract interface class ProhoriEngine {
   Future<List<ScanSessionDto>> listScans({int limit = 20});
 
   Future<ScanReportDto> loadScan(int sessionId);
+
+  /// Detects supported tools, classifies and measures their data. Read-only.
+  /// Emits `started`, `progress`* and then `completed` or `failed`.
+  Stream<DiscoveryEvent> startDiscovery();
+
+  bool cancelDiscovery(int runId);
+
+  /// Most recent completed discovery, or null if none has completed.
+  Future<DiscoveryReportDto?> latestDiscovery();
 }

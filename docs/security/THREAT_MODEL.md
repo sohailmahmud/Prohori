@@ -33,7 +33,11 @@ application state. Also the integrity of Prohori's own history database, and use
 | Sensitive data leakage | Mitigated | No network, no telemetry. File contents never read. Paths stored only locally |
 | **TOCTOU: file replaced between preview and cleanup** | Required before Phase 3 | Revalidate identity (`dev`/`ino` or volume serial + file index, size, mtime) immediately before mutation. Prefer handle-relative operations (`openat`/`unlinkat`, Windows handle-based APIs) |
 | **Directory swapped for symlink mid-operation** | Required before Phase 3 | Open parent dirs with `O_NOFOLLOW`/`O_DIRECTORY` and operate relative to the handle |
-| **Malicious detector manifest / imported config** | Required before Phase 2 | Built-in detectors only. Schema-validated manifests. No shell execution |
+| Detector misidentifies protected data as disposable | Mitigated | Monotonic classifier guards: protected-name override, evidence bar, bounded content check (ADR-0007). Exhaustive test |
+| Detector reads secrets (tokens in `~/.claude.json`, `auth.json`) | Mitigated | Detectors use names and `lstat` only. Source guard forbids `File::open`/`read_to_string`/`Command` |
+| Symlinked tool directory pointing elsewhere | Mitigated | Link roots and children reported, not followed; documented-disposable names that are links become Unknown |
+| Tests inspecting a developer's real AI data | Mitigated | All detection tests use fake homes. The end-to-end test refuses to run unless `HOME` is a `prohori-fake-home.*` temp dir |
+| **Malicious detector manifest / imported config** | Mitigated for MVP | Built-in, compiled detectors only. No manifest loading, no shell execution |
 | **Privilege escalation** | Policy | Never request elevation silently. User-level operations only |
 
 ## Residual risks (M01)

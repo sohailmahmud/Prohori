@@ -61,6 +61,9 @@ jobs:
             macOS) flutter build macos --release ;;
             Windows) flutter build windows --release ;;
           esac
-      - name: Integration test (real engine, synthetic fixtures)
+      - name: Integration tests (real engine, synthetic fixtures, fake HOME for detection)
         if: runner.os == 'Linux'
-        run: xvfb-run -a flutter test integration_test -d linux
+        working-directory: .
+        run: |
+          cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
+          scripts/check.sh --integration

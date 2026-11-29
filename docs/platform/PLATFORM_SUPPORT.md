@@ -31,3 +31,9 @@ distribution. The only entitlement added is `com.apple.security.files.user-selec
 
 Requires GTK 3. Respect XDG conventions. System-owned paths are scanned only if the user
 selects them and has read access.
+
+## Detector locations
+
+Per-OS locations for each tool are in [`../product/DETECTORS.md`](../product/DETECTORS.md). The
+path *resolution* for macOS and Windows is unit-tested on Linux. Detection on a real macOS or
+Windows machine is **unverified**.
