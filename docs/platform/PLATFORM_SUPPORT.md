@@ -37,3 +37,11 @@ selects them and has read access.
 Per-OS locations for each tool are in [`../product/DETECTORS.md`](../product/DETECTORS.md). The
 path *resolution* for macOS and Windows is unit-tested on Linux. Detection on a real macOS or
 Windows machine is **unverified**.
+
+## Cleanup and quarantine
+
+| Platform | Status |
+|---|---|
+| Linux | Implemented and verified (unit, engine and end-to-end tests) |
+| macOS | Same Unix code path (`renameatx_np` for no-replace). The quarantine crate compiles for `x86_64-apple-darwin`; **never run**. The running-tool check is not implemented, so cleanup is blocked there today |
+| Windows | **Blocked**: no identity-verified file operations yet. The quarantine crate compiles for `x86_64-pc-windows-msvc` with stubs that return "unsupported" |

@@ -36,6 +36,7 @@ static MANIFEST: DetectorManifest = DetectorManifest {
     platforms: &[TargetOs::Linux, TargetOs::MacOs, TargetOs::Windows],
     evidence_reviewed_on: "2026-11-29",
     sources: &[DIR_DOC, AUTH_DOC, SETUP_DOC],
+    process_names: &["claude"],
 };
 
 macro_rules! r {

@@ -31,9 +31,9 @@ component allowed to validate or mutate the filesystem. See
 | FR-04 | Dashboard: total analysed, recent scans | **Done** |
 | FR-04 | Reclaimable / needs review / protected / unknown split | **Done** for detected tools' data, from the latest completed detection |
 | FR-04 | Storage trends | Planned, Phase 5 |
-| FR-05 | Cleanup preview | Planned, Phase 3 |
-| FR-06 | Cleanup execution with revalidation | Planned, Phase 3 |
-| FR-07 | Quarantine and restore | Planned, Phase 3 |
+| FR-05 | Cleanup preview: exact paths, tool and detector, classification and reason, files and bytes, method, recovery, consequences, running-process conflicts, permission and volume limits, individual exclusions; primary action "Review cleanup" | **Done** (Linux) |
+| FR-06 | Execution: approval check, revalidation of classification, identity, boundaries, permissions and processes, unchanged-since-preview, move, verify, persist | **Done** (Linux); Windows blocked |
+| FR-07 | Quarantine: same-filesystem atomic moves; restore without overwrite (individual and batch); interrupted-operation handling; quarantine-unavailable explained; "not a backup" stated | **Done** (Linux). Cross-volume copy: not implemented (blocked instead) |
 | FR-08 | History: scan sessions, errors, detection runs | **Done**. Cleanup/quarantine history Planned |
 | FR-09 | Rules and scheduled scans | Planned, Phase 5 |
 
@@ -62,3 +62,14 @@ internal storage.
 links, per-OS paths), `prohori_classifier` exhaustive guard tests, engine tests (classify,
 measure, persist, cancel, recover), `integration_test/discovery_flow_test.dart` (real app against a
 fake home). Evidence sources: [`DETECTORS.md`](DETECTORS.md).
+
+## Phase 3 acceptance
+
+> Cleanup preview, explicit approval, revalidation, quarantine, restore, operation journal and
+> restart recovery.
+
+**Met on Linux.** Evidence: `prohori_quarantine` tests (TOCTOU, links, conflicts, confinement),
+`prohori_cleanup` tests (offer rules, blockers, approval rules, revalidation),
+`cleanup_engine` tests (full cycle, one-shot approvals, change after approval, cancellation,
+every reconciliation state), Flutter widget tests, and `integration_test/cleanup_flow_test.dart`
+(the real app quarantines and restores synthetic data in a fake home).

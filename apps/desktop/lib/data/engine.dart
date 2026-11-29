@@ -1,6 +1,18 @@
+import '../src/rust/api/cleanup.dart';
 import '../src/rust/api/discovery.dart';
 import '../src/rust/api/scan.dart';
 
+export '../src/rust/api/cleanup.dart'
+    show
+        CleanupCandidateDto,
+        CleanupEvent,
+        CleanupEventKind,
+        CleanupItemStateDto,
+        CleanupOperationStateDto,
+        CleanupPreviewDto,
+        ItemOutcomeDto,
+        QuarantineItemDto,
+        RestoreConflictPolicyDto;
 export '../src/rust/api/discovery.dart'
     show
         ClassificationDto,
@@ -60,4 +72,32 @@ abstract interface class ProhoriEngine {
 
   /// Most recent completed discovery, or null if none has completed.
   Future<DiscoveryReportDto?> latestDiscovery();
+
+  /// Builds a fresh, read-only cleanup preview from live detection.
+  Future<CleanupPreviewDto> prepareCleanupPreview();
+
+  /// Validates the approval (errors arrive as a stream error, nothing moved)
+  /// and moves approved items to quarantine. Emits `started`,
+  /// `itemFinished` per item, then `completed`.
+  Stream<CleanupEvent> executeCleanup({
+    required int previewId,
+    required List<int> itemIds,
+    required List<int> acknowledgedIds,
+    required bool understandsQuarantineIsNotBackup,
+  });
+
+  bool cancelCleanup(int operationId);
+
+  Future<List<QuarantineItemDto>> listQuarantine();
+
+  Future<List<ItemOutcomeDto>> restoreQuarantined(
+    List<int> itemIds,
+    RestoreConflictPolicyDto onConflict,
+  );
+
+  /// [confirmation] must be exactly `DELETE`.
+  Future<List<ItemOutcomeDto>> purgeQuarantined(
+    List<int> itemIds,
+    String confirmation,
+  );
 }

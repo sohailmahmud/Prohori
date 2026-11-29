@@ -5,6 +5,7 @@
 //! `engine` holds the orchestration logic, which is plain Rust and tested here.
 
 pub mod api;
+mod cleanup_engine;
 mod discovery_engine;
 pub mod engine;
 mod frb_generated;

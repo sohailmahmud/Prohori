@@ -612,11 +612,13 @@ dependencies = [
  "anyhow",
  "flutter_rust_bridge",
  "prohori_classifier",
+ "prohori_cleanup",
  "prohori_core",
  "prohori_database",
  "prohori_discovery",
  "prohori_filesystem",
  "prohori_platform",
+ "prohori_quarantine",
  "prohori_scanner",
  "tempfile",
 ]
@@ -627,6 +629,20 @@ version = "0.1.0"
 dependencies = [
  "prohori_core",
  "prohori_filesystem",
+ "tempfile",
+]
+
+[[package]]
+name = "prohori_cleanup"
+version = "0.1.0"
+dependencies = [
+ "prohori_classifier",
+ "prohori_core",
+ "prohori_discovery",
+ "prohori_filesystem",
+ "prohori_platform",
+ "prohori_quarantine",
+ "prohori_scanner",
  "tempfile",
 ]
 
@@ -667,6 +683,18 @@ dependencies = [
 [[package]]
 name = "prohori_platform"
 version = "0.1.0"
+dependencies = [
+ "tempfile",
+]
+
+[[package]]
+name = "prohori_quarantine"
+version = "0.1.0"
+dependencies = [
+ "prohori_core",
+ "rustix",
+ "tempfile",
+]
 
 [[package]]
 name = "prohori_scanner"

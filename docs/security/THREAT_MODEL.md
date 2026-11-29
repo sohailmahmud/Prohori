@@ -1,7 +1,6 @@
 # Threat Model
 
-Scope: Milestone 01 (read-only). Mitigations for mutation-time threats are listed as
-**required before Phase 3** and are not implemented yet.
+Scope: through Phase 3 (classified cleanup into quarantine). Mutation is implemented and verified on Linux only.
 
 ## Assets
 
@@ -31,8 +30,14 @@ application state. Also the integrity of Prohori's own history database, and use
 | Database corruption / newer schema | Partially | Transactions, FK constraints, refuses newer schema versions. No automatic repair yet |
 | Interrupted engine leaving inconsistent state | Mitigated | `running` → `interrupted` reconciliation at start |
 | Sensitive data leakage | Mitigated | No network, no telemetry. File contents never read. Paths stored only locally |
-| **TOCTOU: file replaced between preview and cleanup** | Required before Phase 3 | Revalidate identity (`dev`/`ino` or volume serial + file index, size, mtime) immediately before mutation. Prefer handle-relative operations (`openat`/`unlinkat`, Windows handle-based APIs) |
-| **Directory swapped for symlink mid-operation** | Required before Phase 3 | Open parent dirs with `O_NOFOLLOW`/`O_DIRECTORY` and operate relative to the handle |
+| TOCTOU: file replaced or modified between preview and cleanup | Mitigated (Unix) | Fingerprint revalidation; `statat` under a pinned parent handle with mtime; post-move identity check with automatic move-back. Tested (replaced, modified, nested change) |
+| Directory or parent swapped for a symlink mid-operation | Mitigated (Unix) | Parent opened `O_DIRECTORY|O_NOFOLLOW` and `fstat`-matched; entry `statat` with `NOFOLLOW`; tested (symlink swapped in, symlinked parent, replaced parent) |
+| Restore overwriting newer data | Mitigated | No-replace rename; conflict or "alongside" only. Tested |
+| Permanent deletion escaping the store | Mitigated | Slot must be a direct, Prohori-named child of the store root; identity match; std `remove_dir_all` does not follow links. Tested |
+| Crash mid-operation | Mitigated | Write-ahead journal plus startup reconciliation (ADR-0011). Tested per state |
+| Moving data a running tool is using | Mitigated (Linux) | Process check at preview and again before each move; unavailable check ⇒ blocked |
+| Stale or replayed approval | Mitigated | One-shot preview ids, 15-minute expiry, in-memory only |
+| Windows cleanup | Not available | Blocked until handle-based identity is implemented and verified |
 | Detector misidentifies protected data as disposable | Mitigated | Monotonic classifier guards: protected-name override, evidence bar, bounded content check (ADR-0007). Exhaustive test |
 | Detector reads secrets (tokens in `~/.claude.json`, `auth.json`) | Mitigated | Detectors use names and `lstat` only. Source guard forbids `File::open`/`read_to_string`/`Command` |
 | Symlinked tool directory pointing elsewhere | Mitigated | Link roots and children reported, not followed; documented-disposable names that are links become Unknown |

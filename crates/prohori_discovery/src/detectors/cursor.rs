@@ -33,6 +33,7 @@ static MANIFEST: DetectorManifest = DetectorManifest {
     platforms: &[TargetOs::Linux, TargetOs::MacOs, TargetOs::Windows],
     evidence_reviewed_on: "2026-11-29",
     sources: &[FORUM_STATE, FORUM_BEST],
+    process_names: &["cursor"],
 };
 
 static USER_DATA_RULES: &[Rule] = &[rule(

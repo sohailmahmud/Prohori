@@ -8,6 +8,14 @@ enum DiscoveryPhase { idle, running, cancelling, finished, failed }
 
 /// Runs application discovery and holds the latest completed result.
 class DiscoveryController extends ChangeNotifier {
+  bool _disposed = false;
+
+  /// Async results that arrive after disposal are dropped.
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
   DiscoveryController(this.engine);
 
   final ProhoriEngine engine;
@@ -125,6 +133,7 @@ class DiscoveryController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     final id = _runId;
     if (isBusy && id != null) engine.cancelDiscovery(id);
     _sub?.cancel();

@@ -11,6 +11,14 @@ enum ScanPhase { idle, starting, running, cancelling, finished, failed }
 /// All values shown in the UI come from engine events or the stored history;
 /// nothing here estimates or invents numbers.
 class ScanController extends ChangeNotifier {
+  bool _disposed = false;
+
+  /// Async results that arrive after disposal are dropped.
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
   ScanController(this.engine);
 
   final ProhoriEngine engine;
@@ -172,6 +180,7 @@ class ScanController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     final id = _sessionId;
     if (isBusy && id != null) engine.cancelScan(id);
     _sub?.cancel();

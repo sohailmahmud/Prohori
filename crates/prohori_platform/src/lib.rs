@@ -1,8 +1,10 @@
 //! Platform conventions for locating per-user application data.
 //!
 //! Resolution is a pure function of an [`Environment`] (target OS + variables),
-//! so detectors can be tested for every OS on any host. Nothing here touches
-//! the filesystem.
+//! so detectors can be tested for every OS on any host. Path resolution never
+//! touches the filesystem; [`process`] reads the OS process list (read-only).
+
+pub mod process;
 
 use std::collections::HashMap;
 use std::ffi::OsString;

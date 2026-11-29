@@ -1,6 +1,6 @@
 # Cleanup Safety Policy
 
-**No cleanup capability exists yet.** Classification is implemented (Phase 2); mutation rules bind Phase 3 and later.
+**Cleanup is implemented (Phase 3), verified on Linux.** Everything below is enforced in code and covered by tests. Cleanup never deletes: approved items move to a quarantine and can be restored.
 
 ## Classification
 
@@ -25,7 +25,7 @@ models, Android emulators/SDKs, Docker volumes, and anything ambiguous.
 - `cleanup_eligible` is true only for `VerifiedDisposable`, and is computed in Rust.
 - Stored classifications are `CHECK`-constrained. An unrecognised value reads back as Protected.
 
-## Mutation rules (Phase 3)
+## Mutation rules (Phase 3, implemented)
 
 1. Only the Rust core mutates. Detectors and the UI cannot.
 2. The only trigger is an explicit user approval of a specific preview. Nothing runs in the
@@ -41,6 +41,20 @@ models, Android emulators/SDKs, Docker volumes, and anything ambiguous.
    filesystem after restart.
 6. No database row alone authorises mutation.
 7. Quarantine is not a backup, and the UI must say so.
+
+## How the rules are enforced
+
+| Rule | Where |
+|---|---|
+| Only Rust mutates; only one crate | `prohori_quarantine` (ADR-0009); source guards in scanner, discovery, classifier and cleanup crates |
+| Only explicit approval of a specific preview; never in the background | `validate_approval`: one-shot, 15-minute expiry, exact item ids, per-item acknowledgement for review items, "not a backup" confirmation (ADR-0010). No scheduler can call it |
+| Revalidate immediately before mutation | `Planner::revalidate` + `move_in` identity, parent and mtime checks under a held directory handle |
+| Stale preview never authorises a changed item | Fingerprint comparison (identity, mtime, bytes, file count); tested |
+| Quarantine over deletion; restore never overwrites | ADR-0009; same volume only, otherwise blocked |
+| State machine and restart reconciliation | ADR-0011 |
+| No database row alone authorises mutation | Execution needs an in-memory preview plus live revalidation; journal rows only *record* |
+| Protected/Unknown never cleanup-eligible | `offerable()`, approval check, and a DB `CHECK` on `cleanup_items.classification` |
+| Quarantine is not a backup | Stated in the confirmation dialog (required tick) and on the Quarantine page |
 
 ## Release gate
 

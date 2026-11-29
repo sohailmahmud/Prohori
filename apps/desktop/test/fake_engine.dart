@@ -78,6 +78,16 @@ class FakeEngine implements ProhoriEngine {
   DiscoveryReportDto? latest;
   StreamController<DiscoveryEvent>? discoveryEvents;
   final discoveryCancelled = <int>[];
+
+  // Cleanup / quarantine scripting.
+  CleanupPreviewDto? cleanupPreview;
+  Object? previewError;
+  StreamController<CleanupEvent>? cleanupEvents;
+  final executed = <Map<String, Object>>[];
+  final cleanupCancelled = <int>[];
+  List<QuarantineItemDto> quarantine = const [];
+  final restoreCalls = <(List<int>, RestoreConflictPolicyDto)>[];
+  final purgeCalls = <(List<int>, String)>[];
   final requests = <ScanRequest>[];
   final cancelled = <int>[];
   StreamController<ScanEvent>? events;
@@ -85,10 +95,12 @@ class FakeEngine implements ProhoriEngine {
   @override
   EngineInfo get info => const EngineInfo(
     engineVersion: '0.1.0-test',
-    schemaVersion: 2,
+    schemaVersion: 3,
     databasePath: '/tmp/prohori.sqlite3',
     interruptedScansRecovered: 0,
     interruptedDiscoveriesRecovered: 0,
+    cleanupItemsReconciled: 0,
+    quarantinePath: '/home/u/.local/share/dev.prohori.prohori/quarantine',
     allocatedSizeSupported: true,
   );
 
@@ -129,6 +141,112 @@ class FakeEngine implements ProhoriEngine {
 
   @override
   Future<DiscoveryReportDto?> latestDiscovery() async => latest;
+
+  @override
+  Future<CleanupPreviewDto> prepareCleanupPreview() async {
+    if (previewError != null) throw previewError!;
+    return cleanupPreview ?? samplePreview();
+  }
+
+  @override
+  Stream<CleanupEvent> executeCleanup({
+    required int previewId,
+    required List<int> itemIds,
+    required List<int> acknowledgedIds,
+    required bool understandsQuarantineIsNotBackup,
+  }) {
+    executed.add({
+      'previewId': previewId,
+      'items': itemIds,
+      'acks': acknowledgedIds,
+      'understands': understandsQuarantineIsNotBackup,
+    });
+    cleanupEvents = StreamController<CleanupEvent>();
+    return cleanupEvents!.stream;
+  }
+
+  @override
+  bool cancelCleanup(int operationId) {
+    cleanupCancelled.add(operationId);
+    return true;
+  }
+
+  @override
+  Future<List<QuarantineItemDto>> listQuarantine() async => quarantine;
+
+  @override
+  Future<List<ItemOutcomeDto>> restoreQuarantined(
+    List<int> itemIds,
+    RestoreConflictPolicyDto onConflict,
+  ) async {
+    restoreCalls.add((itemIds, onConflict));
+    return [
+      for (final id in itemIds)
+        ItemOutcomeDto(
+          itemId: id,
+          success: true,
+          state: CleanupItemStateDto.restored,
+          message: 'Restored to its original location.',
+        ),
+    ];
+  }
+
+  @override
+  Future<List<ItemOutcomeDto>> purgeQuarantined(
+    List<int> itemIds,
+    String confirmation,
+  ) async {
+    purgeCalls.add((itemIds, confirmation));
+    return [
+      for (final id in itemIds)
+        ItemOutcomeDto(
+          itemId: id,
+          success: true,
+          state: CleanupItemStateDto.purged,
+          message: 'Permanently deleted.',
+        ),
+    ];
+  }
+
+  static CleanupEvent cStarted(int op) => CleanupEvent(
+    kind: CleanupEventKind.started,
+    operationId: op,
+    quarantinedCount: 0,
+    quarantinedBytes: 0,
+    notMovedCount: 0,
+  );
+
+  static CleanupEvent cItem(
+    int op,
+    int candidate,
+    CleanupItemStateDto st,
+    String detail,
+  ) => CleanupEvent(
+    kind: CleanupEventKind.itemFinished,
+    operationId: op,
+    candidateId: candidate,
+    itemState: st,
+    detail: detail,
+    quarantinedCount: 0,
+    quarantinedBytes: 0,
+    notMovedCount: 0,
+  );
+
+  static CleanupEvent cDone(
+    int op, {
+    int moved = 1,
+    int bytes = 300,
+    int notMoved = 0,
+  }) => CleanupEvent(
+    kind: CleanupEventKind.completed,
+    operationId: op,
+    operationState: notMoved == 0
+        ? CleanupOperationStateDto.completed
+        : CleanupOperationStateDto.partiallyCompleted,
+    quarantinedCount: moved,
+    quarantinedBytes: bytes,
+    notMovedCount: notMoved,
+  );
 
   static DiscoveryEvent dStarted(int id) => DiscoveryEvent(
     kind: DiscoveryEventKind.started,
@@ -277,3 +395,91 @@ DiscoveryReportDto sampleDiscovery({
     totals: app.totals,
   );
 }
+
+CleanupCandidateDto candidate(
+  int id,
+  String name,
+  ClassificationDto c, {
+  bool ack = false,
+  bool selected = false,
+  List<String> blockers = const [],
+  int bytes = 300,
+}) => CleanupCandidateDto(
+  id: id,
+  appName: 'Claude Code',
+  detectorId: 'anthropic.claude-code',
+  path: '/home/u/.claude/$name',
+  kind: EntryKindDto.directory,
+  classification: c,
+  category: ResourceCategoryDto.cache,
+  risk: RiskLevelDto.low,
+  evidenceSummary: 'Evidence for $name',
+  sourceUrl: 'https://code.claude.com/docs/en/claude-directory',
+  policyNotes: const [],
+  logicalBytes: bytes,
+  fileCount: 1,
+  blockers: blockers,
+  requiresAcknowledgement: ack,
+  selectedByDefault: selected,
+  method: "Move to Prohori's quarantine",
+  recovery: 'Restorable from Quarantine until you delete it permanently.',
+  consequences: const ['It is moved to quarantine.'],
+);
+
+CleanupPreviewDto samplePreview({int expiresInMs = 15 * 60 * 1000}) {
+  final now = DateTime.now().millisecondsSinceEpoch;
+  return CleanupPreviewDto(
+    previewId: 77,
+    createdAtMs: now,
+    expiresAtMs: now + expiresInMs,
+    candidates: [
+      candidate(
+        1,
+        'cache',
+        ClassificationDto.verifiedDisposable,
+        selected: true,
+      ),
+      candidate(
+        2,
+        'debug',
+        ClassificationDto.reviewRequired,
+        ack: true,
+        bytes: 700,
+      ),
+      candidate(
+        3,
+        'shell-snapshots',
+        ClassificationDto.reviewRequired,
+        ack: true,
+        blockers: const [
+          'Claude Code is running (claude (pid 9)). Close it and review again.',
+        ],
+      ),
+    ],
+    notOfferedProtected: 12,
+    notOfferedUnknown: 1,
+    notOfferedHighRiskReview: 4,
+    quarantineAvailable: true,
+    quarantinePath: '/home/u/.local/share/dev.prohori.prohori/quarantine',
+  );
+}
+
+QuarantineItemDto quarantined(
+  int id,
+  String name, {
+  CleanupItemStateDto state = CleanupItemStateDto.quarantined,
+}) => QuarantineItemDto(
+  id: id,
+  operationId: 1,
+  originalPath: '/home/u/.claude/$name',
+  appName: 'Claude Code',
+  classification: ClassificationDto.verifiedDisposable,
+  kind: EntryKindDto.directory,
+  logicalBytes: 300,
+  fileCount: 1,
+  state: state,
+  detail: state == CleanupItemStateDto.recoveryRequired
+      ? 'Check both locations.'
+      : null,
+  quarantinedAtMs: 1764400000000,
+);

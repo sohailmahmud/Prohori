@@ -15,9 +15,10 @@ const MIGRATIONS: &[(i64, &str, &str)] = &[
         "discovery",
         include_str!("../migrations/0002_discovery.sql"),
     ),
+    (3, "cleanup", include_str!("../migrations/0003_cleanup.sql")),
 ];
 
-pub const LATEST_VERSION: i64 = 2;
+pub const LATEST_VERSION: i64 = 3;
 
 pub fn current_version(conn: &Connection) -> Result<i64> {
     conn.query_row(

@@ -8,10 +8,11 @@ using their disk: AI coding agents, build systems, dependency caches, containers
 models. Over time it will help them reclaim space safely, with no guessing about what is
 safe to remove.
 
-> **Current status: Phase 2 (read-only detection).** Prohori scans folders you choose, and
-> detects Claude Code, Cursor and OpenAI Codex. It explains what each stores and classifies
-> every location as Protected, Unknown, Needs review or Verified disposable, citing its evidence.
-> It **cannot modify, move or delete anything**: there is no cleanup code in this build.
+> **Current status: Phase 3 (safe cleanup, Linux).** Prohori scans folders, detects Claude Code,
+> Cursor and OpenAI Codex, and classifies what they store with cited evidence. It can now move
+> *verified-disposable* and *low-risk, explicitly reviewed* items into a quarantine after you
+> approve a preview. Every item is re-checked immediately before it moves, and everything can
+> be restored. It never deletes unless you delete from quarantine and type `DELETE`.
 
 ## Principles
 
@@ -36,7 +37,7 @@ phases) · unknown data is never cleanup-eligible. The full brief is in
 | Detectors: Claude Code, Cursor, Codex ([evidence](docs/product/DETECTORS.md)) | Implemented, tested (Linux); macOS/Windows paths unit-tested only |
 | Classifier safety guards (monotonic, authoritative) | Implemented, tested |
 | Applications page; Overview reclaimable / review / protected / unknown | Implemented, tested (Linux) |
-| Cleanup preview, approval, quarantine, restore | Planned, Phase 3 |
+| Cleanup preview, one-shot approval, revalidation, quarantine, restore, journal and restart recovery | Implemented, tested (Linux). macOS: compiles, blocked until process check exists. Windows: blocked |
 | Ecosystem detectors, insights, scheduling | Planned, Phases 4–5 |
 
 ## Repository layout
@@ -55,6 +56,8 @@ crates/
   prohori_platform/      home / XDG / AppData / Library resolution (injectable env)
   prohori_discovery/     detector contract, rule engine, built-in detectors
   prohori_classifier/    authoritative safety guards
+  prohori_cleanup/       cleanup preview, approval validation, revalidation (plans only)
+  prohori_quarantine/    the only mutating crate: verified moves, restore, purge
   prohori_analyzer/      bounded top-N aggregation
   prohori_scanner/       read-only traversal engine
   prohori_database/      SQLite migrations and scan history

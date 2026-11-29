@@ -36,7 +36,7 @@ void main() {
 
   testWidgets('navigation reaches every section', (tester) async {
     await pumpApp(tester);
-    for (final label in ['Cleanup', 'Quarantine', 'Insights', 'Automation']) {
+    for (final label in ['Insights', 'Automation']) {
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(

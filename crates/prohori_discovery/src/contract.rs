@@ -34,6 +34,8 @@ pub struct DetectorManifest {
     /// Date the evidence sources were last reviewed (YYYY-MM-DD).
     pub evidence_reviewed_on: &'static str,
     pub sources: &'static [&'static str],
+    /// Executable names whose running processes block cleanup of this tool's data.
+    pub process_names: &'static [&'static str],
 }
 
 pub trait Detector: Send + Sync {

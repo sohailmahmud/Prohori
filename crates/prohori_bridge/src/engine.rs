@@ -23,6 +23,7 @@ pub struct Engine {
     db_path: PathBuf,
     active: Mutex<HashMap<i64, CancelToken>>,
     active_discovery: Mutex<HashMap<i64, CancelToken>>,
+    pub(crate) cleanup: crate::cleanup_engine::CleanupState,
 }
 
 /// A validated scan with its session row already created.
@@ -56,6 +57,17 @@ pub fn get() -> anyhow::Result<Arc<Engine>> {
 
 impl Engine {
     pub fn open(data_dir: &Path) -> anyhow::Result<(Self, EngineInfo)> {
+        Self::open_with(
+            data_dir,
+            Arc::new(prohori_platform::process::SystemProcessProbe),
+        )
+    }
+
+    /// Open with an explicit process probe (tests use a scripted one).
+    pub fn open_with(
+        data_dir: &Path,
+        probe: Arc<dyn prohori_platform::process::ProcessProbe>,
+    ) -> anyhow::Result<(Self, EngineInfo)> {
         if !data_dir.is_absolute() {
             return Err(anyhow!("data directory must be absolute"));
         }
@@ -65,6 +77,8 @@ impl Engine {
         let db = Database::open(&db_path)?;
         let recovered = db.mark_interrupted_scans()?;
         let recovered_discoveries = db.mark_interrupted_discoveries()?;
+        let cleanup = crate::cleanup_engine::CleanupState::open(data_dir, probe);
+        let reconciled = cleanup.reconcile(&db)?;
         let info = EngineInfo {
             engine_version: prohori_core::ENGINE_VERSION.to_owned(),
             schema_version: prohori_database::current_version(db.conn())?,
@@ -73,6 +87,8 @@ impl Engine {
             interrupted_discoveries_recovered: u32::try_from(recovered_discoveries)
                 .unwrap_or(u32::MAX),
             allocated_size_supported: prohori_filesystem::ALLOCATED_SIZE_SUPPORTED,
+            cleanup_items_reconciled: u32::try_from(reconciled).unwrap_or(u32::MAX),
+            quarantine_path: cleanup.store_path(),
         };
         Ok((
             Self {
@@ -80,6 +96,7 @@ impl Engine {
                 db_path,
                 active: Mutex::new(HashMap::new()),
                 active_discovery: Mutex::new(HashMap::new()),
+                cleanup,
             },
             info,
         ))

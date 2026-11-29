@@ -3,6 +3,7 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/cleanup.dart';
 import 'api/discovery.dart';
 import 'api/scan.dart';
 
@@ -70,7 +71,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1989515583;
+  int get rustContentHash => -332784156;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -82,11 +83,17 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
+  bool crateApiCleanupCancelCleanup({required PlatformInt64 operationId});
+
   bool crateApiDiscoveryCancelDiscovery({required PlatformInt64 runId});
 
   bool crateApiScanCancelScan({required PlatformInt64 sessionId});
 
   int crateApiScanDefaultScanConcurrency();
+
+  Stream<CleanupEvent> crateApiCleanupExecuteCleanup({
+    required CleanupApprovalDto approval,
+  });
 
   Future<void> crateApiScanInitApp();
 
@@ -94,10 +101,24 @@ abstract class RustLibApi extends BaseApi {
 
   Future<DiscoveryReportDto?> crateApiDiscoveryLatestDiscovery();
 
+  Future<List<QuarantineItemDto>> crateApiCleanupListQuarantine();
+
   Future<List<ScanSessionDto>> crateApiScanListScans({required int limit});
 
   Future<ScanReportDto> crateApiScanLoadScan({
     required PlatformInt64 sessionId,
+  });
+
+  Future<CleanupPreviewDto> crateApiCleanupPrepareCleanupPreview();
+
+  Future<List<ItemOutcomeDto>> crateApiCleanupPurgeQuarantined({
+    required Int64List itemIds,
+    required String confirmation,
+  });
+
+  Future<List<ItemOutcomeDto>> crateApiCleanupRestoreQuarantined({
+    required Int64List itemIds,
+    required RestoreConflictPolicyDto onConflict,
   });
 
   Stream<DiscoveryEvent> crateApiDiscoveryStartDiscovery();
@@ -114,13 +135,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
+  bool crateApiCleanupCancelCleanup({required PlatformInt64 operationId}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(operationId, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiCleanupCancelCleanupConstMeta,
+        argValues: [operationId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCleanupCancelCleanupConstMeta =>
+      const TaskConstMeta(
+        debugName: "cancel_cleanup",
+        argNames: ["operationId"],
+      );
+
+  @override
   bool crateApiDiscoveryCancelDiscovery({required PlatformInt64 runId}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_i_64(runId, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_bool,
@@ -143,7 +190,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_i_64(sessionId, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_bool,
@@ -165,7 +212,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_u_32,
@@ -182,6 +229,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "default_scan_concurrency", argNames: []);
 
   @override
+  Stream<CleanupEvent> crateApiCleanupExecuteCleanup({
+    required CleanupApprovalDto approval,
+  }) {
+    final sink = RustStreamSink<CleanupEvent>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_box_autoadd_cleanup_approval_dto(approval, serializer);
+            sse_encode_StreamSink_cleanup_event_Sse(sink, serializer);
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 5,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: sse_decode_AnyhowException,
+          ),
+          constMeta: kCrateApiCleanupExecuteCleanupConstMeta,
+          argValues: [approval, sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta get kCrateApiCleanupExecuteCleanupConstMeta =>
+      const TaskConstMeta(
+        debugName: "execute_cleanup",
+        argNames: ["approval", "sink"],
+      );
+
+  @override
   Future<void> crateApiScanInitApp() {
     return handler.executeNormal(
       NormalTask(
@@ -190,7 +275,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 6,
             port: port_,
           );
         },
@@ -218,7 +303,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 7,
             port: port_,
           );
         },
@@ -245,7 +330,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 8,
             port: port_,
           );
         },
@@ -264,6 +349,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "latest_discovery", argNames: []);
 
   @override
+  Future<List<QuarantineItemDto>> crateApiCleanupListQuarantine() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_quarantine_item_dto,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiCleanupListQuarantineConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCleanupListQuarantineConstMeta =>
+      const TaskConstMeta(debugName: "list_quarantine", argNames: []);
+
+  @override
   Future<List<ScanSessionDto>> crateApiScanListScans({required int limit}) {
     return handler.executeNormal(
       NormalTask(
@@ -273,7 +385,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 10,
             port: port_,
           );
         },
@@ -303,7 +415,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 11,
             port: port_,
           );
         },
@@ -322,6 +434,103 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "load_scan", argNames: ["sessionId"]);
 
   @override
+  Future<CleanupPreviewDto> crateApiCleanupPrepareCleanupPreview() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_cleanup_preview_dto,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiCleanupPrepareCleanupPreviewConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCleanupPrepareCleanupPreviewConstMeta =>
+      const TaskConstMeta(debugName: "prepare_cleanup_preview", argNames: []);
+
+  @override
+  Future<List<ItemOutcomeDto>> crateApiCleanupPurgeQuarantined({
+    required Int64List itemIds,
+    required String confirmation,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_prim_i_64_strict(itemIds, serializer);
+          sse_encode_String(confirmation, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_item_outcome_dto,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiCleanupPurgeQuarantinedConstMeta,
+        argValues: [itemIds, confirmation],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCleanupPurgeQuarantinedConstMeta =>
+      const TaskConstMeta(
+        debugName: "purge_quarantined",
+        argNames: ["itemIds", "confirmation"],
+      );
+
+  @override
+  Future<List<ItemOutcomeDto>> crateApiCleanupRestoreQuarantined({
+    required Int64List itemIds,
+    required RestoreConflictPolicyDto onConflict,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_prim_i_64_strict(itemIds, serializer);
+          sse_encode_restore_conflict_policy_dto(onConflict, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 14,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_item_outcome_dto,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiCleanupRestoreQuarantinedConstMeta,
+        argValues: [itemIds, onConflict],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCleanupRestoreQuarantinedConstMeta =>
+      const TaskConstMeta(
+        debugName: "restore_quarantined",
+        argNames: ["itemIds", "onConflict"],
+      );
+
+  @override
   Stream<DiscoveryEvent> crateApiDiscoveryStartDiscovery() {
     final sink = RustStreamSink<DiscoveryEvent>();
     unawaited(
@@ -333,7 +542,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 9,
+              funcId: 15,
               port: port_,
             );
           },
@@ -366,7 +575,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 10,
+              funcId: 16,
               port: port_,
             );
           },
@@ -395,6 +604,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RustStreamSink<CleanupEvent> dco_decode_StreamSink_cleanup_event_Sse(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
   RustStreamSink<DiscoveryEvent> dco_decode_StreamSink_discovery_event_Sse(
     dynamic raw,
   ) {
@@ -418,6 +635,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   bool dco_decode_bool(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as bool;
+  }
+
+  @protected
+  CleanupApprovalDto dco_decode_box_autoadd_cleanup_approval_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_cleanup_approval_dto(raw);
+  }
+
+  @protected
+  CleanupItemStateDto dco_decode_box_autoadd_cleanup_item_state_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_cleanup_item_state_dto(raw);
+  }
+
+  @protected
+  CleanupOperationStateDto dco_decode_box_autoadd_cleanup_operation_state_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_cleanup_operation_state_dto(raw);
   }
 
   @protected
@@ -474,6 +713,107 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       reviewRequired: dco_decode_i_64(arr[2]),
       verifiedDisposable: dco_decode_i_64(arr[3]),
       total: dco_decode_i_64(arr[4]),
+    );
+  }
+
+  @protected
+  CleanupApprovalDto dco_decode_cleanup_approval_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return CleanupApprovalDto(
+      previewId: dco_decode_i_64(arr[0]),
+      itemIds: dco_decode_list_prim_u_32_strict(arr[1]),
+      acknowledgedIds: dco_decode_list_prim_u_32_strict(arr[2]),
+      understandsQuarantineIsNotBackup: dco_decode_bool(arr[3]),
+    );
+  }
+
+  @protected
+  CleanupCandidateDto dco_decode_cleanup_candidate_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 19)
+      throw Exception('unexpected arr length: expect 19 but see ${arr.length}');
+    return CleanupCandidateDto(
+      id: dco_decode_u_32(arr[0]),
+      appName: dco_decode_String(arr[1]),
+      detectorId: dco_decode_String(arr[2]),
+      path: dco_decode_String(arr[3]),
+      kind: dco_decode_entry_kind_dto(arr[4]),
+      classification: dco_decode_classification_dto(arr[5]),
+      category: dco_decode_resource_category_dto(arr[6]),
+      risk: dco_decode_risk_level_dto(arr[7]),
+      evidenceSummary: dco_decode_String(arr[8]),
+      sourceUrl: dco_decode_opt_String(arr[9]),
+      policyNotes: dco_decode_list_String(arr[10]),
+      logicalBytes: dco_decode_opt_box_autoadd_i_64(arr[11]),
+      fileCount: dco_decode_opt_box_autoadd_i_64(arr[12]),
+      blockers: dco_decode_list_String(arr[13]),
+      requiresAcknowledgement: dco_decode_bool(arr[14]),
+      selectedByDefault: dco_decode_bool(arr[15]),
+      method: dco_decode_String(arr[16]),
+      recovery: dco_decode_String(arr[17]),
+      consequences: dco_decode_list_String(arr[18]),
+    );
+  }
+
+  @protected
+  CleanupEvent dco_decode_cleanup_event(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return CleanupEvent(
+      kind: dco_decode_cleanup_event_kind(arr[0]),
+      operationId: dco_decode_i_64(arr[1]),
+      candidateId: dco_decode_opt_box_autoadd_u_32(arr[2]),
+      itemState: dco_decode_opt_box_autoadd_cleanup_item_state_dto(arr[3]),
+      detail: dco_decode_opt_String(arr[4]),
+      operationState: dco_decode_opt_box_autoadd_cleanup_operation_state_dto(
+        arr[5],
+      ),
+      quarantinedCount: dco_decode_u_32(arr[6]),
+      quarantinedBytes: dco_decode_i_64(arr[7]),
+      notMovedCount: dco_decode_u_32(arr[8]),
+    );
+  }
+
+  @protected
+  CleanupEventKind dco_decode_cleanup_event_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return CleanupEventKind.values[raw as int];
+  }
+
+  @protected
+  CleanupItemStateDto dco_decode_cleanup_item_state_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return CleanupItemStateDto.values[raw as int];
+  }
+
+  @protected
+  CleanupOperationStateDto dco_decode_cleanup_operation_state_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return CleanupOperationStateDto.values[raw as int];
+  }
+
+  @protected
+  CleanupPreviewDto dco_decode_cleanup_preview_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return CleanupPreviewDto(
+      previewId: dco_decode_i_64(arr[0]),
+      createdAtMs: dco_decode_i_64(arr[1]),
+      expiresAtMs: dco_decode_i_64(arr[2]),
+      candidates: dco_decode_list_cleanup_candidate_dto(arr[3]),
+      notOfferedProtected: dco_decode_u_32(arr[4]),
+      notOfferedUnknown: dco_decode_u_32(arr[5]),
+      notOfferedHighRiskReview: dco_decode_u_32(arr[6]),
+      quarantineAvailable: dco_decode_bool(arr[7]),
+      quarantinePath: dco_decode_opt_String(arr[8]),
     );
   }
 
@@ -547,15 +887,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   EngineInfo dco_decode_engine_info(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return EngineInfo(
       engineVersion: dco_decode_String(arr[0]),
       schemaVersion: dco_decode_i_64(arr[1]),
       databasePath: dco_decode_String(arr[2]),
       interruptedScansRecovered: dco_decode_u_32(arr[3]),
       interruptedDiscoveriesRecovered: dco_decode_u_32(arr[4]),
-      allocatedSizeSupported: dco_decode_bool(arr[5]),
+      cleanupItemsReconciled: dco_decode_u_32(arr[5]),
+      quarantinePath: dco_decode_opt_String(arr[6]),
+      allocatedSizeSupported: dco_decode_bool(arr[7]),
     );
   }
 
@@ -606,9 +948,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ItemOutcomeDto dco_decode_item_outcome_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return ItemOutcomeDto(
+      itemId: dco_decode_i_64(arr[0]),
+      success: dco_decode_bool(arr[1]),
+      state: dco_decode_cleanup_item_state_dto(arr[2]),
+      message: dco_decode_String(arr[3]),
+      path: dco_decode_opt_String(arr[4]),
+    );
+  }
+
+  @protected
   List<String> dco_decode_list_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_String).toList();
+  }
+
+  @protected
+  List<CleanupCandidateDto> dco_decode_list_cleanup_candidate_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_cleanup_candidate_dto)
+        .toList();
   }
 
   @protected
@@ -624,15 +989,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ItemOutcomeDto> dco_decode_list_item_outcome_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_item_outcome_dto).toList();
+  }
+
+  @protected
   List<LocationDto> dco_decode_list_location_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_location_dto).toList();
   }
 
   @protected
+  Int64List dco_decode_list_prim_i_64_strict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeInt64List(raw);
+  }
+
+  @protected
+  Uint32List dco_decode_list_prim_u_32_strict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as Uint32List;
+  }
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
+  }
+
+  @protected
+  List<QuarantineItemDto> dco_decode_list_quarantine_item_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_quarantine_item_dto).toList();
   }
 
   @protected
@@ -680,6 +1069,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CleanupItemStateDto? dco_decode_opt_box_autoadd_cleanup_item_state_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_cleanup_item_state_dto(raw);
+  }
+
+  @protected
+  CleanupOperationStateDto?
+  dco_decode_opt_box_autoadd_cleanup_operation_state_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_cleanup_operation_state_dto(raw);
+  }
+
+  @protected
   DiscoveryReportDto? dco_decode_opt_box_autoadd_discovery_report_dto(
     dynamic raw,
   ) {
@@ -714,6 +1122,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  QuarantineItemDto dco_decode_quarantine_item_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    return QuarantineItemDto(
+      id: dco_decode_i_64(arr[0]),
+      operationId: dco_decode_i_64(arr[1]),
+      originalPath: dco_decode_String(arr[2]),
+      appName: dco_decode_String(arr[3]),
+      classification: dco_decode_classification_dto(arr[4]),
+      kind: dco_decode_entry_kind_dto(arr[5]),
+      logicalBytes: dco_decode_i_64(arr[6]),
+      fileCount: dco_decode_i_64(arr[7]),
+      state: dco_decode_cleanup_item_state_dto(arr[8]),
+      detail: dco_decode_opt_String(arr[9]),
+      quarantinedAtMs: dco_decode_opt_box_autoadd_i_64(arr[10]),
+    );
+  }
+
+  @protected
   ResourceCategoryDto dco_decode_resource_category_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return ResourceCategoryDto.values[raw as int];
@@ -742,6 +1171,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       measuredComplete: dco_decode_bool(arr[13]),
       cleanupEligible: dco_decode_bool(arr[14]),
     );
+  }
+
+  @protected
+  RestoreConflictPolicyDto dco_decode_restore_conflict_policy_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RestoreConflictPolicyDto.values[raw as int];
   }
 
   @protected
@@ -904,6 +1339,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RustStreamSink<CleanupEvent> sse_decode_StreamSink_cleanup_event_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
   RustStreamSink<DiscoveryEvent> sse_decode_StreamSink_discovery_event_Sse(
     SseDeserializer deserializer,
   ) {
@@ -930,6 +1373,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   bool sse_decode_bool(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
+  CleanupApprovalDto sse_decode_box_autoadd_cleanup_approval_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_cleanup_approval_dto(deserializer));
+  }
+
+  @protected
+  CleanupItemStateDto sse_decode_box_autoadd_cleanup_item_state_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_cleanup_item_state_dto(deserializer));
+  }
+
+  @protected
+  CleanupOperationStateDto sse_decode_box_autoadd_cleanup_operation_state_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_cleanup_operation_state_dto(deserializer));
   }
 
   @protected
@@ -1001,6 +1468,150 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       reviewRequired: var_reviewRequired,
       verifiedDisposable: var_verifiedDisposable,
       total: var_total,
+    );
+  }
+
+  @protected
+  CleanupApprovalDto sse_decode_cleanup_approval_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_previewId = sse_decode_i_64(deserializer);
+    var var_itemIds = sse_decode_list_prim_u_32_strict(deserializer);
+    var var_acknowledgedIds = sse_decode_list_prim_u_32_strict(deserializer);
+    var var_understandsQuarantineIsNotBackup = sse_decode_bool(deserializer);
+    return CleanupApprovalDto(
+      previewId: var_previewId,
+      itemIds: var_itemIds,
+      acknowledgedIds: var_acknowledgedIds,
+      understandsQuarantineIsNotBackup: var_understandsQuarantineIsNotBackup,
+    );
+  }
+
+  @protected
+  CleanupCandidateDto sse_decode_cleanup_candidate_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_u_32(deserializer);
+    var var_appName = sse_decode_String(deserializer);
+    var var_detectorId = sse_decode_String(deserializer);
+    var var_path = sse_decode_String(deserializer);
+    var var_kind = sse_decode_entry_kind_dto(deserializer);
+    var var_classification = sse_decode_classification_dto(deserializer);
+    var var_category = sse_decode_resource_category_dto(deserializer);
+    var var_risk = sse_decode_risk_level_dto(deserializer);
+    var var_evidenceSummary = sse_decode_String(deserializer);
+    var var_sourceUrl = sse_decode_opt_String(deserializer);
+    var var_policyNotes = sse_decode_list_String(deserializer);
+    var var_logicalBytes = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_fileCount = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_blockers = sse_decode_list_String(deserializer);
+    var var_requiresAcknowledgement = sse_decode_bool(deserializer);
+    var var_selectedByDefault = sse_decode_bool(deserializer);
+    var var_method = sse_decode_String(deserializer);
+    var var_recovery = sse_decode_String(deserializer);
+    var var_consequences = sse_decode_list_String(deserializer);
+    return CleanupCandidateDto(
+      id: var_id,
+      appName: var_appName,
+      detectorId: var_detectorId,
+      path: var_path,
+      kind: var_kind,
+      classification: var_classification,
+      category: var_category,
+      risk: var_risk,
+      evidenceSummary: var_evidenceSummary,
+      sourceUrl: var_sourceUrl,
+      policyNotes: var_policyNotes,
+      logicalBytes: var_logicalBytes,
+      fileCount: var_fileCount,
+      blockers: var_blockers,
+      requiresAcknowledgement: var_requiresAcknowledgement,
+      selectedByDefault: var_selectedByDefault,
+      method: var_method,
+      recovery: var_recovery,
+      consequences: var_consequences,
+    );
+  }
+
+  @protected
+  CleanupEvent sse_decode_cleanup_event(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_cleanup_event_kind(deserializer);
+    var var_operationId = sse_decode_i_64(deserializer);
+    var var_candidateId = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_itemState = sse_decode_opt_box_autoadd_cleanup_item_state_dto(
+      deserializer,
+    );
+    var var_detail = sse_decode_opt_String(deserializer);
+    var var_operationState =
+        sse_decode_opt_box_autoadd_cleanup_operation_state_dto(deserializer);
+    var var_quarantinedCount = sse_decode_u_32(deserializer);
+    var var_quarantinedBytes = sse_decode_i_64(deserializer);
+    var var_notMovedCount = sse_decode_u_32(deserializer);
+    return CleanupEvent(
+      kind: var_kind,
+      operationId: var_operationId,
+      candidateId: var_candidateId,
+      itemState: var_itemState,
+      detail: var_detail,
+      operationState: var_operationState,
+      quarantinedCount: var_quarantinedCount,
+      quarantinedBytes: var_quarantinedBytes,
+      notMovedCount: var_notMovedCount,
+    );
+  }
+
+  @protected
+  CleanupEventKind sse_decode_cleanup_event_kind(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return CleanupEventKind.values[inner];
+  }
+
+  @protected
+  CleanupItemStateDto sse_decode_cleanup_item_state_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return CleanupItemStateDto.values[inner];
+  }
+
+  @protected
+  CleanupOperationStateDto sse_decode_cleanup_operation_state_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return CleanupOperationStateDto.values[inner];
+  }
+
+  @protected
+  CleanupPreviewDto sse_decode_cleanup_preview_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_previewId = sse_decode_i_64(deserializer);
+    var var_createdAtMs = sse_decode_i_64(deserializer);
+    var var_expiresAtMs = sse_decode_i_64(deserializer);
+    var var_candidates = sse_decode_list_cleanup_candidate_dto(deserializer);
+    var var_notOfferedProtected = sse_decode_u_32(deserializer);
+    var var_notOfferedUnknown = sse_decode_u_32(deserializer);
+    var var_notOfferedHighRiskReview = sse_decode_u_32(deserializer);
+    var var_quarantineAvailable = sse_decode_bool(deserializer);
+    var var_quarantinePath = sse_decode_opt_String(deserializer);
+    return CleanupPreviewDto(
+      previewId: var_previewId,
+      createdAtMs: var_createdAtMs,
+      expiresAtMs: var_expiresAtMs,
+      candidates: var_candidates,
+      notOfferedProtected: var_notOfferedProtected,
+      notOfferedUnknown: var_notOfferedUnknown,
+      notOfferedHighRiskReview: var_notOfferedHighRiskReview,
+      quarantineAvailable: var_quarantineAvailable,
+      quarantinePath: var_quarantinePath,
     );
   }
 
@@ -1101,6 +1712,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_databasePath = sse_decode_String(deserializer);
     var var_interruptedScansRecovered = sse_decode_u_32(deserializer);
     var var_interruptedDiscoveriesRecovered = sse_decode_u_32(deserializer);
+    var var_cleanupItemsReconciled = sse_decode_u_32(deserializer);
+    var var_quarantinePath = sse_decode_opt_String(deserializer);
     var var_allocatedSizeSupported = sse_decode_bool(deserializer);
     return EngineInfo(
       engineVersion: var_engineVersion,
@@ -1108,6 +1721,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       databasePath: var_databasePath,
       interruptedScansRecovered: var_interruptedScansRecovered,
       interruptedDiscoveriesRecovered: var_interruptedDiscoveriesRecovered,
+      cleanupItemsReconciled: var_cleanupItemsReconciled,
+      quarantinePath: var_quarantinePath,
       allocatedSizeSupported: var_allocatedSizeSupported,
     );
   }
@@ -1165,6 +1780,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ItemOutcomeDto sse_decode_item_outcome_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_itemId = sse_decode_i_64(deserializer);
+    var var_success = sse_decode_bool(deserializer);
+    var var_state = sse_decode_cleanup_item_state_dto(deserializer);
+    var var_message = sse_decode_String(deserializer);
+    var var_path = sse_decode_opt_String(deserializer);
+    return ItemOutcomeDto(
+      itemId: var_itemId,
+      success: var_success,
+      state: var_state,
+      message: var_message,
+      path: var_path,
+    );
+  }
+
+  @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -1172,6 +1804,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <String>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_String(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<CleanupCandidateDto> sse_decode_list_cleanup_candidate_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <CleanupCandidateDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_cleanup_candidate_dto(deserializer));
     }
     return ans_;
   }
@@ -1205,6 +1851,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ItemOutcomeDto> sse_decode_list_item_outcome_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ItemOutcomeDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_item_outcome_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<LocationDto> sse_decode_list_location_dto(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -1217,10 +1877,38 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Int64List sse_decode_list_prim_i_64_strict(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var len_ = sse_decode_i_32(deserializer);
+    return deserializer.buffer.getInt64List(len_);
+  }
+
+  @protected
+  Uint32List sse_decode_list_prim_u_32_strict(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var len_ = sse_decode_i_32(deserializer);
+    return deserializer.buffer.getUint32List(len_);
+  }
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
+  List<QuarantineItemDto> sse_decode_list_quarantine_item_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <QuarantineItemDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_quarantine_item_dto(deserializer));
+    }
+    return ans_;
   }
 
   @protected
@@ -1299,6 +1987,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CleanupItemStateDto? sse_decode_opt_box_autoadd_cleanup_item_state_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_cleanup_item_state_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  CleanupOperationStateDto?
+  sse_decode_opt_box_autoadd_cleanup_operation_state_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_cleanup_operation_state_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   DiscoveryReportDto? sse_decode_opt_box_autoadd_discovery_report_dto(
     SseDeserializer deserializer,
   ) {
@@ -1360,6 +2075,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  QuarantineItemDto sse_decode_quarantine_item_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_i_64(deserializer);
+    var var_operationId = sse_decode_i_64(deserializer);
+    var var_originalPath = sse_decode_String(deserializer);
+    var var_appName = sse_decode_String(deserializer);
+    var var_classification = sse_decode_classification_dto(deserializer);
+    var var_kind = sse_decode_entry_kind_dto(deserializer);
+    var var_logicalBytes = sse_decode_i_64(deserializer);
+    var var_fileCount = sse_decode_i_64(deserializer);
+    var var_state = sse_decode_cleanup_item_state_dto(deserializer);
+    var var_detail = sse_decode_opt_String(deserializer);
+    var var_quarantinedAtMs = sse_decode_opt_box_autoadd_i_64(deserializer);
+    return QuarantineItemDto(
+      id: var_id,
+      operationId: var_operationId,
+      originalPath: var_originalPath,
+      appName: var_appName,
+      classification: var_classification,
+      kind: var_kind,
+      logicalBytes: var_logicalBytes,
+      fileCount: var_fileCount,
+      state: var_state,
+      detail: var_detail,
+      quarantinedAtMs: var_quarantinedAtMs,
+    );
+  }
+
+  @protected
   ResourceCategoryDto sse_decode_resource_category_dto(
     SseDeserializer deserializer,
   ) {
@@ -1403,6 +2149,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       measuredComplete: var_measuredComplete,
       cleanupEligible: var_cleanupEligible,
     );
+  }
+
+  @protected
+  RestoreConflictPolicyDto sse_decode_restore_conflict_policy_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return RestoreConflictPolicyDto.values[inner];
   }
 
   @protected
@@ -1592,6 +2347,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_StreamSink_cleanup_event_Sse(
+    RustStreamSink<CleanupEvent> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_cleanup_event,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
+  }
+
+  @protected
   void sse_encode_StreamSink_discovery_event_Sse(
     RustStreamSink<DiscoveryEvent> self,
     SseSerializer serializer,
@@ -1635,6 +2407,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_bool(bool self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint8(self ? 1 : 0);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_cleanup_approval_dto(
+    CleanupApprovalDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_cleanup_approval_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_cleanup_item_state_dto(
+    CleanupItemStateDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_cleanup_item_state_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_cleanup_operation_state_dto(
+    CleanupOperationStateDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_cleanup_operation_state_dto(self, serializer);
   }
 
   @protected
@@ -1711,6 +2510,109 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_cleanup_approval_dto(
+    CleanupApprovalDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self.previewId, serializer);
+    sse_encode_list_prim_u_32_strict(self.itemIds, serializer);
+    sse_encode_list_prim_u_32_strict(self.acknowledgedIds, serializer);
+    sse_encode_bool(self.understandsQuarantineIsNotBackup, serializer);
+  }
+
+  @protected
+  void sse_encode_cleanup_candidate_dto(
+    CleanupCandidateDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.id, serializer);
+    sse_encode_String(self.appName, serializer);
+    sse_encode_String(self.detectorId, serializer);
+    sse_encode_String(self.path, serializer);
+    sse_encode_entry_kind_dto(self.kind, serializer);
+    sse_encode_classification_dto(self.classification, serializer);
+    sse_encode_resource_category_dto(self.category, serializer);
+    sse_encode_risk_level_dto(self.risk, serializer);
+    sse_encode_String(self.evidenceSummary, serializer);
+    sse_encode_opt_String(self.sourceUrl, serializer);
+    sse_encode_list_String(self.policyNotes, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.logicalBytes, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.fileCount, serializer);
+    sse_encode_list_String(self.blockers, serializer);
+    sse_encode_bool(self.requiresAcknowledgement, serializer);
+    sse_encode_bool(self.selectedByDefault, serializer);
+    sse_encode_String(self.method, serializer);
+    sse_encode_String(self.recovery, serializer);
+    sse_encode_list_String(self.consequences, serializer);
+  }
+
+  @protected
+  void sse_encode_cleanup_event(CleanupEvent self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_cleanup_event_kind(self.kind, serializer);
+    sse_encode_i_64(self.operationId, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.candidateId, serializer);
+    sse_encode_opt_box_autoadd_cleanup_item_state_dto(
+      self.itemState,
+      serializer,
+    );
+    sse_encode_opt_String(self.detail, serializer);
+    sse_encode_opt_box_autoadd_cleanup_operation_state_dto(
+      self.operationState,
+      serializer,
+    );
+    sse_encode_u_32(self.quarantinedCount, serializer);
+    sse_encode_i_64(self.quarantinedBytes, serializer);
+    sse_encode_u_32(self.notMovedCount, serializer);
+  }
+
+  @protected
+  void sse_encode_cleanup_event_kind(
+    CleanupEventKind self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_cleanup_item_state_dto(
+    CleanupItemStateDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_cleanup_operation_state_dto(
+    CleanupOperationStateDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_cleanup_preview_dto(
+    CleanupPreviewDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self.previewId, serializer);
+    sse_encode_i_64(self.createdAtMs, serializer);
+    sse_encode_i_64(self.expiresAtMs, serializer);
+    sse_encode_list_cleanup_candidate_dto(self.candidates, serializer);
+    sse_encode_u_32(self.notOfferedProtected, serializer);
+    sse_encode_u_32(self.notOfferedUnknown, serializer);
+    sse_encode_u_32(self.notOfferedHighRiskReview, serializer);
+    sse_encode_bool(self.quarantineAvailable, serializer);
+    sse_encode_opt_String(self.quarantinePath, serializer);
+  }
+
+  @protected
   void sse_encode_confidence_dto(ConfidenceDto self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
@@ -1781,6 +2683,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.databasePath, serializer);
     sse_encode_u_32(self.interruptedScansRecovered, serializer);
     sse_encode_u_32(self.interruptedDiscoveriesRecovered, serializer);
+    sse_encode_u_32(self.cleanupItemsReconciled, serializer);
+    sse_encode_opt_String(self.quarantinePath, serializer);
     sse_encode_bool(self.allocatedSizeSupported, serializer);
   }
 
@@ -1832,11 +2736,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_item_outcome_dto(
+    ItemOutcomeDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self.itemId, serializer);
+    sse_encode_bool(self.success, serializer);
+    sse_encode_cleanup_item_state_dto(self.state, serializer);
+    sse_encode_String(self.message, serializer);
+    sse_encode_opt_String(self.path, serializer);
+  }
+
+  @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_String(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_cleanup_candidate_dto(
+    List<CleanupCandidateDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_cleanup_candidate_dto(item, serializer);
     }
   }
 
@@ -1865,6 +2794,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_item_outcome_dto(
+    List<ItemOutcomeDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_item_outcome_dto(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_location_dto(
     List<LocationDto> self,
     SseSerializer serializer,
@@ -1877,6 +2818,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_prim_i_64_strict(
+    Int64List self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    serializer.buffer.putInt64List(self);
+  }
+
+  @protected
+  void sse_encode_list_prim_u_32_strict(
+    Uint32List self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    serializer.buffer.putUint32List(self);
+  }
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
     SseSerializer serializer,
@@ -1884,6 +2845,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_list_quarantine_item_dto(
+    List<QuarantineItemDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_quarantine_item_dto(item, serializer);
+    }
   }
 
   @protected
@@ -1951,6 +2924,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_cleanup_item_state_dto(
+    CleanupItemStateDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_cleanup_item_state_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_cleanup_operation_state_dto(
+    CleanupOperationStateDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_cleanup_operation_state_dto(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_discovery_report_dto(
     DiscoveryReportDto? self,
     SseSerializer serializer,
@@ -2013,6 +3012,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_quarantine_item_dto(
+    QuarantineItemDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self.id, serializer);
+    sse_encode_i_64(self.operationId, serializer);
+    sse_encode_String(self.originalPath, serializer);
+    sse_encode_String(self.appName, serializer);
+    sse_encode_classification_dto(self.classification, serializer);
+    sse_encode_entry_kind_dto(self.kind, serializer);
+    sse_encode_i_64(self.logicalBytes, serializer);
+    sse_encode_i_64(self.fileCount, serializer);
+    sse_encode_cleanup_item_state_dto(self.state, serializer);
+    sse_encode_opt_String(self.detail, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.quarantinedAtMs, serializer);
+  }
+
+  @protected
   void sse_encode_resource_category_dto(
     ResourceCategoryDto self,
     SseSerializer serializer,
@@ -2039,6 +3057,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.fileCount, serializer);
     sse_encode_bool(self.measuredComplete, serializer);
     sse_encode_bool(self.cleanupEligible, serializer);
+  }
+
+  @protected
+  void sse_encode_restore_conflict_policy_dto(
+    RestoreConflictPolicyDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected

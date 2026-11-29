@@ -3,10 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../data/engine.dart';
 import '../features/applications/applications_page.dart';
 import '../features/applications/discovery_controller.dart';
+import '../features/cleanup/cleanup_center_page.dart';
+import '../features/cleanup/cleanup_controller.dart';
 import '../features/explorer/scan_controller.dart';
 import '../features/explorer/storage_explorer_page.dart';
 import '../features/overview/overview_page.dart';
 import '../features/planned/planned_page.dart';
+import '../features/quarantine/quarantine_controller.dart';
+import '../features/quarantine/quarantine_page.dart';
 import '../features/settings/settings_page.dart';
 
 enum Section {
@@ -37,16 +41,32 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  late final ScanController _scan = ScanController(widget.engine)
-    ..refreshHistory();
-  late final DiscoveryController _discovery = DiscoveryController(widget.engine)
-    ..loadLatest();
+  late final ScanController _scan;
+  late final DiscoveryController _discovery;
+  late final QuarantineController _quarantine;
+  late final CleanupController _cleanup;
   Section _section = Section.overview;
+
+  @override
+  void initState() {
+    super.initState();
+    // Created eagerly so dispose() never constructs (and starts work in) a controller.
+    _scan = ScanController(widget.engine)..refreshHistory();
+    _discovery = DiscoveryController(widget.engine)..loadLatest();
+    _quarantine = QuarantineController(widget.engine)..refresh();
+    _cleanup = CleanupController(widget.engine)
+      ..onOperationFinished = () {
+        _quarantine.refresh();
+        _discovery.loadLatest();
+      };
+  }
 
   @override
   void dispose() {
     _scan.dispose();
     _discovery.dispose();
+    _quarantine.dispose();
+    _cleanup.dispose();
     super.dispose();
   }
 
@@ -135,19 +155,10 @@ class _AppShellState extends State<AppShell> {
       themeMode: widget.themeMode,
     ),
     Section.applications => ApplicationsPage(controller: _discovery),
-    Section.cleanup => const PlannedPage(
-      title: 'Cleanup Center',
-      phase: 'Phase 3',
-      icon: Icons.cleaning_services_outlined,
-      description:
-          'Reviewed, explicitly approved cleanup of verified-disposable data, with '
-          'revalidation before every change. This build cannot modify or delete any file.',
-    ),
-    Section.quarantine => const PlannedPage(
-      title: 'Quarantine',
-      phase: 'Phase 3',
-      icon: Icons.inventory_2_outlined,
-      description: 'Recoverable holding area for cleaned items, with restore and conflict handling.',
+    Section.cleanup => CleanupCenterPage(controller: _cleanup),
+    Section.quarantine => QuarantinePage(
+      controller: _quarantine,
+      quarantinePath: widget.engine.info.quarantinePath,
     ),
     Section.insights => const PlannedPage(
       title: 'Insights',

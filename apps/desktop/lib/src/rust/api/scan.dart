@@ -49,6 +49,12 @@ class EngineInfo {
   /// Discovery runs found still "running" and marked interrupted.
   final int interruptedDiscoveriesRecovered;
 
+  /// Cleanup items whose interrupted state was reconciled against the filesystem at start.
+  final int cleanupItemsReconciled;
+
+  /// Quarantine folder, or `None` if quarantine is unavailable on this platform.
+  final String? quarantinePath;
+
   /// Whether this platform reports allocated (on-disk) size.
   final bool allocatedSizeSupported;
 
@@ -58,6 +64,8 @@ class EngineInfo {
     required this.databasePath,
     required this.interruptedScansRecovered,
     required this.interruptedDiscoveriesRecovered,
+    required this.cleanupItemsReconciled,
+    this.quarantinePath,
     required this.allocatedSizeSupported,
   });
 
@@ -68,6 +76,8 @@ class EngineInfo {
       databasePath.hashCode ^
       interruptedScansRecovered.hashCode ^
       interruptedDiscoveriesRecovered.hashCode ^
+      cleanupItemsReconciled.hashCode ^
+      quarantinePath.hashCode ^
       allocatedSizeSupported.hashCode;
 
   @override
@@ -81,6 +91,8 @@ class EngineInfo {
           interruptedScansRecovered == other.interruptedScansRecovered &&
           interruptedDiscoveriesRecovered ==
               other.interruptedDiscoveriesRecovered &&
+          cleanupItemsReconciled == other.cleanupItemsReconciled &&
+          quarantinePath == other.quarantinePath &&
           allocatedSizeSupported == other.allocatedSizeSupported;
 }
 

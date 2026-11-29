@@ -5,7 +5,10 @@ Product brief: `docs/product/MASTER_PROMPT.md`. Current phase and status: `READM
 ## Hard rules
 - Safety over reclaimed bytes. Follow `docs/security/CLEANUP_SAFETY.md`. No autonomous or
   background deletion. Unknown/protected data is never cleanup-eligible.
-- Only Rust mutates the filesystem, and only from Phase 3 onward, with revalidation. Flutter never does.
+- Only `prohori_quarantine` mutates the filesystem (ADR-0009); everything else stays read-only
+  with source guards. Never add a delete/move path elsewhere. Cleanup = quarantine, never direct deletion.
+- Cleanup must go through preview → one-shot approval → revalidation (ADR-0010) and the journal
+  (ADR-0011). Never offer Protected/Unknown/high-risk items; never run cleanup in the background.
 - `prohori_scanner` must stay read-only. Its `read_only_guard` test enforces this.
 - No network, telemetry or accounts. Never fabricate numbers in the UI.
 - Never run tests against real user data. Use temp dirs and synthetic fixtures. Detection tests use

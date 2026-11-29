@@ -10,3 +10,6 @@
 | [0006](0006-detector-evidence-policy.md) | Detector evidence policy | Accepted |
 | [0007](0007-classifier-safety-guards.md) | Classifier safety guards are monotonic and authoritative | Accepted |
 | [0008](0008-platform-crate-and-fake-home.md) | Platform crate, and testing detection against a fake home | Accepted |
+| [0009](0009-quarantine-handle-relative-moves.md) | Quarantine with handle-relative, identity-verified moves | Accepted |
+| [0010](0010-what-cleanup-may-offer.md) | What cleanup may offer, and what blocks it | Accepted |
+| [0011](0011-cleanup-journal-and-recovery.md) | Cleanup journal and restart recovery | Accepted |

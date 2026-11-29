@@ -79,6 +79,14 @@ class SettingsPage extends StatelessWidget {
                 'Interrupted detections recovered at start',
                 '${info.interruptedDiscoveriesRecovered}',
               ),
+              _row(
+                'Quarantine location',
+                info.quarantinePath ?? 'Unavailable on this platform',
+              ),
+              _row(
+                'Cleanup items reconciled at start',
+                '${info.cleanupItemsReconciled}',
+              ),
             ],
           ),
         ),

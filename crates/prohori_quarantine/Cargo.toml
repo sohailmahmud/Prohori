@@ -1,0 +1,19 @@
+[package]
+name = "prohori_quarantine"
+description = "The only Prohori crate allowed to mutate the filesystem: identity-verified moves into a quarantine store, restore without overwrite, and permanent deletion confined to the store."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+prohori_core.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+rustix.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

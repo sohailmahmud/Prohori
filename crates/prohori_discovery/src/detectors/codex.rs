@@ -39,6 +39,7 @@ static MANIFEST: DetectorManifest = DetectorManifest {
     platforms: &[TargetOs::Linux, TargetOs::MacOs, TargetOs::Windows],
     evidence_reviewed_on: "2026-11-29",
     sources: &[ADV, ENV, AUTH],
+    process_names: &["codex"],
 };
 
 static RULES: &[Rule] = &[
