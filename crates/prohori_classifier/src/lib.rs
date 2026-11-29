@@ -13,14 +13,17 @@
 //! 3. **Type**: only real files and directories can be disposable; links are `Unknown`.
 //! 4. **Contents**: a disposable directory is walked (bounded, no links followed).
 //!    Any protected name, link, unreadable entry or an oversized tree downgrades it
-//!    to `ReviewRequired`.
+//!    to `ReviewRequired`; a protected name also raises its risk to at least medium.
+//! 5. **Review contents**: a low-risk `ReviewRequired` directory (the only kind of
+//!    review item that can be offered for cleanup) gets the same walk; a protected
+//!    name inside raises its risk to medium, so it is no longer offered.
 //!
 //! Only directory listings and `lstat` metadata are used; nothing is read or changed.
 
 use std::path::Path;
 
 use prohori_core::{
-    Classification, Confidence, EntryKind, EvidenceKind, Resource, ResourceCategory,
+    Classification, Confidence, EntryKind, EvidenceKind, Resource, ResourceCategory, RiskLevel,
 };
 use prohori_filesystem::{EntryMeta, entry_meta};
 
@@ -34,7 +37,7 @@ pub struct Policy {
 impl Default for Policy {
     fn default() -> Self {
         Self {
-            max_entries: 50_000,
+            max_entries: 1_000_000,
             max_depth: 32,
         }
     }
@@ -67,6 +70,8 @@ const PROTECTED_EXACT: &[&str] = &[
     "id_dsa",
     "id_ecdsa",
     "id_ed25519",
+    "adbkey",
+    "adbkey.pub",
     "credentials",
     "credentials.json",
     ".credentials.json",
@@ -130,6 +135,18 @@ pub fn enforce(mut r: Resource, policy: &Policy) -> Resource {
         return finish(r, before);
     }
 
+    if r.classification == Classification::ReviewRequired
+        && r.risk == RiskLevel::Low
+        && r.kind == EntryKind::Directory
+        && let Err(ContentIssue::ProtectedName(why)) = check_contents(&r.path, policy)
+    {
+        r.risk = RiskLevel::Medium;
+        r.policy_notes.push(format!(
+            "Higher risk, not offered for cleanup: {why} Use the tool's own cleanup command instead."
+        ));
+        return finish(r, before);
+    }
+
     if r.classification != Classification::VerifiedDisposable {
         return finish(r, before);
     }
@@ -152,9 +169,17 @@ pub fn enforce(mut r: Resource, policy: &Policy) -> Resource {
         EntryKind::File => {}
         EntryKind::Directory => {
             // 4. Contents.
-            if let Err(why) = check_contents(&r.path, policy) {
-                r.classification = Classification::ReviewRequired;
-                r.policy_notes.push(format!("Needs review: {why}"));
+            match check_contents(&r.path, policy) {
+                Ok(()) => {}
+                Err(ContentIssue::ProtectedName(why)) => {
+                    r.classification = Classification::ReviewRequired;
+                    r.risk = r.risk.max(RiskLevel::Medium);
+                    r.policy_notes.push(format!("Needs review: {why}"));
+                }
+                Err(ContentIssue::Other(why)) => {
+                    r.classification = Classification::ReviewRequired;
+                    r.policy_notes.push(format!("Needs review: {why}"));
+                }
             }
         }
         EntryKind::Symlink | EntryKind::Other => {
@@ -171,47 +196,62 @@ fn finish(r: Resource, before: Classification) -> Resource {
     r
 }
 
+/// Could cleanup offer this resource? Mirrors `prohori_cleanup::offerable`.
+pub fn offerable(r: &Resource) -> bool {
+    match r.classification {
+        Classification::VerifiedDisposable => true,
+        Classification::ReviewRequired => r.risk == RiskLevel::Low,
+        Classification::Protected | Classification::Unknown => false,
+    }
+}
+
+enum ContentIssue {
+    ProtectedName(String),
+    Other(String),
+}
+
 pub fn enforce_all(resources: Vec<Resource>, policy: &Policy) -> Vec<Resource> {
     resources.into_iter().map(|r| enforce(r, policy)).collect()
 }
 
 /// Bounded, link-free walk proving a directory holds no protected-looking data.
-fn check_contents(root: &Path, policy: &Policy) -> Result<(), String> {
-    let meta = entry_meta(root).map_err(|e| format!("could not inspect it ({e})."))?;
+fn check_contents(root: &Path, policy: &Policy) -> Result<(), ContentIssue> {
+    use ContentIssue::Other;
+    let meta = entry_meta(root).map_err(|e| Other(format!("could not inspect it ({e}).")))?;
     if !meta.is_traversable_dir() {
-        return Err("it is no longer a plain directory.".into());
+        return Err(Other("it is no longer a plain directory.".into()));
     }
     let mut stack = vec![(root.to_path_buf(), 0usize)];
     let mut seen = 0usize;
+    let read_err = |e: std::io::Error| Other(format!("part of it could not be read ({e})."));
     while let Some((dir, depth)) = stack.pop() {
-        let rd =
-            std::fs::read_dir(&dir).map_err(|e| format!("part of it could not be read ({e})."))?;
+        let rd = std::fs::read_dir(&dir).map_err(read_err)?;
         for entry in rd {
-            let entry = entry.map_err(|e| format!("part of it could not be read ({e})."))?;
+            let entry = entry.map_err(read_err)?;
             seen += 1;
             if seen > policy.max_entries {
-                return Err(format!(
+                return Err(Other(format!(
                     "it has more than {} entries to verify.",
                     policy.max_entries
-                ));
+                )));
             }
             let name = entry.file_name().to_string_lossy().into_owned();
             if let Some(reason) = protected_name_reason(&name) {
-                return Err(format!("it contains \"{name}\", a {reason}."));
+                return Err(ContentIssue::ProtectedName(format!(
+                    "it contains \"{name}\", a {reason}."
+                )));
             }
-            let md = entry
-                .metadata()
-                .map_err(|e| format!("part of it could not be read ({e})."))?;
+            let md = entry.metadata().map_err(read_err)?;
             let m = EntryMeta::from_metadata(&md);
             match m.kind {
-                EntryKind::Symlink => return Err("it contains links.".into()),
-                EntryKind::Other => return Err("it contains special files.".into()),
+                EntryKind::Symlink => return Err(Other("it contains links.".into())),
+                EntryKind::Other => return Err(Other("it contains special files.".into())),
                 EntryKind::Directory if m.is_reparse_point => {
-                    return Err("it contains junctions or reparse points.".into());
+                    return Err(Other("it contains junctions or reparse points.".into()));
                 }
                 EntryKind::Directory => {
                     if depth + 1 > policy.max_depth {
-                        return Err("it is nested too deeply to verify.".into());
+                        return Err(Other("it is nested too deeply to verify.".into()));
                     }
                     stack.push((entry.path(), depth + 1));
                 }
@@ -398,6 +438,56 @@ mod tests {
             enforce(disposable(&c, EntryKind::Directory), &shallow).classification,
             Classification::ReviewRequired
         );
+    }
+
+    #[test]
+    fn low_risk_review_dir_with_secret_becomes_medium_risk() {
+        let t = tempfile::tempdir().expect("tempdir");
+        let c = t.path().join("hosted");
+        fs::create_dir_all(c.join("pkg/test")).expect("mkdir");
+        fs::write(c.join("pkg/test/server.pem"), b"x").expect("write");
+        let mut r = res(
+            &c,
+            EntryKind::Directory,
+            Classification::ReviewRequired,
+            EvidenceKind::OfficialDocumentation,
+            Confidence::High,
+        );
+        r.risk = RiskLevel::Low;
+        assert!(offerable(&r));
+        let out = enforce(r, &Policy::default());
+        assert_eq!(out.classification, Classification::ReviewRequired);
+        assert_eq!(out.risk, RiskLevel::Medium);
+        assert!(!offerable(&out));
+        assert!(out.policy_notes[0].contains("server.pem"));
+
+        // Clean low-risk review dirs stay offerable.
+        let clean = t.path().join("clean");
+        fs::create_dir(&clean).expect("mkdir");
+        fs::write(clean.join("a.jar"), b"x").expect("write");
+        let mut r = res(
+            &clean,
+            EntryKind::Directory,
+            Classification::ReviewRequired,
+            EvidenceKind::OfficialDocumentation,
+            Confidence::High,
+        );
+        r.risk = RiskLevel::Low;
+        assert!(offerable(&enforce(r, &Policy::default())));
+    }
+
+    #[test]
+    fn disposable_dir_with_secret_is_raised_to_medium_risk() {
+        let t = tempfile::tempdir().expect("tempdir");
+        let c = t.path().join("cache");
+        fs::create_dir(&c).expect("mkdir");
+        fs::write(c.join("adbkey"), b"k").expect("write");
+        let out = enforce(disposable(&c, EntryKind::Directory), &Policy::default());
+        assert_eq!(
+            (out.classification, out.risk),
+            (Classification::ReviewRequired, RiskLevel::Medium)
+        );
+        assert!(!offerable(&out));
     }
 
     #[test]

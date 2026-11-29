@@ -254,6 +254,7 @@ fn resource_dto(m: &MeasuredResource) -> ResourceDto {
             ResourceCategory::AiSessions => ResourceCategoryDto::AiSessions,
             ResourceCategory::UserContent => ResourceCategoryDto::UserContent,
             ResourceCategory::Extensions => ResourceCategoryDto::Extensions,
+            ResourceCategory::AiModels => ResourceCategoryDto::AiModels,
             ResourceCategory::Installation => ResourceCategoryDto::Installation,
             ResourceCategory::Logs => ResourceCategoryDto::Logs,
             ResourceCategory::Cache => ResourceCategoryDto::Cache,

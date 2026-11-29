@@ -9,6 +9,7 @@
 | `prohori_classifier` | Authoritative, monotonic safety guards; `cleanup_eligible` only via `Resource` | Promote any classification; mutate |
 | `prohori_cleanup` | Preview (offer rules, blockers, fingerprints), approval validation, revalidation | Mutate anything (source guard) |
 | `prohori_quarantine` | **The only mutating crate**: identity checks, handle-relative move-in, restore without overwrite, confined purge, slot inspection | Act outside its store except the single validated move-in / restore target |
+| `prohori_adapters` | Read-only official-CLI adapters (`docker system df`): absolute executable, fixed args, env allowlist, timeout, output cap | Run mutating commands, use a shell, accept user arguments |
 | `prohori_analyzer` | `TopN` bounded heap; per-worker `Accumulator` with capped issues; deterministic ordering | Hold unbounded collections |
 | `prohori_scanner` | Traversal, worker pool, progress, cancellation, totals | Any mutating API (enforced by `read_only_guard` test) |
 | `prohori_database` | Connection setup, migrations, scan session lifecycle, report persistence and reload, interrupted-scan reconciliation | Store file contents; be used as authorisation for mutation |
@@ -34,6 +35,7 @@ Exported functions (`crates/prohori_bridge/src/api/scan.rs`):
 | `execute_cleanup(CleanupApprovalDto) -> Stream<CleanupEvent>` | stream | approval errors are stream errors; nothing moved |
 | `cancel_cleanup(op_id) -> bool` | sync | between items only |
 | `list_quarantine()`, `restore_quarantined(ids, policy)`, `purge_quarantined(ids, "DELETE")` | async | one mutating action at a time |
+| `docker_disk_usage() -> DockerUsageDto` | async | on request only; never mutates |
 
 DTOs are separate from core types (ADR-0003). Byte counts are `i64` and map to Dart `int`.
 

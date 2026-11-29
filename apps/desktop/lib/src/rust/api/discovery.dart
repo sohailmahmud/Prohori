@@ -251,6 +251,7 @@ enum ResourceCategoryDto {
   aiSessions,
   userContent,
   extensions,
+  aiModels,
   installation,
   logs,
   cache,

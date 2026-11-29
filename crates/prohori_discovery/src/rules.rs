@@ -15,6 +15,10 @@ pub enum NameMatch {
     Exact(&'static str),
     /// e.g. `.config.toml` for Codex profile files.
     Suffix(&'static str),
+    /// e.g. `AndroidStudio` for versioned directories.
+    Prefix(&'static str),
+    /// Every child. Only allowed for Protected rules (enforced by a test).
+    Any,
 }
 
 impl NameMatch {
@@ -22,6 +26,8 @@ impl NameMatch {
         match self {
             NameMatch::Exact(n) => name == n,
             NameMatch::Suffix(s) => name.len() > s.len() && name.ends_with(s),
+            NameMatch::Prefix(p) => name.len() > p.len() && name.starts_with(p),
+            NameMatch::Any => true,
         }
     }
 }
@@ -54,6 +60,25 @@ pub struct RootSpec<'a> {
     pub rules: &'a [Rule],
     /// Explanation attached to children no rule matches.
     pub unmatched: &'static str,
+    /// The user's home folder. A root that is the home folder or contains it is
+    /// never classified (an override variable pointing at `$HOME` would otherwise
+    /// apply this tool's rules to the user's own folders).
+    pub home: Option<&'a Path>,
+    /// Whether children no rule matches are reported (as Unknown). `false` for
+    /// shared parent folders such as `~/.config/Google`, whose other children
+    /// belong to other applications.
+    pub report_unmatched: bool,
+}
+
+/// Is `root` the home folder, an ancestor of it, or a filesystem root?
+pub(crate) fn at_or_above_home(root: &Path, home: Option<&Path>) -> bool {
+    if root.parent().is_none() {
+        return true;
+    }
+    let Some(home) = home else { return false };
+    let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let (r, h) = (canon(root), canon(home));
+    r == h || h.starts_with(&r) || root == home || home.starts_with(root)
 }
 
 fn unknown(path: PathBuf, kind: EntryKind, summary: String) -> Resource {
@@ -112,6 +137,11 @@ pub(crate) fn classify_child(
     let Some(rule) = rules.iter().find(|r| r.name.matches(&name)) else {
         return unknown(path, meta.kind, unmatched.to_owned());
     };
+    // A catch-all rule may only ever protect.
+    if matches!(rule.name, NameMatch::Any) && rule.classification != Classification::Protected {
+        debug_assert!(false, "NameMatch::Any used for a non-protected rule");
+        return unknown(path, meta.kind, unmatched.to_owned());
+    }
     if meta.kind == EntryKind::Symlink || meta.is_reparse_point {
         // Never follow. Keep Protected if documented as such; otherwise unknown.
         if rule.classification == Classification::Protected {
@@ -146,6 +176,15 @@ pub(crate) fn inspect_root(spec: &RootSpec<'_>) -> (LocationReport, Vec<Resource
         path: spec.path.clone(),
         status,
     };
+    if at_or_above_home(&spec.path, spec.home) {
+        return (
+            report(LocationStatus::NotInspected(
+                "this location is your home folder or contains it; Prohori will not apply a tool's rules to it"
+                    .into(),
+            )),
+            Vec::new(),
+        );
+    }
     let meta = match entry_meta(&spec.path) {
         Ok(m) => m,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
@@ -196,6 +235,12 @@ pub(crate) fn inspect_root(spec: &RootSpec<'_>) -> (LocationReport, Vec<Resource
     for entry in rd.flatten() {
         let Ok(md) = entry.metadata() else { continue };
         let meta = EntryMeta::from_metadata(&md);
+        if !spec.report_unmatched {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if !spec.rules.iter().any(|r| r.name.matches(&name)) {
+                continue;
+            }
+        }
         out.push(classify_child(
             entry.path(),
             &meta,
@@ -271,5 +316,81 @@ pub(crate) const fn rule(
         evidence_kind,
         summary,
         source,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn roots_at_or_above_home_are_refused_and_report_why() {
+        let t = tempfile::tempdir().expect("tempdir");
+        let home = std::fs::canonicalize(t.path()).expect("canon").join("u");
+        std::fs::create_dir_all(home.join("git/project")).expect("mkdir");
+        let rules = [rule(
+            NameMatch::Exact("git"),
+            Expect::Dir,
+            ResourceCategory::Cache,
+            Classification::ReviewRequired,
+            RiskLevel::Low,
+            Confidence::High,
+            EvidenceKind::OfficialDocumentation,
+            "s",
+            Some("https://example.invalid"),
+        )];
+        for root in [
+            home.clone(),
+            home.join("."),
+            t.path().to_path_buf(),
+            PathBuf::from("/"),
+        ] {
+            let (loc, res) = inspect_root(&RootSpec {
+                label: "x",
+                path: root.clone(),
+                rules: &rules,
+                unmatched: "",
+                home: Some(&home),
+                report_unmatched: true,
+            });
+            assert!(res.is_empty(), "{} classified children", root.display());
+            assert!(
+                matches!(loc.status, LocationStatus::NotInspected(ref why) if why.contains("home folder"))
+            );
+        }
+        // A real subfolder of home is fine.
+        let (loc, _) = inspect_root(&RootSpec {
+            label: "x",
+            path: home.join("git"),
+            rules: &rules,
+            unmatched: "",
+            home: Some(&home),
+            report_unmatched: true,
+        });
+        assert_eq!(loc.status, LocationStatus::Present);
+    }
+
+    #[test]
+    fn catch_all_rules_can_only_protect() {
+        let t = tempfile::tempdir().expect("tempdir");
+        let dir = t.path().join("d");
+        std::fs::create_dir_all(dir.join("child")).expect("mkdir");
+        let bad = [rule(
+            NameMatch::Any,
+            Expect::Any,
+            ResourceCategory::Cache,
+            Classification::VerifiedDisposable,
+            RiskLevel::Low,
+            Confidence::High,
+            EvidenceKind::OfficialDocumentation,
+            "s",
+            Some("https://example.invalid"),
+        )];
+        let meta = entry_meta(&dir.join("child")).expect("meta");
+        let r = std::panic::catch_unwind(|| classify_child(dir.join("child"), &meta, &bad, "u"));
+        // Debug builds assert; release builds fall back to Unknown. Either way: never disposable.
+        if let Ok(r) = r {
+            assert_eq!(r.classification, Classification::Unknown);
+        }
     }
 }

@@ -6,6 +6,7 @@ import '../../core/status.dart';
 import '../../core/widgets/common.dart';
 import '../../data/engine.dart';
 import 'classification_bar.dart';
+import 'docker_card.dart';
 import 'discovery_controller.dart';
 
 class ApplicationsPage extends StatelessWidget {
@@ -62,6 +63,8 @@ class ApplicationsPage extends StatelessWidget {
               _banner(context, Icons.info_outline, c.warning!, null),
             const SizedBox(height: 8),
             ..._body(context, c),
+            const SizedBox(height: 12),
+            DockerCard(engine: c.engine),
           ],
         );
       },

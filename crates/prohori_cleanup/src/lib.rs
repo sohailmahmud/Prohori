@@ -21,9 +21,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use prohori_classifier::{Policy, enforce};
-use prohori_core::{
-    CancelToken, Classification, EntryKind, Resource, RiskLevel, ScanOptions, ScanStatus,
-};
+use prohori_core::{CancelToken, Classification, EntryKind, Resource, ScanOptions, ScanStatus};
 use prohori_discovery::{DetectContext, Detector, builtin_detectors};
 use prohori_filesystem::validate_scan_root;
 use prohori_platform::process::{ProcessCheck, ProcessProbe};
@@ -107,13 +105,8 @@ pub struct Preview {
 }
 
 /// May this classified resource be offered for cleanup at all?
-pub fn offerable(r: &Resource) -> bool {
-    match r.classification {
-        Classification::VerifiedDisposable => true,
-        Classification::ReviewRequired => r.risk == RiskLevel::Low,
-        Classification::Protected | Classification::Unknown => false,
-    }
-}
+/// Single definition lives in the classifier.
+pub use prohori_classifier::offerable;
 
 pub struct Planner<'a> {
     pub ctx: &'a DetectContext,

@@ -20,6 +20,7 @@ prohori_classifier.workspace = true
 prohori_platform.workspace = true
 prohori_cleanup.workspace = true
 prohori_quarantine.workspace = true
+prohori_adapters.workspace = true
 anyhow.workspace = true
 flutter_rust_bridge = "=2.13.0"
 

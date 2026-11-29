@@ -5,6 +5,7 @@
 
 import 'api/cleanup.dart';
 import 'api/discovery.dart';
+import 'api/docker.dart';
 import 'api/scan.dart';
 
 import 'dart:async';
@@ -71,7 +72,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -332784156;
+  int get rustContentHash => -69968646;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -90,6 +91,8 @@ abstract class RustLibApi extends BaseApi {
   bool crateApiScanCancelScan({required PlatformInt64 sessionId});
 
   int crateApiScanDefaultScanConcurrency();
+
+  Future<DockerUsageDto> crateApiDockerDockerDiskUsage();
 
   Stream<CleanupEvent> crateApiCleanupExecuteCleanup({
     required CleanupApprovalDto approval,
@@ -229,6 +232,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "default_scan_concurrency", argNames: []);
 
   @override
+  Future<DockerUsageDto> crateApiDockerDockerDiskUsage() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_docker_usage_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiDockerDockerDiskUsageConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiDockerDockerDiskUsageConstMeta =>
+      const TaskConstMeta(debugName: "docker_disk_usage", argNames: []);
+
+  @override
   Stream<CleanupEvent> crateApiCleanupExecuteCleanup({
     required CleanupApprovalDto approval,
   }) {
@@ -243,7 +273,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 5,
+              funcId: 6,
               port: port_,
             );
           },
@@ -275,7 +305,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 7,
             port: port_,
           );
         },
@@ -303,7 +333,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 8,
             port: port_,
           );
         },
@@ -330,7 +360,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 9,
             port: port_,
           );
         },
@@ -357,7 +387,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 10,
             port: port_,
           );
         },
@@ -385,7 +415,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 11,
             port: port_,
           );
         },
@@ -415,7 +445,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 12,
             port: port_,
           );
         },
@@ -442,7 +472,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 13,
             port: port_,
           );
         },
@@ -474,7 +504,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 14,
             port: port_,
           );
         },
@@ -509,7 +539,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 15,
             port: port_,
           );
         },
@@ -542,7 +572,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 15,
+              funcId: 16,
               port: port_,
             );
           },
@@ -575,7 +605,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 16,
+              funcId: 17,
               port: port_,
             );
           },
@@ -884,6 +914,38 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DockerUsageDto dco_decode_docker_usage_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return DockerUsageDto(
+      available: dco_decode_bool(arr[0]),
+      message: dco_decode_opt_String(arr[1]),
+      rows: dco_decode_list_docker_usage_row_dto(arr[2]),
+      dockerPath: dco_decode_opt_String(arr[3]),
+      checkedAtMs: dco_decode_i_64(arr[4]),
+      sourceUrl: dco_decode_String(arr[5]),
+      pruneDocUrl: dco_decode_String(arr[6]),
+    );
+  }
+
+  @protected
+  DockerUsageRowDto dco_decode_docker_usage_row_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return DockerUsageRowDto(
+      kind: dco_decode_String(arr[0]),
+      total: dco_decode_String(arr[1]),
+      active: dco_decode_String(arr[2]),
+      size: dco_decode_String(arr[3]),
+      reclaimable: dco_decode_String(arr[4]),
+    );
+  }
+
+  @protected
   EngineInfo dco_decode_engine_info(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -980,6 +1042,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<DiscoveredAppDto> dco_decode_list_discovered_app_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_discovered_app_dto).toList();
+  }
+
+  @protected
+  List<DockerUsageRowDto> dco_decode_list_docker_usage_row_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_docker_usage_row_dto).toList();
   }
 
   @protected
@@ -1705,6 +1773,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DockerUsageDto sse_decode_docker_usage_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_available = sse_decode_bool(deserializer);
+    var var_message = sse_decode_opt_String(deserializer);
+    var var_rows = sse_decode_list_docker_usage_row_dto(deserializer);
+    var var_dockerPath = sse_decode_opt_String(deserializer);
+    var var_checkedAtMs = sse_decode_i_64(deserializer);
+    var var_sourceUrl = sse_decode_String(deserializer);
+    var var_pruneDocUrl = sse_decode_String(deserializer);
+    return DockerUsageDto(
+      available: var_available,
+      message: var_message,
+      rows: var_rows,
+      dockerPath: var_dockerPath,
+      checkedAtMs: var_checkedAtMs,
+      sourceUrl: var_sourceUrl,
+      pruneDocUrl: var_pruneDocUrl,
+    );
+  }
+
+  @protected
+  DockerUsageRowDto sse_decode_docker_usage_row_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_String(deserializer);
+    var var_total = sse_decode_String(deserializer);
+    var var_active = sse_decode_String(deserializer);
+    var var_size = sse_decode_String(deserializer);
+    var var_reclaimable = sse_decode_String(deserializer);
+    return DockerUsageRowDto(
+      kind: var_kind,
+      total: var_total,
+      active: var_active,
+      size: var_size,
+      reclaimable: var_reclaimable,
+    );
+  }
+
+  @protected
   EngineInfo sse_decode_engine_info(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_engineVersion = sse_decode_String(deserializer);
@@ -1832,6 +1940,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <DiscoveredAppDto>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_discovered_app_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<DockerUsageRowDto> sse_decode_list_docker_usage_row_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <DockerUsageRowDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_docker_usage_row_dto(deserializer));
     }
     return ans_;
   }
@@ -2676,6 +2798,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_docker_usage_dto(
+    DockerUsageDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.available, serializer);
+    sse_encode_opt_String(self.message, serializer);
+    sse_encode_list_docker_usage_row_dto(self.rows, serializer);
+    sse_encode_opt_String(self.dockerPath, serializer);
+    sse_encode_i_64(self.checkedAtMs, serializer);
+    sse_encode_String(self.sourceUrl, serializer);
+    sse_encode_String(self.pruneDocUrl, serializer);
+  }
+
+  @protected
+  void sse_encode_docker_usage_row_dto(
+    DockerUsageRowDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.kind, serializer);
+    sse_encode_String(self.total, serializer);
+    sse_encode_String(self.active, serializer);
+    sse_encode_String(self.size, serializer);
+    sse_encode_String(self.reclaimable, serializer);
+  }
+
+  @protected
   void sse_encode_engine_info(EngineInfo self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.engineVersion, serializer);
@@ -2778,6 +2928,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_discovered_app_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_docker_usage_row_dto(
+    List<DockerUsageRowDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_docker_usage_row_dto(item, serializer);
     }
   }
 

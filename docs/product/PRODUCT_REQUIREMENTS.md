@@ -73,3 +73,18 @@ fake home). Evidence sources: [`DETECTORS.md`](DETECTORS.md).
 `cleanup_engine` tests (full cycle, one-shot approvals, change after approval, cancellation,
 every reconciliation state), Flutter widget tests, and `integration_test/cleanup_flow_test.dart`
 (the real app quarantines and restores synthetic data in a fake home).
+
+## Phase 4 acceptance
+
+> Flutter/Dart, Android Studio/Gradle, Node.js package managers, Docker via supported
+> interfaces, Ollama and LM Studio inventory.
+
+**Met on Linux**, within documented evidence. npm, pnpm (via `PNPM_HOME`), Yarn (modern), the
+Dart pub cache, Gradle, the Android SDK, emulators and Android Studio, Ollama and LM Studio
+are detected and classified (`docs/product/DETECTORS.md`). Docker is a read-only `docker
+system df` inventory. Local models and Docker storage are never offered for cleanup.
+Evidence: `crates/prohori_discovery/tests/ecosystem.rs`, `prohori_adapters` tests,
+`integration_test/discovery_flow_test.dart` (per-tool totals in a fake home).
+
+Not covered: project-level `node_modules` and build outputs (use Explorer), Yarn classic,
+custom npm cache locations, Docker Desktop disk images.

@@ -39,6 +39,11 @@ void main() {
     await write('.codex/sessions/2026/11/29/r.jsonl', 2000);
     await write('.config/Cursor/User/globalStorage/state.vscdb', 9000);
     await write('.config/Cursor/Cache/data_0', 600);
+    await write('.npm/_cacache/content-v2/sha512/aa/bb', 4000);
+    await write('.npm/_logs/debug.log', 10);
+    await write('.gradle/caches/modules-2/a.jar', 8000);
+    await write('.gradle/gradle.properties', 30);
+    await write('.ollama/models/blobs/sha256-1', 12000);
     final before = _snapshot(home);
 
     final data = await Directory.systemTemp.createTemp('prohori_it_data_');
@@ -63,23 +68,36 @@ void main() {
     expect(find.text('Claude Code'), findsOneWidget);
 
     final r = (await engine.latestDiscovery())!;
-    expect(r.apps.map((a) => a.displayName).toSet(), {
-      'Claude Code',
-      'OpenAI Codex CLI',
-      'Cursor',
-    });
+    // The Flutter tool needs the real PUB_CACHE, which the app inherits, so the
+    // toolchain's pub cache may also be inventoried (read-only). Assertions are
+    // therefore per tool, for the tools built in the fake home.
+    final byName = {for (final a in r.apps) a.displayName: a};
     expect(
-      r.totals.verifiedDisposable,
-      300,
-      reason: 'only Claude Code cache/ is documented as regenerated',
+      byName.keys,
+      containsAll([
+        'Claude Code',
+        'OpenAI Codex CLI',
+        'Cursor',
+        'npm',
+        'Gradle',
+        'Ollama',
+      ]),
     );
-    expect(r.totals.reviewRequired, 700);
-    expect(
-      r.totals.unknown,
-      600,
-      reason: 'a folder named Cache is not evidence',
-    );
-    expect(r.totals.protected, 100 + 5000 + 50 + 40 + 2000 + 9000);
+    void totals(String app, {int p = 0, int u = 0, int rr = 0, int vd = 0}) {
+      final t = byName[app]!.totals;
+      expect(
+        [t.protected, t.unknown, t.reviewRequired, t.verifiedDisposable],
+        [p, u, rr, vd],
+        reason: app,
+      );
+    }
+
+    totals('Claude Code', p: 100 + 5000 + 50, rr: 700, vd: 300);
+    totals('OpenAI Codex CLI', p: 40 + 2000);
+    totals('Cursor', p: 9000, u: 600); // a folder named Cache is not evidence
+    totals('npm', u: 10, vd: 4000); // only _cacache is documented as disposable
+    totals('Gradle', p: 30, rr: 8000); // Gradle manages its caches itself
+    totals('Ollama', p: 12000); // local models are never offered
     for (final app in r.apps) {
       for (final res in app.resources) {
         expect(
@@ -99,7 +117,14 @@ void main() {
 /// Sizes and mtimes of the synthetic tool data only. The Flutter runtime itself
 /// may create unrelated caches (e.g. `.cache`, `.dart-tool`) in the fake home.
 Map<String, (int, DateTime)> _snapshot(String root) {
-  const toolDirs = ['.claude', '.codex', '.config/Cursor'];
+  const toolDirs = [
+    '.claude',
+    '.codex',
+    '.config/Cursor',
+    '.npm',
+    '.gradle',
+    '.ollama',
+  ];
   final out = <String, (int, DateTime)>{};
   for (final d in toolDirs) {
     final dir = Directory('$root/$d');

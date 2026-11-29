@@ -452,6 +452,8 @@ impl Detector for ClaudeCode {
             path: config_dir,
             rules: CONFIG_RULES,
             unmatched: "Not described in Claude Code's documentation; inspection only.",
+            home: Some(home.as_path()),
+            report_unmatched: true,
         });
         locations.push(loc);
         resources.extend(res);
@@ -473,6 +475,8 @@ impl Detector for ClaudeCode {
             path: install_dir.clone(),
             rules: INSTALL_RULES,
             unmatched: "Part of the native installation but not described in the documentation; inspection only.",
+            home: Some(home.as_path()),
+            report_unmatched: true,
         });
         locations.push(loc);
         resources.extend(res);

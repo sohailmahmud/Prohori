@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -332784156;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -69968646;
 
 // Section: executor
 
@@ -163,6 +163,38 @@ fn wire__crate__api__scan__default_scan_concurrency_impl(
                 let output_ok = Ok::<_, ()>(crate::api::scan::default_scan_concurrency())?;
                 std::result::Result::Ok(output_ok)
             })())
+        },
+    )
+}
+fn wire__crate__api__docker__docker_disk_usage_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "docker_disk_usage",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::docker::docker_disk_usage())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
         },
     )
 }
@@ -968,6 +1000,46 @@ impl SseDecode for crate::api::discovery::DiscoveryReportDto {
     }
 }
 
+impl SseDecode for crate::api::docker::DockerUsageDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_available = <bool>::sse_decode(deserializer);
+        let mut var_message = <Option<String>>::sse_decode(deserializer);
+        let mut var_rows = <Vec<crate::api::docker::DockerUsageRowDto>>::sse_decode(deserializer);
+        let mut var_dockerPath = <Option<String>>::sse_decode(deserializer);
+        let mut var_checkedAtMs = <i64>::sse_decode(deserializer);
+        let mut var_sourceUrl = <String>::sse_decode(deserializer);
+        let mut var_pruneDocUrl = <String>::sse_decode(deserializer);
+        return crate::api::docker::DockerUsageDto {
+            available: var_available,
+            message: var_message,
+            rows: var_rows,
+            docker_path: var_dockerPath,
+            checked_at_ms: var_checkedAtMs,
+            source_url: var_sourceUrl,
+            prune_doc_url: var_pruneDocUrl,
+        };
+    }
+}
+
+impl SseDecode for crate::api::docker::DockerUsageRowDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_kind = <String>::sse_decode(deserializer);
+        let mut var_total = <String>::sse_decode(deserializer);
+        let mut var_active = <String>::sse_decode(deserializer);
+        let mut var_size = <String>::sse_decode(deserializer);
+        let mut var_reclaimable = <String>::sse_decode(deserializer);
+        return crate::api::docker::DockerUsageRowDto {
+            kind: var_kind,
+            total: var_total,
+            active: var_active,
+            size: var_size,
+            reclaimable: var_reclaimable,
+        };
+    }
+}
+
 impl SseDecode for crate::api::scan::EngineInfo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1119,6 +1191,20 @@ impl SseDecode for Vec<crate::api::discovery::DiscoveredAppDto> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::discovery::DiscoveredAppDto>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::docker::DockerUsageRowDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::docker::DockerUsageRowDto>::sse_decode(
                 deserializer,
             ));
         }
@@ -1423,11 +1509,12 @@ impl SseDecode for crate::api::discovery::ResourceCategoryDto {
             2 => crate::api::discovery::ResourceCategoryDto::AiSessions,
             3 => crate::api::discovery::ResourceCategoryDto::UserContent,
             4 => crate::api::discovery::ResourceCategoryDto::Extensions,
-            5 => crate::api::discovery::ResourceCategoryDto::Installation,
-            6 => crate::api::discovery::ResourceCategoryDto::Logs,
-            7 => crate::api::discovery::ResourceCategoryDto::Cache,
-            8 => crate::api::discovery::ResourceCategoryDto::ApplicationState,
-            9 => crate::api::discovery::ResourceCategoryDto::Unrecognized,
+            5 => crate::api::discovery::ResourceCategoryDto::AiModels,
+            6 => crate::api::discovery::ResourceCategoryDto::Installation,
+            7 => crate::api::discovery::ResourceCategoryDto::Logs,
+            8 => crate::api::discovery::ResourceCategoryDto::Cache,
+            9 => crate::api::discovery::ResourceCategoryDto::ApplicationState,
+            10 => crate::api::discovery::ResourceCategoryDto::Unrecognized,
             _ => unreachable!("Invalid variant for ResourceCategoryDto: {}", inner),
         };
     }
@@ -1707,25 +1794,26 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        5 => wire__crate__api__cleanup__execute_cleanup_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__scan__init_app_impl(port, ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__scan__init_engine_impl(port, ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__discovery__latest_discovery_impl(port, ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__cleanup__list_quarantine_impl(port, ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__scan__list_scans_impl(port, ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__scan__load_scan_impl(port, ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__cleanup__prepare_cleanup_preview_impl(
+        5 => wire__crate__api__docker__docker_disk_usage_impl(port, ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__cleanup__execute_cleanup_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__scan__init_app_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__scan__init_engine_impl(port, ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__discovery__latest_discovery_impl(port, ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__cleanup__list_quarantine_impl(port, ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__scan__list_scans_impl(port, ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__scan__load_scan_impl(port, ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__cleanup__prepare_cleanup_preview_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        13 => wire__crate__api__cleanup__purge_quarantined_impl(port, ptr, rust_vec_len, data_len),
-        14 => {
+        14 => wire__crate__api__cleanup__purge_quarantined_impl(port, ptr, rust_vec_len, data_len),
+        15 => {
             wire__crate__api__cleanup__restore_quarantined_impl(port, ptr, rust_vec_len, data_len)
         }
-        15 => wire__crate__api__discovery__start_discovery_impl(port, ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__scan__start_scan_impl(port, ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__discovery__start_discovery_impl(port, ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__scan__start_scan_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2124,6 +2212,56 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::discovery::DiscoveryReportDto
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::docker::DockerUsageDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.available.into_into_dart().into_dart(),
+            self.message.into_into_dart().into_dart(),
+            self.rows.into_into_dart().into_dart(),
+            self.docker_path.into_into_dart().into_dart(),
+            self.checked_at_ms.into_into_dart().into_dart(),
+            self.source_url.into_into_dart().into_dart(),
+            self.prune_doc_url.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::docker::DockerUsageDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::docker::DockerUsageDto>
+    for crate::api::docker::DockerUsageDto
+{
+    fn into_into_dart(self) -> crate::api::docker::DockerUsageDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::docker::DockerUsageRowDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.kind.into_into_dart().into_dart(),
+            self.total.into_into_dart().into_dart(),
+            self.active.into_into_dart().into_dart(),
+            self.size.into_into_dart().into_dart(),
+            self.reclaimable.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::docker::DockerUsageRowDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::docker::DockerUsageRowDto>
+    for crate::api::docker::DockerUsageRowDto
+{
+    fn into_into_dart(self) -> crate::api::docker::DockerUsageRowDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::scan::EngineInfo {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -2354,11 +2492,12 @@ impl flutter_rust_bridge::IntoDart for crate::api::discovery::ResourceCategoryDt
             Self::AiSessions => 2.into_dart(),
             Self::UserContent => 3.into_dart(),
             Self::Extensions => 4.into_dart(),
-            Self::Installation => 5.into_dart(),
-            Self::Logs => 6.into_dart(),
-            Self::Cache => 7.into_dart(),
-            Self::ApplicationState => 8.into_dart(),
-            Self::Unrecognized => 9.into_dart(),
+            Self::AiModels => 5.into_dart(),
+            Self::Installation => 6.into_dart(),
+            Self::Logs => 7.into_dart(),
+            Self::Cache => 8.into_dart(),
+            Self::ApplicationState => 9.into_dart(),
+            Self::Unrecognized => 10.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -2964,6 +3103,30 @@ impl SseEncode for crate::api::discovery::DiscoveryReportDto {
     }
 }
 
+impl SseEncode for crate::api::docker::DockerUsageDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.available, serializer);
+        <Option<String>>::sse_encode(self.message, serializer);
+        <Vec<crate::api::docker::DockerUsageRowDto>>::sse_encode(self.rows, serializer);
+        <Option<String>>::sse_encode(self.docker_path, serializer);
+        <i64>::sse_encode(self.checked_at_ms, serializer);
+        <String>::sse_encode(self.source_url, serializer);
+        <String>::sse_encode(self.prune_doc_url, serializer);
+    }
+}
+
+impl SseEncode for crate::api::docker::DockerUsageRowDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.kind, serializer);
+        <String>::sse_encode(self.total, serializer);
+        <String>::sse_encode(self.active, serializer);
+        <String>::sse_encode(self.size, serializer);
+        <String>::sse_encode(self.reclaimable, serializer);
+    }
+}
+
 impl SseEncode for crate::api::scan::EngineInfo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3095,6 +3258,16 @@ impl SseEncode for Vec<crate::api::discovery::DiscoveredAppDto> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::discovery::DiscoveredAppDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::docker::DockerUsageRowDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::docker::DockerUsageRowDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -3334,11 +3507,12 @@ impl SseEncode for crate::api::discovery::ResourceCategoryDto {
                 crate::api::discovery::ResourceCategoryDto::AiSessions => 2,
                 crate::api::discovery::ResourceCategoryDto::UserContent => 3,
                 crate::api::discovery::ResourceCategoryDto::Extensions => 4,
-                crate::api::discovery::ResourceCategoryDto::Installation => 5,
-                crate::api::discovery::ResourceCategoryDto::Logs => 6,
-                crate::api::discovery::ResourceCategoryDto::Cache => 7,
-                crate::api::discovery::ResourceCategoryDto::ApplicationState => 8,
-                crate::api::discovery::ResourceCategoryDto::Unrecognized => 9,
+                crate::api::discovery::ResourceCategoryDto::AiModels => 5,
+                crate::api::discovery::ResourceCategoryDto::Installation => 6,
+                crate::api::discovery::ResourceCategoryDto::Logs => 7,
+                crate::api::discovery::ResourceCategoryDto::Cache => 8,
+                crate::api::discovery::ResourceCategoryDto::ApplicationState => 9,
+                crate::api::discovery::ResourceCategoryDto::Unrecognized => 10,
                 _ => {
                     unimplemented!("");
                 }

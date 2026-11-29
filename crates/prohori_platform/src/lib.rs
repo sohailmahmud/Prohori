@@ -59,6 +59,13 @@ pub const RELEVANT_VARS: &[&str] = &[
     "CLAUDE_CONFIG_DIR",
     "CODEX_HOME",
     "CODEX_SQLITE_HOME",
+    "PUB_CACHE",
+    "GRADLE_USER_HOME",
+    "ANDROID_HOME",
+    "ANDROID_USER_HOME",
+    "ANDROID_AVD_HOME",
+    "OLLAMA_MODELS",
+    "PNPM_HOME",
 ];
 
 impl Environment {

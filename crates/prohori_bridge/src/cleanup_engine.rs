@@ -731,6 +731,7 @@ fn category_dto(c: ResourceCategory) -> ResourceCategoryDto {
         ResourceCategory::AiSessions => ResourceCategoryDto::AiSessions,
         ResourceCategory::UserContent => ResourceCategoryDto::UserContent,
         ResourceCategory::Extensions => ResourceCategoryDto::Extensions,
+        ResourceCategory::AiModels => ResourceCategoryDto::AiModels,
         ResourceCategory::Installation => ResourceCategoryDto::Installation,
         ResourceCategory::Logs => ResourceCategoryDto::Logs,
         ResourceCategory::Cache => ResourceCategoryDto::Cache,

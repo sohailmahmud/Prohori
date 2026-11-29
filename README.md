@@ -8,8 +8,10 @@ using their disk: AI coding agents, build systems, dependency caches, containers
 models. Over time it will help them reclaim space safely, with no guessing about what is
 safe to remove.
 
-> **Current status: Phase 3 (safe cleanup, Linux).** Prohori scans folders, detects Claude Code,
-> Cursor and OpenAI Codex, and classifies what they store with cited evidence. It can now move
+> **Current status: Phase 4 (developer ecosystem, Linux).** Prohori scans folders, detects AI
+> coding tools (Claude Code, Cursor, Codex) and developer tooling (npm, pnpm, Yarn, Dart/Flutter,
+> Gradle, Android SDK & Studio, Ollama, LM Studio), shows Docker's own disk-usage report, and
+> classifies what they store with cited evidence. It can now move
 > *verified-disposable* and *low-risk, explicitly reviewed* items into a quarantine after you
 > approve a preview. Every item is re-checked immediately before it moves, and everything can
 > be restored. It never deletes unless you delete from quarantine and type `DELETE`.
@@ -37,6 +39,8 @@ phases) · unknown data is never cleanup-eligible. The full brief is in
 | Detectors: Claude Code, Cursor, Codex ([evidence](docs/product/DETECTORS.md)) | Implemented, tested (Linux); macOS/Windows paths unit-tested only |
 | Classifier safety guards (monotonic, authoritative) | Implemented, tested |
 | Applications page; Overview reclaimable / review / protected / unknown | Implemented, tested (Linux) |
+| Ecosystem detectors: npm, pnpm, Yarn, Dart/Flutter pub cache, Gradle, Android SDK & Studio, Ollama, LM Studio ([evidence](docs/product/DETECTORS.md#phase-4-developer-ecosystem)) | Implemented, tested (Linux); Windows/macOS paths unit-tested only |
+| Docker disk usage via `docker system df` (read-only, on request) | Implemented, tested with fake CLIs; not run against a real Docker here |
 | Cleanup preview, one-shot approval, revalidation, quarantine, restore, journal and restart recovery | Implemented, tested (Linux). macOS: compiles, blocked until process check exists. Windows: blocked |
 | Ecosystem detectors, insights, scheduling | Planned, Phases 4–5 |
 
@@ -57,6 +61,7 @@ crates/
   prohori_discovery/     detector contract, rule engine, built-in detectors
   prohori_classifier/    authoritative safety guards
   prohori_cleanup/       cleanup preview, approval validation, revalidation (plans only)
+  prohori_adapters/      read-only official-CLI adapters (docker system df)
   prohori_quarantine/    the only mutating crate: verified moves, restore, purge
   prohori_analyzer/      bounded top-N aggregation
   prohori_scanner/       read-only traversal engine

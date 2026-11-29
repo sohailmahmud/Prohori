@@ -43,6 +43,8 @@ pub enum ResourceCategory {
     /// User-authored or user-supplied content (plans, uploads, snapshots).
     UserContent,
     Extensions,
+    /// Local AI models (Ollama, LM Studio). Never offered for cleanup.
+    AiModels,
     Installation,
     Logs,
     Cache,
@@ -117,6 +119,7 @@ str_enum!(ResourceCategory {
     AiSessions => "ai_sessions",
     UserContent => "user_content",
     Extensions => "extensions",
+    AiModels => "ai_models",
     Installation => "installation",
     Logs => "logs",
     Cache => "cache",

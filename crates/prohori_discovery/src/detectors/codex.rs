@@ -159,6 +159,8 @@ impl Detector for Codex {
             path: root.clone(),
             rules: RULES,
             unmatched: "Not described in Codex documentation (may be logs, caches or SQLite state); inspection only.",
+            home: Some(home.as_path()),
+            report_unmatched: true,
         });
         locations.push(loc);
         resources.extend(res);
@@ -169,6 +171,8 @@ impl Detector for Codex {
                 path: sqlite,
                 rules: &[],
                 unmatched: "Codex SQLite-backed state; file names are not documented. Inspection only.",
+                home: Some(home.as_path()),
+                report_unmatched: true,
             });
             locations.push(loc);
             resources.extend(res);

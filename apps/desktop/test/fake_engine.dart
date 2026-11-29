@@ -88,6 +88,22 @@ class FakeEngine implements ProhoriEngine {
   List<QuarantineItemDto> quarantine = const [];
   final restoreCalls = <(List<int>, RestoreConflictPolicyDto)>[];
   final purgeCalls = <(List<int>, String)>[];
+  DockerUsageDto docker = const DockerUsageDto(
+    available: false,
+    message: 'The Docker CLI was not found on PATH.',
+    rows: [],
+    checkedAtMs: 1764400000000,
+    sourceUrl: 'https://docs.docker.com/reference/cli/docker/system/df/',
+    pruneDocUrl: 'https://docs.docker.com/reference/cli/docker/system/prune/',
+  );
+  int dockerCalls = 0;
+
+  @override
+  Future<DockerUsageDto> dockerDiskUsage() async {
+    dockerCalls++;
+    return docker;
+  }
+
   final requests = <ScanRequest>[];
   final cancelled = <int>[];
   StreamController<ScanEvent>? events;

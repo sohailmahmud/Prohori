@@ -13,6 +13,7 @@ prohori_platform.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+prohori_classifier.workspace = true
 
 [lints]
 workspace = true

@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../src/rust/api/cleanup.dart' as cleanup;
 import '../src/rust/api/discovery.dart' as discovery;
+import '../src/rust/api/docker.dart' as docker;
 import '../src/rust/api/scan.dart' as api;
 import '../src/rust/frb_generated.dart';
 import 'engine.dart';
@@ -97,4 +98,7 @@ class RustEngine implements ProhoriEngine {
     itemIds: Int64List.fromList(itemIds),
     confirmation: confirmation,
   );
+
+  @override
+  Future<DockerUsageDto> dockerDiskUsage() => docker.dockerDiskUsage();
 }

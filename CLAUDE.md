@@ -15,6 +15,9 @@ Product brief: `docs/product/MASTER_PROMPT.md`. Current phase and status: `READM
   fake homes; the e2e detection test refuses to run unless `HOME` is a `prohori-fake-home.*` temp dir.
 - Detector paths/classifications need a cited source (`docs/product/DETECTORS.md`, ADR-0006).
   Community evidence may protect, never mark disposable. Detectors never read file contents.
+- Detector roots go through `RootSpec { home, .. }`; never inspect a root at or above home (ADR-0012).
+  `NameMatch::Any` may only protect. External CLIs only via `prohori_adapters` (ADR-0013): fixed
+  read-only args, no shell, env allowlist, timeout; never mutate Docker or touch its internal folders.
 - Do not claim a platform works without building and testing on it.
 
 ## Commands

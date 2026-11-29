@@ -1,5 +1,6 @@
 import '../src/rust/api/cleanup.dart';
 import '../src/rust/api/discovery.dart';
+import '../src/rust/api/docker.dart';
 import '../src/rust/api/scan.dart';
 
 export '../src/rust/api/cleanup.dart'
@@ -13,6 +14,7 @@ export '../src/rust/api/cleanup.dart'
         ItemOutcomeDto,
         QuarantineItemDto,
         RestoreConflictPolicyDto;
+export '../src/rust/api/docker.dart' show DockerUsageDto, DockerUsageRowDto;
 export '../src/rust/api/discovery.dart'
     show
         ClassificationDto,
@@ -100,4 +102,8 @@ abstract interface class ProhoriEngine {
     List<int> itemIds,
     String confirmation,
   );
+
+  /// Read-only `docker system df` through Docker's own CLI. Never throws for
+  /// "not installed" or "daemon not running"; see [DockerUsageDto.message].
+  Future<DockerUsageDto> dockerDiskUsage();
 }

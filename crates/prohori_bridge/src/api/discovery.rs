@@ -36,6 +36,7 @@ pub enum ResourceCategoryDto {
     AiSessions,
     UserContent,
     Extensions,
+    AiModels,
     Installation,
     Logs,
     Cache,

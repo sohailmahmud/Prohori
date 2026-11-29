@@ -8,6 +8,7 @@
 
 import 'api/cleanup.dart';
 import 'api/discovery.dart';
+import 'api/docker.dart';
 import 'api/scan.dart';
 
 import 'dart:async';
@@ -121,6 +122,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DiscoveryReportDto dco_decode_discovery_report_dto(dynamic raw);
 
   @protected
+  DockerUsageDto dco_decode_docker_usage_dto(dynamic raw);
+
+  @protected
+  DockerUsageRowDto dco_decode_docker_usage_row_dto(dynamic raw);
+
+  @protected
   EngineInfo dco_decode_engine_info(dynamic raw);
 
   @protected
@@ -152,6 +159,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<DiscoveredAppDto> dco_decode_list_discovered_app_dto(dynamic raw);
+
+  @protected
+  List<DockerUsageRowDto> dco_decode_list_docker_usage_row_dto(dynamic raw);
 
   @protected
   List<EntrySummaryDto> dco_decode_list_entry_summary_dto(dynamic raw);
@@ -391,6 +401,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  DockerUsageDto sse_decode_docker_usage_dto(SseDeserializer deserializer);
+
+  @protected
+  DockerUsageRowDto sse_decode_docker_usage_row_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   EngineInfo sse_decode_engine_info(SseDeserializer deserializer);
 
   @protected
@@ -424,6 +442,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<DiscoveredAppDto> sse_decode_list_discovered_app_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<DockerUsageRowDto> sse_decode_list_docker_usage_row_dto(
     SseDeserializer deserializer,
   );
 
@@ -727,6 +750,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_docker_usage_dto(
+    DockerUsageDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_docker_usage_row_dto(
+    DockerUsageRowDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_engine_info(EngineInfo self, SseSerializer serializer);
 
   @protected
@@ -771,6 +806,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_discovered_app_dto(
     List<DiscoveredAppDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_docker_usage_row_dto(
+    List<DockerUsageRowDto> self,
     SseSerializer serializer,
   );
 

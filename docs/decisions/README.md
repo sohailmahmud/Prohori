@@ -13,3 +13,5 @@
 | [0009](0009-quarantine-handle-relative-moves.md) | Quarantine with handle-relative, identity-verified moves | Accepted |
 | [0010](0010-what-cleanup-may-offer.md) | What cleanup may offer, and what blocks it | Accepted |
 | [0011](0011-cleanup-journal-and-recovery.md) | Cleanup journal and restart recovery | Accepted |
+| [0012](0012-ecosystem-detectors-and-home-guard.md) | Ecosystem detectors, and refusing roots at or above home | Accepted |
+| [0013](0013-read-only-cli-adapters.md) | Read-only CLI adapters (Docker) | Accepted |

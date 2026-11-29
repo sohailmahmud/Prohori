@@ -101,6 +101,8 @@ impl Detector for Cursor {
                 path: cfg.join("Cursor"),
                 rules: USER_DATA_RULES,
                 unmatched: "Not documented by Cursor (often caches or logs, but unverified); inspection only.",
+                home: Some(home.as_path()),
+                report_unmatched: true,
             });
             locations.push(loc);
             resources.extend(res);
@@ -110,6 +112,8 @@ impl Detector for Cursor {
             path: home.join(".cursor"),
             rules: DOT_CURSOR_RULES,
             unmatched: "Not documented by Cursor (for example extensions); inspection only.",
+            home: Some(home.as_path()),
+            report_unmatched: true,
         });
         locations.push(loc);
         resources.extend(res);

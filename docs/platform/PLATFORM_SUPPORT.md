@@ -45,3 +45,12 @@ Windows machine is **unverified**.
 | Linux | Implemented and verified (unit, engine and end-to-end tests) |
 | macOS | Same Unix code path (`renameatx_np` for no-replace). The quarantine crate compiles for `x86_64-apple-darwin`; **never run**. The running-tool check is not implemented, so cleanup is blocked there today |
 | Windows | **Blocked**: no identity-verified file operations yet. The quarantine crate compiles for `x86_64-pc-windows-msvc` with stubs that return "unsupported" |
+
+## Phase 4 notes
+
+- Windows defaults come from the vendors' docs (`%LocalAppData%\npm-cache`,
+  `%LOCALAPPDATA%\Pub\Cache`, `%LOCALAPPDATA%\Android\Sdk`, `%APPDATA%`/`%LOCALAPPDATA%\Google\AndroidStudio*`).
+  They are resolved in unit tests only; **never run on Windows**.
+- The Docker adapter looks for `docker.exe` on Windows; it has not been run there or on macOS.
+- Process names used for blocking cleanup (`npm`, `dart`, `java`, `studio`, …) are matched via
+  `/proc` on Linux only.

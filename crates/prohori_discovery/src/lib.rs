@@ -23,6 +23,14 @@ pub fn builtin_detectors() -> Vec<Box<dyn Detector>> {
         Box::new(detectors::claude_code::ClaudeCode),
         Box::new(detectors::codex::Codex),
         Box::new(detectors::cursor::Cursor),
+        Box::new(detectors::node::Npm),
+        Box::new(detectors::node::Pnpm),
+        Box::new(detectors::node::Yarn),
+        Box::new(detectors::dart::DartPubCache),
+        Box::new(detectors::gradle::Gradle),
+        Box::new(detectors::android::Android),
+        Box::new(detectors::ollama::Ollama),
+        Box::new(detectors::lmstudio::LmStudio),
     ]
 }
 
@@ -44,6 +52,13 @@ mod read_only_guard {
         ("claude_code.rs", include_str!("detectors/claude_code.rs")),
         ("codex.rs", include_str!("detectors/codex.rs")),
         ("cursor.rs", include_str!("detectors/cursor.rs")),
+        ("mod.rs", include_str!("detectors/mod.rs")),
+        ("node.rs", include_str!("detectors/node.rs")),
+        ("dart.rs", include_str!("detectors/dart.rs")),
+        ("gradle.rs", include_str!("detectors/gradle.rs")),
+        ("android.rs", include_str!("detectors/android.rs")),
+        ("ollama.rs", include_str!("detectors/ollama.rs")),
+        ("lmstudio.rs", include_str!("detectors/lmstudio.rs")),
     ];
     const FORBIDDEN: &[&str] = &[
         "remove_file",
@@ -66,7 +81,7 @@ mod read_only_guard {
     #[test]
     fn detectors_are_side_effect_free_and_never_read_contents() {
         for (name, src) in SOURCES {
-            let code = src.split("mod read_only_guard").next().unwrap_or(src);
+            let code = src.split("#[cfg(test)]").next().unwrap_or(src);
             for f in FORBIDDEN {
                 assert!(!code.contains(f), "{name} contains forbidden API `{f}`");
             }

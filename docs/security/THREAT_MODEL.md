@@ -41,6 +41,9 @@ application state. Also the integrity of Prohori's own history database, and use
 | Detector misidentifies protected data as disposable | Mitigated | Monotonic classifier guards: protected-name override, evidence bar, bounded content check (ADR-0007). Exhaustive test |
 | Detector reads secrets (tokens in `~/.claude.json`, `auth.json`) | Mitigated | Detectors use names and `lstat` only. Source guard forbids `File::open`/`read_to_string`/`Command` |
 | Symlinked tool directory pointing elsewhere | Mitigated | Link roots and children reported, not followed; documented-disposable names that are links become Unknown |
+| Override variable pointing at `$HOME` makes a tool's rules classify the user's own folders | Mitigated | Roots at or above home are never inspected (ADR-0012). Tested for every override |
+| Malicious or hijacked `docker` binary or arguments | Mitigated | Absolute PATH resolution (relative entries ignored), fixed read-only args, no shell, env allowlist, timeout, output cap (ADR-0013). Tested with fake binaries |
+| Package cache containing secrets offered for cleanup | Mitigated | Content check on low-risk review folders raises risk (not offered) |
 | Tests inspecting a developer's real AI data | Mitigated | All detection tests use fake homes. The end-to-end test refuses to run unless `HOME` is a `prohori-fake-home.*` temp dir |
 | **Malicious detector manifest / imported config** | Mitigated for MVP | Built-in, compiled detectors only. No manifest loading, no shell execution |
 | **Privilege escalation** | Policy | Never request elevation silently. User-level operations only |

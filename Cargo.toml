@@ -8,6 +8,7 @@ members = [
     "crates/prohori_classifier",
     "crates/prohori_quarantine",
     "crates/prohori_cleanup",
+    "crates/prohori_adapters",
     "crates/prohori_analyzer",
     "crates/prohori_scanner",
     "crates/prohori_database",
@@ -28,6 +29,7 @@ prohori_discovery = { path = "crates/prohori_discovery" }
 prohori_classifier = { path = "crates/prohori_classifier" }
 prohori_quarantine = { path = "crates/prohori_quarantine" }
 prohori_cleanup = { path = "crates/prohori_cleanup" }
+prohori_adapters = { path = "crates/prohori_adapters" }
 prohori_analyzer = { path = "crates/prohori_analyzer" }
 prohori_scanner = { path = "crates/prohori_scanner" }
 prohori_database = { path = "crates/prohori_database" }
@@ -36,6 +38,7 @@ thiserror = "2.0.21"
 rusqlite = { version = "0.43.0", features = ["bundled"] }
 tempfile = "3.27.0"
 anyhow = "1"
+serde_json = "1.0.154"
 rustix = { version = "1.1.6", features = ["fs"] }
 
 [workspace.lints.rust]

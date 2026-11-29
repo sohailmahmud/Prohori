@@ -13,6 +13,8 @@ Every filesystem test builds a synthetic fixture inside a fresh temporary direct
 | Engine orchestration | `crates/prohori_bridge/src/engine.rs` | Stream → persist → reload; invalid roots create no session; dropped receiver cancels; restart marks running scans interrupted |
 | Platform | `crates/prohori_platform` | Linux/XDG, macOS, Windows resolution; relative/empty vars ignored; missing home is unknown |
 | Detectors | `crates/prohori_discovery/tests/detectors.rs` | Claude Code/Codex/Cursor fake-home layouts; `CLAUDE_CONFIG_DIR`/`CODEX_HOME`; links never followed; type mismatches → Unknown; per-OS paths; deterministic, no side effects; source guard |
+| Ecosystem detectors | `crates/prohori_discovery/tests/ecosystem.rs`, `src/rules.rs` | npm/pnpm/Yarn/pub/Gradle/Android/Ollama/LM Studio classifications; overrides at or above home refused (every override); other Google apps ignored; global invariant that anything offerable rests on official docs and is never credentials/sessions/models/user content |
+| Docker adapter | `crates/prohori_adapters` | Lenient parsing; fixed args; env allowlist (no leak); daemon errors; hung CLI killed at timeout; missing or relative PATH ⇒ not installed |
 | Classifier | `crates/prohori_classifier` | Protected-name override from every class; evidence bar; secrets/links/oversize inside disposable dirs; **exhaustive monotonicity** |
 | Discovery engine | `crates/prohori_bridge/src/discovery_engine.rs` | Classify → measure → persist exact totals; classifier overrides a planted secret; cancelled run not current; interrupted run reconciled |
 | Quarantine | `crates/prohori_quarantine/src/tests.rs` | Round trip; modified, replaced, symlink-swapped and parent-replaced targets refused; symlinked parent refused; restore conflict and missing parent; purge confined and link-safe; 0700 store |
@@ -39,3 +41,10 @@ benchmark and memory profiling, disk-full (relevant from Phase 3).
 ## Running
 
 `scripts/check.sh` runs all gates. `scripts/check.sh --integration` adds the end-to-end test.
+
+## Note on PUB_CACHE in end-to-end runs
+
+The Flutter tool needs the real `PUB_CACHE`, and the app inherits it, so end-to-end detection
+and cleanup previews may also *inventory* the toolchain's pub cache. That is read-only and
+only measures sizes. The tests assert only on tools built in the fake home, and never select
+anything outside it.
