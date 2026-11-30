@@ -27,6 +27,9 @@ Every filesystem test builds a synthetic fixture inside a fresh temporary direct
 | Integration | `apps/desktop/integration_test/scan_flow_test.dart` | Real UI + bridge + scanner + SQLite against a fixture; exact sizes; history persisted; fixture unchanged |
 | Integration | `apps/desktop/integration_test/cleanup_flow_test.dart` | Real app with fake HOME: review → acknowledge → confirm → quarantine → restore via the UI. In a PID namespace (check.sh, Linux) it exercises the full path; with a visible Claude Code process, it verifies the blocked path |
 | Widget (Phase 5) | `apps/desktop/test/phase5_test.dart` | Insights empty state, chart segments, table, per-tool and folder change, Overview trend, clipboard report, schedule changes, rule dialogs and refusal |
+| Accessibility | `apps/desktop/test/accessibility_test.dart` | Every page populated, dark and light: labelled tap targets and text contrast; keyboard-only path to Review cleanup |
+| Benchmarks (manual) | `prohori_scanner/examples/bench_scan.rs`, `scripts/bench_app.sh` | Scan throughput, memory and cancel latency; app first frame, memory, idle CPU, and no AF_INET/AF_INET6 sockets (strace) |
+| Dependencies | `scripts/osv_scan.py` (CI `dependency-scan`) | Known vulnerabilities in locked crates and pub packages |
 | Integration | `apps/desktop/integration_test/discovery_flow_test.dart` | Real app with `HOME` = fake home: three tools detected; exact per-classification totals; eligibility; tool data unchanged. Refuses to run on a real home |
 
 ## Privilege note
@@ -38,12 +41,13 @@ runners are non-root.
 ## Not yet covered
 
 Windows junctions and reparse points, Windows long paths, macOS TCC-protected folders,
-cross-volume behaviour (needs a second mount), very large trees (millions of files)
-benchmark and memory profiling, disk-full (relevant from Phase 3).
+cross-volume behaviour (needs a second mount), disk-full during a move, app memory on GPU
+hardware, and screen readers.
 
 ## Running
 
-`scripts/check.sh` runs all gates. `scripts/check.sh --integration` adds the end-to-end test.
+`scripts/check.sh` runs all gates. `--integration` adds the end-to-end tests, `--deps` the
+dependency scan.
 
 ## Note on PUB_CACHE in end-to-end runs
 

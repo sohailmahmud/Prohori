@@ -8,6 +8,14 @@
 
 Cross-platform support is not claimed until each platform's CI job passes.
 
+## Packaging
+
+| Platform | Artifact | Signing | Status |
+|---|---|---|---|
+| Linux x64 | `.deb` (installs to `/opt/prohori`, `/usr/bin/prohori`, desktop entry, icons) and tarball, via `scripts/package_linux.sh` | GPG detached signatures + `SHA256SUMS` | **Verified**: installed, launched, purged on Ubuntu 24.04; signing verified with a throwaway key |
+| macOS | Zipped `Prohori.app` (`.github/workflows/release.yml`) | `codesign` + notarization when secrets are set | **Never run** |
+| Windows x64 | Zipped release folder (`.github/workflows/release.yml`) | `signtool` when secrets are set | **Never run**; no installer yet |
+
 ## Behaviour by platform
 
 | Capability | Linux / macOS | Windows |

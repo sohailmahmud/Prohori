@@ -73,7 +73,8 @@ impl Engine {
         if !data_dir.is_absolute() {
             return Err(anyhow!("data directory must be absolute"));
         }
-        std::fs::create_dir_all(data_dir)
+        // Owner-only: the database records paths and folder names.
+        prohori_quarantine::secure_private_dir(data_dir)
             .with_context(|| format!("creating data directory {}", data_dir.display()))?;
         let db_path = data_dir.join(DATABASE_FILE);
         let db = Database::open(&db_path)?;

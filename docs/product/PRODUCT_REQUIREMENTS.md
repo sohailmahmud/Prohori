@@ -101,3 +101,24 @@ tests, rule validation and late-protect-rule tests, scheduler and report tests, 
 
 Not covered: OS-level background scheduling and system notifications (by design), and report
 files (clipboard only).
+
+## Phase 6 acceptance
+
+> Security review, performance benchmarks, signed packages and installers, accessibility
+> review, documentation and release checklist.
+
+**Partly met; Linux only.**
+- **Met:**
+  - Security review with two fixes (`docs/security/SECURITY_REVIEW.md`), dependency scan in CI.
+  - Benchmarks (`docs/testing/PERFORMANCE.md`): launch 1.6 s, idle CPU 0 %, zero network
+    sockets, scanner 1M files in 0.70 s warm.
+  - Accessibility tests on all pages in both themes (`docs/testing/ACCESSIBILITY.md`).
+  - Linux `.deb` and tarball built, installed, launched and removed; GPG signing verified with
+    a throwaway key.
+  - User guide, changelog, security policy and release checklist.
+- **Not met:**
+  - Memory is 354 MB under software rendering (aim < 250 MB); needs GPU hardware.
+  - macOS and Windows packages: the workflow is written but has never run.
+  - Real signing keys and the license are owner decisions.
+  - No screen-reader pass.
+  See `docs/release/RELEASE_CHECKLIST.md`.

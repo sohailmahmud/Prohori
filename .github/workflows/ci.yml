@@ -5,6 +5,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -14,6 +15,13 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  dependency-scan:
+    name: Known vulnerabilities (OSV.dev)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/osv_scan.py
+
   rust:
     name: Rust (${{ matrix.os }})
     strategy:

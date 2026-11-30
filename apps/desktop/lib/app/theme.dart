@@ -4,9 +4,22 @@ import 'package:material_ui/material_ui.dart';
 /// accent, and a distinct colour reserved for destructive actions.
 abstract final class ProhoriColors {
   static const accent = Color(0xFF3FB6A8);
+
+  /// Error text on the dark surface (4.54:1).
   static const destructive = Color(0xFFE5484D);
+
+  /// Error text on light surfaces, and the fill of destructive buttons in both
+  /// themes: 5.27:1 with white text (WCAG AA), 3.38:1 against the dark surface.
+  static const destructiveStrong = Color(0xFFCD2B31);
+  static const onDestructive = Color(0xFFFFFFFF);
   static const warning = Color(0xFFE0A13A);
 }
+
+/// Style for buttons that start a destructive or file-moving action.
+ButtonStyle destructiveButtonStyle() => FilledButton.styleFrom(
+  backgroundColor: ProhoriColors.destructiveStrong,
+  foregroundColor: ProhoriColors.onDestructive,
+);
 
 ThemeData _base(ColorScheme scheme) {
   final text = Typography.material2021(platform: TargetPlatform.linux)
@@ -63,5 +76,5 @@ ThemeData lightTheme() => _base(
     seedColor: ProhoriColors.accent,
     brightness: Brightness.light,
     dynamicSchemeVariant: DynamicSchemeVariant.neutral,
-  ).copyWith(error: ProhoriColors.destructive),
+  ).copyWith(error: ProhoriColors.destructiveStrong),
 );

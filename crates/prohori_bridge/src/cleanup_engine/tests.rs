@@ -426,3 +426,38 @@ fn journal_lives_in_the_engine_database() {
     let db = Database::open(&f.data.join(DATABASE_FILE)).expect("db");
     assert_eq!(db.cleanup_items_in(&[S::Quarantined]).expect("q").len(), 1);
 }
+
+#[test]
+fn an_approved_job_that_never_runs_releases_the_lock() {
+    let f = fx();
+    let e = f.idle();
+    let p = e.prepare_cleanup_preview(Some(f.ctx())).expect("preview");
+    let job = e
+        .approve_cleanup(&approval(&p, &[cid(&p, "cache")], &[]))
+        .expect("approve");
+    let busy = e
+        .restore_quarantined(&[1], RestoreConflictPolicyDto::Skip)
+        .expect_err("locked while approved");
+    assert!(busy.to_string().contains("already running"), "{busy}");
+    drop(job); // e.g. its worker thread could not be started
+    let p = e.prepare_cleanup_preview(Some(f.ctx())).expect("preview");
+    let job = e
+        .approve_cleanup(&approval(&p, &[cid(&p, "cache")], &[]))
+        .expect("lock was released");
+    run(&e, job);
+    assert!(
+        e.restore_quarantined(&[], RestoreConflictPolicyDto::Skip)
+            .is_ok(),
+        "released after running"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn data_directory_is_owner_only() {
+    use std::os::unix::fs::PermissionsExt;
+    let f = fx();
+    let _e = f.idle();
+    let mode = fs::metadata(&f.data).expect("meta").permissions().mode() & 0o777;
+    assert_eq!(mode, 0o700);
+}

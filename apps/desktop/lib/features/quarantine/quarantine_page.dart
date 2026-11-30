@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../core/format.dart';
 import '../../core/paths.dart';
 import '../../core/widgets/common.dart';
@@ -245,7 +246,6 @@ class _PurgeDialogState extends State<_PurgeDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final ok = _text.text == 'DELETE';
     return AlertDialog(
       title: Text('Permanently delete ${countOf(widget.count, 'item')}?'),
@@ -276,10 +276,7 @@ class _PurgeDialogState extends State<_PurgeDialog> {
         ),
         FilledButton(
           key: const Key('confirm-purge'),
-          style: FilledButton.styleFrom(
-            backgroundColor: t.colorScheme.error,
-            foregroundColor: t.colorScheme.onError,
-          ),
+          style: destructiveButtonStyle(),
           onPressed: ok ? () => Navigator.pop(context, _text.text) : null,
           child: const Text('Delete permanently'),
         ),

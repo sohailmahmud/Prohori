@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Prohori
+GenericName=Developer storage manager
+Comment=See what developer tools store, and clean it safely
+Exec=prohori
+Icon=dev.prohori.prohori
+Terminal=false
+Categories=Development;Utility;
+Keywords=storage;disk;cleanup;cache;developer;
+StartupWMClass=prohori

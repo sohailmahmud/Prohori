@@ -10,17 +10,21 @@ class ProhoriApp extends StatefulWidget {
     super.key,
     required this.engine,
     this.pickDirectory = pickDirectoryWithSystemDialog,
+    this.initialThemeMode = ThemeMode.dark,
   });
 
   final ProhoriEngine engine;
   final DirectoryPicker pickDirectory;
+
+  /// Dark-first, per the design direction.
+  final ThemeMode initialThemeMode;
 
   @override
   State<ProhoriApp> createState() => _ProhoriAppState();
 }
 
 class _ProhoriAppState extends State<ProhoriApp> {
-  final _themeMode = ValueNotifier(ThemeMode.dark);
+  late final _themeMode = ValueNotifier(widget.initialThemeMode);
 
   @override
   void dispose() {

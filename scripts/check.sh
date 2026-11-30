@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 # Local quality gates. Mirrors .github/workflows/ci.yml.
-# Usage: scripts/check.sh [--integration]
+# Usage: scripts/check.sh [--integration] [--deps]
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+if [[ " $* " == *" --deps "* ]]; then
+  echo "== Dependencies: OSV.dev scan"
+  python3 scripts/osv_scan.py
+fi
 
 echo "== Rust: format";  cargo fmt --all -- --check
 echo "== Rust: clippy";  cargo clippy --workspace --all-targets -- -D warnings
@@ -16,7 +21,7 @@ echo "== Flutter: format";  dart format --output=none --set-exit-if-changed lib 
 echo "== Flutter: analyze"; flutter analyze
 echo "== Flutter: tests";   flutter test
 
-if [[ "${1:-}" == "--integration" ]]; then
+if [[ " $* " == *" --integration "* ]]; then
   if [[ "$(uname)" == "Linux" ]]; then device=linux; elif [[ "$(uname)" == "Darwin" ]]; then device=macos; else device=windows; fi
   run() { if [[ "$device" == "linux" && -z "${DISPLAY:-}" ]]; then xvfb-run -a "$@"; else "$@"; fi; }
 

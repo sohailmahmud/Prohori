@@ -138,6 +138,26 @@ pub fn check_movable(path: &Path, is_dir: bool) -> std::result::Result<(), Strin
     }
 }
 
+/// Create (if needed) Prohori's own data directory with owner-only access on
+/// Unix. Its database records paths and folder names, which other local users
+/// should not be able to read. Refuses a directory that is a link.
+pub fn secure_private_dir(path: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(path)?;
+    let md = std::fs::symlink_metadata(path)?;
+    if !md.is_dir() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "data directory is not a plain directory",
+        ));
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700))?;
+    }
+    Ok(())
+}
+
 /// A slot inside the store holding one quarantined entry.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Slot {

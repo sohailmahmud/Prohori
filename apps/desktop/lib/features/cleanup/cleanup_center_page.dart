@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../core/format.dart';
 import '../../core/paths.dart';
 import '../../core/status.dart';
@@ -196,6 +197,8 @@ class _CandidateTile extends StatelessWidget {
       initiallyExpanded: blocked || x.requiresAcknowledgement,
       leading: Checkbox(
         key: Key('select-${x.id}'),
+        semanticLabel:
+            'Select ${x.path.split(RegExp(r'[/\\]')).last} for cleanup',
         value: c.selected.contains(x.id),
         onChanged: reviewing && c.canSelect(x)
             ? (v) => c.setSelected(x.id, v ?? false)
@@ -347,10 +350,7 @@ class _ApprovalBar extends StatelessWidget {
             ),
             FilledButton.icon(
               key: const Key('approve-cleanup'),
-              style: FilledButton.styleFrom(
-                backgroundColor: t.colorScheme.error,
-                foregroundColor: t.colorScheme.onError,
-              ),
+              style: destructiveButtonStyle(),
               onPressed: c.canApprove ? () => _confirm(context, c) : null,
               icon: const Icon(Icons.move_down, size: 18),
               label: const Text('Move to quarantine…'),
@@ -438,10 +438,7 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
         ),
         FilledButton(
           key: const Key('confirm-move'),
-          style: FilledButton.styleFrom(
-            backgroundColor: t.colorScheme.error,
-            foregroundColor: t.colorScheme.onError,
-          ),
+          style: destructiveButtonStyle(),
           onPressed: _understood ? () => Navigator.pop(context, true) : null,
           child: Text('Move ${countOf(widget.items.length, 'item')}'),
         ),

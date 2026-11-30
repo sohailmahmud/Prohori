@@ -24,7 +24,9 @@ Product brief: `docs/product/MASTER_PROMPT.md`. Current phase and status: `READM
 - Do not claim a platform works without building and testing on it.
 
 ## Commands
-- All gates: `scripts/check.sh` (add `--integration` for the end-to-end test; Linux needs xvfb).
+- All gates: `scripts/check.sh` (add `--integration` for the end-to-end test; Linux needs xvfb; `--deps` for the OSV scan).
+- Benchmarks: `cargo run --release -p prohori_scanner --example bench_scan`; `scripts/bench_app.sh`. Packages: `scripts/package_linux.sh`.
+- Release status and blockers: `docs/release/RELEASE_CHECKLIST.md`. Do not publish packages while the license is unset.
 - Bridge API changed (`crates/prohori_bridge/src/api`): `cd apps/desktop && flutter_rust_bridge_codegen generate` (codegen 2.13.0).
 - Flutter is 3.50.1. Material is imported from `package:material_ui/material_ui.dart`.
 - Permission tests skip as root. Run test binaries as `nobody` (`setpriv --reuid=65534 --regid=65534 --clear-groups`) to cover them.

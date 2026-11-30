@@ -34,20 +34,25 @@ pub struct CleanupState {
     previews: Mutex<HashMap<u64, (Preview, DetectContext)>>,
     active: Mutex<HashMap<i64, CancelToken>>,
     /// Only one mutating operation (cleanup, restore, purge) at a time.
-    busy: AtomicBool,
+    busy: Arc<AtomicBool>,
     next_preview: AtomicU64,
 }
 
 /// An approved, journaled operation ready to run.
+///
+/// The job owns the "one mutating operation at a time" lock, so the lock is
+/// released whenever the job is dropped: after it runs, or if it never runs
+/// (for example, if its worker thread could not be started).
 pub struct CleanupJob {
     pub operation_id: i64,
     items: Vec<(Candidate, i64)>,
     ctx: DetectContext,
     cancel: CancelToken,
+    _busy: Busy,
 }
 
-struct Busy<'a>(&'a AtomicBool);
-impl Drop for Busy<'_> {
+struct Busy(Arc<AtomicBool>);
+impl Drop for Busy {
     fn drop(&mut self) {
         self.0.store(false, Ordering::SeqCst);
     }
@@ -65,7 +70,7 @@ impl CleanupState {
             store_error,
             previews: Mutex::new(HashMap::new()),
             active: Mutex::new(HashMap::new()),
-            busy: AtomicBool::new(false),
+            busy: Arc::new(AtomicBool::new(false)),
             next_preview: AtomicU64::new(u64::try_from(prohori_core::now_utc_ms()).unwrap_or(1)),
         }
     }
@@ -85,10 +90,12 @@ impl CleanupState {
         })
     }
 
-    fn acquire(&self) -> anyhow::Result<()> {
+    /// Take the mutation lock. It is released when the returned guard drops,
+    /// on every path (success, error or panic).
+    fn acquire(&self) -> anyhow::Result<Busy> {
         self.busy
             .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
-            .map(|_| ())
+            .map(|_| Busy(self.busy.clone()))
             .map_err(|_| anyhow!("another cleanup, restore or delete is already running"))
     }
 
@@ -242,7 +249,7 @@ impl Engine {
                 .into_iter()
                 .cloned()
                 .collect();
-        st.acquire()?;
+        let busy = st.acquire()?;
         let new_items: Vec<NewCleanupItem> = approved
             .iter()
             .map(|c| {
@@ -267,19 +274,12 @@ impl Engine {
                     file_count: fp.file_count,
                 })
             })
-            .collect::<anyhow::Result<_>>()
-            .inspect_err(|_| st.busy.store(false, Ordering::SeqCst))?;
+            .collect::<anyhow::Result<_>>()?;
         let journaled = self.db().and_then(|mut db| {
             db.begin_cleanup(preview.created_at_ms, &new_items)
                 .map_err(Into::into)
         });
-        let (op, ids) = match journaled {
-            Ok(v) => v,
-            Err(e) => {
-                st.busy.store(false, Ordering::SeqCst);
-                return Err(e);
-            }
-        };
+        let (op, ids) = journaled?;
         let cancel = CancelToken::new();
         if let Ok(mut a) = st.active.lock() {
             a.insert(op, cancel.clone());
@@ -292,6 +292,7 @@ impl Engine {
             items: approved.into_iter().zip(ids).collect(),
             ctx: ctx.with_user_rules(rules),
             cancel,
+            _busy: busy,
         })
     }
 
@@ -306,7 +307,7 @@ impl Engine {
 
     pub fn run_cleanup(&self, job: CleanupJob, mut emit: impl FnMut(CleanupEvent) -> bool) {
         let st = &self.cleanup;
-        let _busy = Busy(&st.busy);
+        // The mutation lock is held by `job` and released when it drops at the end.
         let op = job.operation_id;
         let ev = |kind, candidate_id, state: Option<CleanupItemState>, detail: Option<String>| {
             CleanupEvent {
@@ -495,8 +496,7 @@ impl Engine {
         use CleanupItemState as S;
         let st = &self.cleanup;
         let store = st.store()?;
-        st.acquire()?;
-        let _busy = Busy(&st.busy);
+        let _busy = st.acquire()?;
         let mut out = Vec::new();
         for &id in ids {
             let row = self.db()?.cleanup_item(id)?;
@@ -588,8 +588,7 @@ impl Engine {
         }
         let st = &self.cleanup;
         let store = st.store()?;
-        st.acquire()?;
-        let _busy = Busy(&st.busy);
+        let _busy = st.acquire()?;
         let mut out = Vec::new();
         for &id in ids {
             let row = self.db()?.cleanup_item(id)?;
