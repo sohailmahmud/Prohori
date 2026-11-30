@@ -8,7 +8,9 @@ using their disk: AI coding agents, build systems, dependency caches, containers
 models. Over time it will help them reclaim space safely, with no guessing about what is
 safe to remove.
 
-> **Current status: Phase 4 (developer ecosystem, Linux).** Prohori scans folders, detects AI
+> **Current status: Phase 5 (history, rules, automation; Linux).** Adds Insights (storage
+> trends), your own protect and review-only rules, read-only scheduled scans and clipboard
+> reports. Earlier phases: Prohori scans folders, detects AI
 > coding tools (Claude Code, Cursor, Codex) and developer tooling (npm, pnpm, Yarn, Dart/Flutter,
 > Gradle, Android SDK & Studio, Ollama, LM Studio), shows Docker's own disk-usage report, and
 > classifies what they store with cited evidence. It can now move
@@ -41,6 +43,10 @@ phases) · unknown data is never cleanup-eligible. The full brief is in
 | Applications page; Overview reclaimable / review / protected / unknown | Implemented, tested (Linux) |
 | Ecosystem detectors: npm, pnpm, Yarn, Dart/Flutter pub cache, Gradle, Android SDK & Studio, Ollama, LM Studio ([evidence](docs/product/DETECTORS.md#phase-4-developer-ecosystem)) | Implemented, tested (Linux); Windows/macOS paths unit-tested only |
 | Docker disk usage via `docker system df` (read-only, on request) | Implemented, tested with fake CLIs; not run against a real Docker here |
+| Insights (trends from completed runs), Overview trend, clipboard reports (full or redacted) | Implemented, tested (Linux) |
+| User rules: protect, or review-only (never disposable) | Implemented, tested (Linux) |
+| Scheduled read-only scans while the app is open (no background service) | Implemented, tested (Linux) |
+| Detector SDK | Design only ([DETECTOR_SDK.md](docs/architecture/DETECTOR_SDK.md)) |
 | Cleanup preview, one-shot approval, revalidation, quarantine, restore, journal and restart recovery | Implemented, tested (Linux). macOS: compiles, blocked until process check exists. Windows: blocked |
 | Ecosystem detectors, insights, scheduling | Planned, Phases 4–5 |
 

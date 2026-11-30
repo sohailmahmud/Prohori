@@ -44,6 +44,9 @@ application state. Also the integrity of Prohori's own history database, and use
 | Override variable pointing at `$HOME` makes a tool's rules classify the user's own folders | Mitigated | Roots at or above home are never inspected (ADR-0012). Tested for every override |
 | Malicious or hijacked `docker` binary or arguments | Mitigated | Absolute PATH resolution (relative entries ignored), fixed read-only args, no shell, env allowlist, timeout, output cap (ADR-0013). Tested with fake binaries |
 | Package cache containing secrets offered for cleanup | Mitigated | Content check on low-risk review folders raises risk (not offered) |
+| User review rule used to sweep up protected data | Mitigated | Refused at entry and protected at every run if it overlaps tool data, credentials, home or links. Rules re-read before each move (ADR-0014) |
+| Scheduled automation performing destructive actions | Mitigated | Scheduler can only start detection and scans; a source guard forbids references to file-changing code (ADR-0015) |
+| Reports leaking private paths | Mitigated | Redacted mode removes every path and user-chosen name (tested). Reports go to the clipboard; no files written |
 | Tests inspecting a developer's real AI data | Mitigated | All detection tests use fake homes. The end-to-end test refuses to run unless `HOME` is a `prohori-fake-home.*` temp dir |
 | **Malicious detector manifest / imported config** | Mitigated for MVP | Built-in, compiled detectors only. No manifest loading, no shell execution |
 | **Privilege escalation** | Policy | Never request elevation silently. User-level operations only |

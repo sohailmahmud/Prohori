@@ -44,6 +44,9 @@ class DiscoveryController extends ChangeNotifier {
   String? get warning => _warning;
 
   int? _runId;
+
+  /// Called after a run completes (e.g. to refresh Insights).
+  VoidCallback? onCompleted;
   StreamSubscription<DiscoveryEvent>? _sub;
 
   bool get isBusy =>
@@ -94,6 +97,7 @@ class DiscoveryController extends ChangeNotifier {
         final r = e.report;
         _warning = e.persistenceWarning;
         _phase = DiscoveryPhase.finished;
+        onCompleted?.call();
         // A cancelled run is partial: keep showing the last complete result.
         if (r != null && r.status == ScanStatusDto.completed) {
           _report = r;

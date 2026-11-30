@@ -14,6 +14,8 @@ Every filesystem test builds a synthetic fixture inside a fresh temporary direct
 | Platform | `crates/prohori_platform` | Linux/XDG, macOS, Windows resolution; relative/empty vars ignored; missing home is unknown |
 | Detectors | `crates/prohori_discovery/tests/detectors.rs` | Claude Code/Codex/Cursor fake-home layouts; `CLAUDE_CONFIG_DIR`/`CODEX_HOME`; links never followed; type mismatches → Unknown; per-OS paths; deterministic, no side effects; source guard |
 | Ecosystem detectors | `crates/prohori_discovery/tests/ecosystem.rs`, `src/rules.rs` | npm/pnpm/Yarn/pub/Gradle/Android/Ollama/LM Studio classifications; overrides at or above home refused (every override); other Google apps ignored; global invariant that anything offerable rests on official docs and is never credentials/sessions/models/user content |
+| User rules | `prohori_classifier` (overlay), `prohori_bridge::rules_engine` | Monotonic overlay; protect covers descendants and containers; review refused for home, outside home, links, credentials, overlaps; a late protect rule stops an approved move; review-rule quarantine round trip |
+| Scheduler & reports | `prohori_bridge::scheduler`, `::report` | Due logic (first run, interval), read-only effect, source guard; date and size formatting; redaction leaks nothing |
 | Docker adapter | `crates/prohori_adapters` | Lenient parsing; fixed args; env allowlist (no leak); daemon errors; hung CLI killed at timeout; missing or relative PATH ⇒ not installed |
 | Classifier | `crates/prohori_classifier` | Protected-name override from every class; evidence bar; secrets/links/oversize inside disposable dirs; **exhaustive monotonicity** |
 | Discovery engine | `crates/prohori_bridge/src/discovery_engine.rs` | Classify → measure → persist exact totals; classifier overrides a planted secret; cancelled run not current; interrupted run reconciled |
@@ -24,6 +26,7 @@ Every filesystem test builds a synthetic fixture inside a fresh temporary direct
 | Widget | `apps/desktop/test/app_test.dart` | Navigation, honest unavailable states, full scan flow with fake engine, cancelled/failed states, history → report, issues tab, a11y guidelines (tap-target labels, text contrast) |
 | Integration | `apps/desktop/integration_test/scan_flow_test.dart` | Real UI + bridge + scanner + SQLite against a fixture; exact sizes; history persisted; fixture unchanged |
 | Integration | `apps/desktop/integration_test/cleanup_flow_test.dart` | Real app with fake HOME: review → acknowledge → confirm → quarantine → restore via the UI. In a PID namespace (check.sh, Linux) it exercises the full path; with a visible Claude Code process, it verifies the blocked path |
+| Widget (Phase 5) | `apps/desktop/test/phase5_test.dart` | Insights empty state, chart segments, table, per-tool and folder change, Overview trend, clipboard report, schedule changes, rule dialogs and refusal |
 | Integration | `apps/desktop/integration_test/discovery_flow_test.dart` | Real app with `HOME` = fake home: three tools detected; exact per-classification totals; eligibility; tool data unchanged. Refuses to run on a real home |
 
 ## Privilege note

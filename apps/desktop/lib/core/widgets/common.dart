@@ -238,6 +238,8 @@ class EmptyState extends StatelessWidget {
   }
 }
 
+/// A label with a coloured dot. The text stays in the theme's text colour; the
+/// dot carries the identity (never colour-only text).
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.label, required this.color});
   final String label;
@@ -245,16 +247,24 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
+        border: Border.all(color: t.colorScheme.outlineVariant),
       ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(label, style: t.textTheme.labelSmall),
+        ],
       ),
     );
   }

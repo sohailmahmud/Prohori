@@ -2,13 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/engine.dart';
 import '../features/applications/applications_page.dart';
+import '../features/automation/automation_controller.dart';
+import '../features/automation/automation_page.dart';
 import '../features/applications/discovery_controller.dart';
 import '../features/cleanup/cleanup_center_page.dart';
 import '../features/cleanup/cleanup_controller.dart';
 import '../features/explorer/scan_controller.dart';
 import '../features/explorer/storage_explorer_page.dart';
+import '../features/insights/insights_controller.dart';
+import '../features/insights/insights_page.dart';
 import '../features/overview/overview_page.dart';
-import '../features/planned/planned_page.dart';
 import '../features/quarantine/quarantine_controller.dart';
 import '../features/quarantine/quarantine_page.dart';
 import '../features/settings/settings_page.dart';
@@ -45,6 +48,8 @@ class _AppShellState extends State<AppShell> {
   late final DiscoveryController _discovery;
   late final QuarantineController _quarantine;
   late final CleanupController _cleanup;
+  late final InsightsController _insights;
+  late final AutomationController _automation;
   Section _section = Section.overview;
 
   @override
@@ -54,10 +59,15 @@ class _AppShellState extends State<AppShell> {
     _scan = ScanController(widget.engine)..refreshHistory();
     _discovery = DiscoveryController(widget.engine)..loadLatest();
     _quarantine = QuarantineController(widget.engine)..refresh();
+    _insights = InsightsController(widget.engine)..refresh();
+    _automation = AutomationController(widget.engine)..refresh();
+    _discovery.onCompleted = _insights.refresh;
+    _scan.onFinished = _insights.refresh;
     _cleanup = CleanupController(widget.engine)
       ..onOperationFinished = () {
         _quarantine.refresh();
         _discovery.loadLatest();
+        _insights.refresh();
       };
   }
 
@@ -67,6 +77,8 @@ class _AppShellState extends State<AppShell> {
     _discovery.dispose();
     _quarantine.dispose();
     _cleanup.dispose();
+    _insights.dispose();
+    _automation.dispose();
     super.dispose();
   }
 
@@ -138,6 +150,7 @@ class _AppShellState extends State<AppShell> {
     Section.overview => OverviewPage(
       controller: _scan,
       discovery: _discovery,
+      insights: _insights,
       onOpenApplications: () => _go(Section.applications),
       onNewScan: () => _go(Section.explorer),
       onOpenScan: (id) async {
@@ -160,17 +173,10 @@ class _AppShellState extends State<AppShell> {
       controller: _quarantine,
       quarantinePath: widget.engine.info.quarantinePath,
     ),
-    Section.insights => const PlannedPage(
-      title: 'Insights',
-      phase: 'Phase 5',
-      icon: Icons.insights_outlined,
-      description: 'Storage trends across scan history.',
-    ),
-    Section.automation => const PlannedPage(
-      title: 'Automation',
-      phase: 'Phase 5',
-      icon: Icons.schedule_outlined,
-      description: 'Scheduled read-only scans. Scheduled cleanup will always require approval.',
+    Section.insights => InsightsPage(controller: _insights),
+    Section.automation => AutomationPage(
+      controller: _automation,
+      pickDirectory: widget.pickDirectory,
     ),
   };
 }

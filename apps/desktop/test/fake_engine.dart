@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:prohori/data/engine.dart';
 
@@ -97,6 +98,78 @@ class FakeEngine implements ProhoriEngine {
     pruneDocUrl: 'https://docs.docker.com/reference/cli/docker/system/prune/',
   );
   int dockerCalls = 0;
+
+  // Phase 5 scripting.
+  StorageHistoryDto history5 = const StorageHistoryDto(
+    detections: [],
+    folders: [],
+  );
+  final reportCalls = <bool>[];
+  ScheduleDto schedule = ScheduleDto(
+    detectionIntervalHours: 0,
+    scanRoots: const [],
+    allowedIntervalsHours: Uint32List.fromList(const [0, 6, 24, 168]),
+  );
+  final scheduleCalls = <(int, List<String>)>[];
+  List<UserRuleDto> rules = [];
+  int _nextRule = 1;
+
+  @override
+  Future<StorageHistoryDto> storageHistory({int limit = 100}) async => history5;
+
+  @override
+  Future<String> buildReport({required bool redact}) async {
+    reportCalls.add(redact);
+    return redact
+        ? '# Prohori storage report (redacted)'
+        : '# Prohori storage report';
+  }
+
+  @override
+  Future<ScheduleDto> getSchedule() async => schedule;
+
+  @override
+  Future<ScheduleDto> setSchedule({
+    required int detectionIntervalHours,
+    required List<String> scanRoots,
+  }) async {
+    scheduleCalls.add((detectionIntervalHours, scanRoots));
+    schedule = ScheduleDto(
+      detectionIntervalHours: detectionIntervalHours,
+      scanRoots: scanRoots,
+      allowedIntervalsHours: Uint32List.fromList(const [0, 6, 24, 168]),
+    );
+    return schedule;
+  }
+
+  @override
+  Future<List<UserRuleDto>> listUserRules() async => List.of(rules);
+
+  @override
+  Future<UserRuleDto> addUserRule({
+    required String path,
+    required UserRuleKindDto kind,
+    required String note,
+  }) async {
+    if (kind == UserRuleKindDto.review && path.contains('.claude')) {
+      throw Exception(
+        'it overlaps /home/u/.claude/cache (Claude Code), which Prohori already classifies',
+      );
+    }
+    final r = UserRuleDto(
+      id: _nextRule++,
+      path: path,
+      kind: kind,
+      note: note,
+      createdAtMs: 1764400000000,
+    );
+    rules.add(r);
+    return r;
+  }
+
+  @override
+  Future<void> deleteUserRule(int id) async =>
+      rules.removeWhere((r) => r.id == id);
 
   @override
   Future<DockerUsageDto> dockerDiskUsage() async {
@@ -498,4 +571,27 @@ QuarantineItemDto quarantined(
       ? 'Check both locations.'
       : null,
   quarantinedAtMs: 1764400000000,
+);
+
+HistoryPointDto historyPoint(
+  int id,
+  int day, {
+  required int p,
+  int u = 0,
+  int rr = 0,
+  int vd = 0,
+}) => HistoryPointDto(
+  runId: id,
+  startedAtMs: 1764400000000 + day * 86400000,
+  totals: ClassificationTotalsDto(
+    protected: p,
+    unknown: u,
+    reviewRequired: rr,
+    verifiedDisposable: vd,
+    total: p + u + rr + vd,
+  ),
+  perApp: [
+    AppTotalDto(name: 'Claude Code', bytes: p + rr + vd),
+    AppTotalDto(name: 'npm', bytes: u),
+  ],
 );

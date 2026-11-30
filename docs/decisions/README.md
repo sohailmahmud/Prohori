@@ -15,3 +15,5 @@
 | [0011](0011-cleanup-journal-and-recovery.md) | Cleanup journal and restart recovery | Accepted |
 | [0012](0012-ecosystem-detectors-and-home-guard.md) | Ecosystem detectors, and refusing roots at or above home | Accepted |
 | [0013](0013-read-only-cli-adapters.md) | Read-only CLI adapters (Docker) | Accepted |
+| [0014](0014-user-rules.md) | User rules: protect, or review-only | Accepted |
+| [0015](0015-scheduler-history-reports.md) | Read-only scheduler, history and clipboard reports | Accepted |

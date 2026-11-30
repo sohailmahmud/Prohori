@@ -25,6 +25,16 @@ models, Android emulators/SDKs, Docker volumes, and anything ambiguous.
 - `cleanup_eligible` is true only for `VerifiedDisposable`, and is computed in Rust.
 - Stored classifications are `CHECK`-constrained. An unrecognised value reads back as Protected.
 
+## User rules (Phase 5)
+
+- **Protect** rules can be added anywhere and only increase protection, including for items
+  that *contain* the protected path.
+- **Review** rules are review-only: low-risk Needs review, acknowledged per item, never
+  disposable. They are refused when they overlap tool-classified data, pass through
+  credential-like names, point at or outside home, or are links (ADR-0014).
+- Rules are re-read immediately before every move.
+- Scheduled runs are read-only. No scheduled or background cleanup exists (ADR-0015).
+
 ## Mutation rules (Phase 3, implemented)
 
 1. Only the Rust core mutates. Detectors and the UI cannot.

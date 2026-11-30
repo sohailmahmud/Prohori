@@ -18,6 +18,9 @@ Product brief: `docs/product/MASTER_PROMPT.md`. Current phase and status: `READM
 - Detector roots go through `RootSpec { home, .. }`; never inspect a root at or above home (ADR-0012).
   `NameMatch::Any` may only protect. External CLIs only via `prohori_adapters` (ADR-0013): fixed
   read-only args, no shell, env allowlist, timeout; never mutate Docker or touch its internal folders.
+- User rules are protect or review-only (ADR-0014); never add a "disposable" rule kind. Use
+  `discover_classified` for any classification; rules are re-read before every move.
+- The scheduler is read-only (ADR-0015, source guard). Reports go to the clipboard; don't add file writes.
 - Do not claim a platform works without building and testing on it.
 
 ## Commands

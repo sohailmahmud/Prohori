@@ -59,6 +59,9 @@ class ScanController extends ChangeNotifier {
 
   StreamSubscription<ScanEvent>? _sub;
 
+  /// Called after a scan completes (e.g. to refresh Insights).
+  VoidCallback? onFinished;
+
   bool get isBusy =>
       _phase == ScanPhase.starting ||
       _phase == ScanPhase.running ||
@@ -123,6 +126,7 @@ class ScanController extends ChangeNotifier {
         _warning = e.persistenceWarning;
         _phase = ScanPhase.finished;
         unawaited(refreshHistory());
+        onFinished?.call();
       case ScanEventKind.failed:
         _fail(e.error ?? 'The scan failed.');
         unawaited(refreshHistory());

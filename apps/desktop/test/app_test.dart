@@ -36,15 +36,16 @@ void main() {
 
   testWidgets('navigation reaches every section', (tester) async {
     await pumpApp(tester);
-    for (final label in ['Insights', 'Automation']) {
-      await tester.tap(find.text(label));
-      await tester.pumpAndSettle();
-      expect(
-        find.textContaining('Planned for Phase'),
-        findsOneWidget,
-        reason: label,
-      );
-    }
+    await tester.tap(find.text('Insights'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not enough history yet'), findsOneWidget);
+    await tester.tap(find.text('Automation'));
+    await tester.pumpAndSettle();
+    expect(find.text('Scheduled scans'), findsOneWidget);
+    expect(
+      find.textContaining('Nothing is ever cleaned automatically'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Diagnostics'), findsOneWidget);

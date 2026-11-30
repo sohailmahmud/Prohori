@@ -30,12 +30,12 @@ component allowed to validate or mutate the filesystem. See
 | FR-03 | Duplicate detection | Planned |
 | FR-04 | Dashboard: total analysed, recent scans | **Done** |
 | FR-04 | Reclaimable / needs review / protected / unknown split | **Done** for detected tools' data, from the latest completed detection |
-| FR-04 | Storage trends | Planned, Phase 5 |
+| FR-04 | Storage trends | **Done**: Overview trend line and Insights, from completed runs only |
 | FR-05 | Cleanup preview: exact paths, tool and detector, classification and reason, files and bytes, method, recovery, consequences, running-process conflicts, permission and volume limits, individual exclusions; primary action "Review cleanup" | **Done** (Linux) |
 | FR-06 | Execution: approval check, revalidation of classification, identity, boundaries, permissions and processes, unchanged-since-preview, move, verify, persist | **Done** (Linux); Windows blocked |
 | FR-07 | Quarantine: same-filesystem atomic moves; restore without overwrite (individual and batch); interrupted-operation handling; quarantine-unavailable explained; "not a backup" stated | **Done** (Linux). Cross-volume copy: not implemented (blocked instead) |
 | FR-08 | History: scan sessions, errors, detection runs | **Done**. Cleanup/quarantine history Planned |
-| FR-09 | Rules and scheduled scans | Planned, Phase 5 |
+| FR-09 | Custom rules (protect, or review-only; never disposable); scheduled read-only scans; no scheduled or background cleanup | **Done** (Linux) |
 
 ## Milestone 01 acceptance
 
@@ -88,3 +88,16 @@ Evidence: `crates/prohori_discovery/tests/ecosystem.rs`, `prohori_adapters` test
 
 Not covered: project-level `node_modules` and build outputs (use Explorer), Yarn classic,
 custom npm cache locations, Docker Desktop disk images.
+
+## Phase 5 acceptance
+
+> Storage history, trend insights, custom rules, scheduled scans, reports, detector SDK design.
+
+**Met on Linux.** Insights (chart plus table, per-tool and per-folder change), the Overview
+trend, user rules (ADR-0014), a read-only scheduler (ADR-0015), clipboard reports with
+redaction, and `docs/architecture/DETECTOR_SDK.md` (design only). Evidence: classifier overlay
+tests, rule validation and late-protect-rule tests, scheduler and report tests, Flutter
+`phase5_test.dart`, and the detection e2e (history plus redacted report).
+
+Not covered: OS-level background scheduling and system notifications (by design), and report
+files (clipboard only).

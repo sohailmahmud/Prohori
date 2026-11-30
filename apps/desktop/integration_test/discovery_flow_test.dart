@@ -98,6 +98,16 @@ void main() {
     totals('npm', u: 10, vd: 4000); // only _cacache is documented as disposable
     totals('Gradle', p: 30, rr: 8000); // Gradle manages its caches itself
     totals('Ollama', p: 12000); // local models are never offered
+    // Phase 5: the run is in history, and the redacted report leaks no path.
+    final history = await engine.storageHistory();
+    expect(history.detections, hasLength(1));
+    final redacted = await engine.buildReport(redact: true);
+    expect(redacted, contains('| Claude Code |'));
+    expect(redacted, isNot(contains(home)));
+    expect(redacted, isNot(contains('~/')));
+    final full = await engine.buildReport(redact: false);
+    expect(full, contains('~/.claude/'));
+
     for (final app in r.apps) {
       for (final res in app.resources) {
         expect(

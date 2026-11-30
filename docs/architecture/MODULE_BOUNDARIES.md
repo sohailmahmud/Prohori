@@ -36,6 +36,9 @@ Exported functions (`crates/prohori_bridge/src/api/scan.rs`):
 | `cancel_cleanup(op_id) -> bool` | sync | between items only |
 | `list_quarantine()`, `restore_quarantined(ids, policy)`, `purge_quarantined(ids, "DELETE")` | async | one mutating action at a time |
 | `docker_disk_usage() -> DockerUsageDto` | async | on request only; never mutates |
+| `storage_history(limit)`, `build_report(redact)` | async | measured, completed runs only; report text for the clipboard |
+| `get_schedule()`, `set_schedule(hours, roots)` | async | read-only scheduler settings |
+| `list_user_rules()`, `add_user_rule(path, kind, note)`, `delete_user_rule(id)` | async | review rules validated; refusals return a reason |
 
 DTOs are separate from core types (ADR-0003). Byte counts are `i64` and map to Dart `int`.
 

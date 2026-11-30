@@ -6,6 +6,7 @@ import '../../core/widgets/common.dart';
 import '../../data/engine.dart';
 import '../applications/discovery_controller.dart';
 import '../explorer/scan_controller.dart';
+import '../insights/insights_controller.dart';
 
 /// Dashboard. Shows only measured values from stored scans.
 class OverviewPage extends StatelessWidget {
@@ -13,6 +14,7 @@ class OverviewPage extends StatelessWidget {
     super.key,
     required this.controller,
     required this.discovery,
+    required this.insights,
     required this.onOpenScan,
     required this.onNewScan,
     required this.onOpenApplications,
@@ -20,6 +22,7 @@ class OverviewPage extends StatelessWidget {
 
   final ScanController controller;
   final DiscoveryController discovery;
+  final InsightsController insights;
   final VoidCallback onOpenApplications;
   final void Function(int sessionId) onOpenScan;
   final VoidCallback onNewScan;
@@ -27,7 +30,7 @@ class OverviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([controller, discovery]),
+      listenable: Listenable.merge([controller, discovery, insights]),
       builder: (context, _) {
         final c = controller;
         final latest = c.history
@@ -92,7 +95,8 @@ class OverviewPage extends StatelessWidget {
         'AI tool storage',
         subtitle: r == null
             ? 'Not yet detected.'
-            : 'Data of ${countOf(r.apps.length, 'detected tool')} · ${formatTimestamp(r.startedAtMs)}',
+            : 'Data of ${countOf(r.apps.length, 'detected tool')} · ${formatTimestamp(r.startedAtMs)}'
+                  '${insights.trendText == null ? '' : ' · ${insights.trendText}'}',
         trailing: TextButton(
           onPressed: onOpenApplications,
           child: const Text('Open Applications'),
