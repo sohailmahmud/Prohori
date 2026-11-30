@@ -205,6 +205,78 @@ pub fn offerable(r: &Resource) -> bool {
     }
 }
 
+/// Does any component of `path` look like a credential, key, VCS or database name?
+pub fn path_has_protected_component(path: &Path) -> Option<String> {
+    path.components().find_map(|c| {
+        let name = c.as_os_str().to_string_lossy();
+        protected_name_reason(&name).map(|why| format!("\"{name}\" is a {why}"))
+    })
+}
+
+fn overlaps(a: &Path, b: &Path) -> bool {
+    a.starts_with(b) || b.starts_with(a)
+}
+
+/// Apply the user's rules across *all* resources of one detection (after
+/// [`enforce`]). Monotonic: it only ever makes resources Protected.
+///
+/// - A protect rule protects every resource it overlaps: at or under the rule's
+///   path, and also any resource that *contains* it (moving that resource would
+///   move the protected folder).
+/// - A resource from a review rule is protected if it overlaps any other
+///   detected resource (another tool's data, or another rule), or if its path
+///   passes through a credential-like name.
+pub fn apply_user_rules<'a>(
+    resources: impl IntoIterator<Item = &'a mut Resource>,
+    rules: &[prohori_core::UserRule],
+) {
+    let mut all: Vec<&mut Resource> = resources.into_iter().collect();
+    let snapshot: Vec<(std::path::PathBuf, bool)> = all
+        .iter()
+        .map(|r| (r.path.clone(), r.evidence.kind == EvidenceKind::UserRule))
+        .collect();
+    for (i, r) in all.iter_mut().enumerate() {
+        let before = r.classification;
+        let protect = |r: &mut Resource, note: String| {
+            if r.classification != Classification::Protected {
+                r.classification = Classification::Protected;
+            }
+            r.policy_notes.push(note);
+        };
+        for rule in rules
+            .iter()
+            .filter(|x| x.kind == prohori_core::UserRuleKind::Protect)
+        {
+            if overlaps(&r.path, &rule.path) {
+                protect(
+                    r,
+                    format!("Protected by your rule for {}.", rule.path.display()),
+                );
+                break;
+            }
+        }
+        if snapshot[i].1 && r.classification != Classification::Protected {
+            if let Some(why) = path_has_protected_component(&r.path) {
+                protect(r, format!("Your review rule cannot be used here: {why}."));
+            } else if let Some((other, _)) = snapshot
+                .iter()
+                .enumerate()
+                .find(|(j, (p, _))| *j != i && overlaps(&r.path, p))
+                .map(|(_, x)| x)
+            {
+                protect(
+                    r,
+                    format!(
+                        "Your review rule overlaps {}, which is classified separately; it is not offered.",
+                        other.display()
+                    ),
+                );
+            }
+        }
+        debug_assert!(safety_rank(r.classification) >= safety_rank(before));
+    }
+}
+
 enum ContentIssue {
     ProtectedName(String),
     Other(String),
@@ -541,6 +613,119 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    fn user_res(path: &Path) -> Resource {
+        let mut r = res(
+            path,
+            EntryKind::Directory,
+            Classification::ReviewRequired,
+            EvidenceKind::UserRule,
+            Confidence::High,
+        );
+        r.risk = RiskLevel::Low;
+        r.category = ResourceCategory::UserSelected;
+        r
+    }
+
+    fn rule(path: &Path, kind: prohori_core::UserRuleKind) -> prohori_core::UserRule {
+        prohori_core::UserRule {
+            id: 1,
+            path: path.to_path_buf(),
+            kind,
+            note: String::new(),
+            created_at_ms: 0,
+        }
+    }
+
+    #[test]
+    fn protect_rules_cover_descendants_and_containers() {
+        let base = Path::new("/h/.gradle");
+        let mut caches = res(
+            &base.join("caches"),
+            EntryKind::Directory,
+            Classification::ReviewRequired,
+            EvidenceKind::OfficialDocumentation,
+            Confidence::High,
+        );
+        caches.risk = RiskLevel::Low;
+        let mut cache = disposable(Path::new("/h/.npm/_cacache"), EntryKind::Directory);
+        let mut other = disposable(Path::new("/h/.claude/cache"), EntryKind::Directory);
+        let rules = [
+            rule(
+                &base.join("caches/keep-me"),
+                prohori_core::UserRuleKind::Protect,
+            ), // inside caches
+            rule(Path::new("/h/.npm"), prohori_core::UserRuleKind::Protect), // contains _cacache
+        ];
+        apply_user_rules([&mut caches, &mut cache, &mut other], &rules);
+        assert_eq!(
+            caches.classification,
+            Classification::Protected,
+            "contains a protected folder"
+        );
+        assert_eq!(
+            cache.classification,
+            Classification::Protected,
+            "under a protected folder"
+        );
+        assert_eq!(
+            other.classification,
+            Classification::VerifiedDisposable,
+            "unrelated item untouched"
+        );
+        assert!(!offerable(&caches) && !offerable(&cache));
+    }
+
+    #[test]
+    fn review_rules_never_overlap_other_data_or_credentials() {
+        let mut projects = res(
+            Path::new("/h/.claude/projects"),
+            EntryKind::Directory,
+            Classification::Protected,
+            EvidenceKind::OfficialDocumentation,
+            Confidence::High,
+        );
+        let mut whole_claude = user_res(Path::new("/h/.claude"));
+        let mut inside = user_res(Path::new("/h/.claude/projects/p"));
+        let mut ssh = user_res(Path::new("/h/.ssh/old"));
+        let mut fine = user_res(Path::new("/h/old-builds"));
+        apply_user_rules(
+            [
+                &mut projects,
+                &mut whole_claude,
+                &mut inside,
+                &mut ssh,
+                &mut fine,
+            ],
+            &[],
+        );
+        assert_eq!(whole_claude.classification, Classification::Protected);
+        assert_eq!(inside.classification, Classification::Protected);
+        assert_eq!(ssh.classification, Classification::Protected);
+        assert_eq!(fine.classification, Classification::ReviewRequired);
+        assert!(offerable(&fine));
+        assert_eq!(projects.classification, Classification::Protected);
+    }
+
+    #[test]
+    fn user_rule_overlay_is_monotonic() {
+        for class in Classification::ALL {
+            let mut r = res(
+                Path::new("/h/x"),
+                EntryKind::Directory,
+                *class,
+                EvidenceKind::UserRule,
+                Confidence::High,
+            );
+            let was = offerable(&r);
+            apply_user_rules(
+                [&mut r],
+                &[rule(Path::new("/h"), prohori_core::UserRuleKind::Review)],
+            );
+            assert!(safety_rank(r.classification) >= safety_rank(*class));
+            assert!(was || !offerable(&r));
         }
     }
 

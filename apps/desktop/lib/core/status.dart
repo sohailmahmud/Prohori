@@ -76,4 +76,5 @@ String evidenceLabel(EvidenceKindDto k) => switch (k) {
   EvidenceKindDto.officialDocumentation => 'Official documentation',
   EvidenceKindDto.communityReport => 'Community reports',
   EvidenceKindDto.prohoriPolicy => 'Prohori safety policy',
+  EvidenceKindDto.userRule => 'Your rule',
 };

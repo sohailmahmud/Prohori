@@ -41,6 +41,7 @@ pub enum ResourceCategoryDto {
     Logs,
     Cache,
     ApplicationState,
+    UserSelected,
     Unrecognized,
 }
 
@@ -49,6 +50,7 @@ pub enum EvidenceKindDto {
     OfficialDocumentation,
     CommunityReport,
     ProhoriPolicy,
+    UserRule,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

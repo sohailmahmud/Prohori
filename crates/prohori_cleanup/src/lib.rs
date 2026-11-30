@@ -20,9 +20,9 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use prohori_classifier::{Policy, enforce};
+use prohori_classifier::Policy;
 use prohori_core::{CancelToken, Classification, EntryKind, Resource, ScanOptions, ScanStatus};
-use prohori_discovery::{DetectContext, Detector, builtin_detectors};
+use prohori_discovery::{DetectContext, Detector, builtin_detectors, discover_classified};
 use prohori_filesystem::validate_scan_root;
 use prohori_platform::process::{ProcessCheck, ProcessProbe};
 use prohori_quarantine::{Identity, QuarantineError, check_movable, identity};
@@ -127,14 +127,18 @@ impl Planner<'_> {
     pub fn preview(&self, id: u64) -> Preview {
         let mut candidates = Vec::new();
         let mut not_offered = NotOffered::default();
-        for det in self.detectors() {
-            let Some(app) = det.detect(self.ctx) else {
+        let detectors = self.detectors();
+        // One authoritative classification for the whole run (guards + user rules).
+        for app in discover_classified(self.ctx, &self.policy) {
+            let Some(det) = detectors
+                .iter()
+                .find(|d| d.manifest().id == app.detector_id)
+            else {
                 continue;
             };
             let m = det.manifest();
             let running = self.probe.check(m.process_names);
             for r in app.resources {
-                let r = enforce(r, &self.policy);
                 if !offerable(&r) {
                     match r.classification {
                         Classification::Protected => not_offered.protected += 1,
@@ -226,10 +230,12 @@ impl Planner<'_> {
                 return Err(format!("cannot confirm {} is closed: {why}", c.app_name));
             }
         }
-        let fresh = det
-            .detect(self.ctx)
-            .and_then(|a| a.resources.into_iter().find(|r| r.path == c.resource.path))
-            .map(|r| enforce(r, &self.policy))
+        // Re-run the full classification so user rules and overlaps are re-checked too.
+        let fresh = discover_classified(self.ctx, &self.policy)
+            .into_iter()
+            .filter(|a| a.detector_id == c.detector_id)
+            .flat_map(|a| a.resources)
+            .find(|r| r.path == c.resource.path)
             .ok_or("it is no longer detected")?;
         if fresh.classification != c.resource.classification || !offerable(&fresh) {
             return Err(format!(

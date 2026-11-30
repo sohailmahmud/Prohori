@@ -49,6 +49,8 @@ pub enum ResourceCategory {
     Logs,
     Cache,
     ApplicationState,
+    /// A folder the user chose with a review rule.
+    UserSelected,
     Unrecognized,
 }
 
@@ -61,6 +63,8 @@ pub enum EvidenceKind {
     CommunityReport,
     /// Prohori's own conservative policy (e.g. "undocumented ⇒ unknown").
     ProhoriPolicy,
+    /// A rule the user added (review-only or protect; never disposable).
+    UserRule,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -124,12 +128,14 @@ str_enum!(ResourceCategory {
     Logs => "logs",
     Cache => "cache",
     ApplicationState => "application_state",
+    UserSelected => "user_selected",
     Unrecognized => "unrecognized",
 });
 str_enum!(EvidenceKind {
     OfficialDocumentation => "official_documentation",
     CommunityReport => "community_report",
     ProhoriPolicy => "prohori_policy",
+    UserRule => "user_rule",
 });
 
 #[cfg(test)]

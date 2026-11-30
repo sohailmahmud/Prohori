@@ -186,12 +186,7 @@ impl Engine {
         &self,
         ctx: Option<DetectContext>,
     ) -> anyhow::Result<CleanupPreviewDto> {
-        let ctx = match ctx {
-            Some(c) => c,
-            None => {
-                DetectContext::current().ok_or_else(|| anyhow!("unsupported operating system"))?
-            }
-        };
+        let ctx = self.detect_context(ctx)?;
         let st = &self.cleanup;
         let id = st.next_preview.fetch_add(1, Ordering::SeqCst) & ((1 << 53) - 1);
         let planner = Planner {
@@ -289,10 +284,13 @@ impl Engine {
         if let Ok(mut a) = st.active.lock() {
             a.insert(op, cancel.clone());
         }
+        // Revalidation uses the rules as they are *now*: a rule removed after the
+        // preview drops its item; a protect rule added after it protects the item.
+        let rules = self.db()?.list_user_rules().unwrap_or_default();
         Ok(CleanupJob {
             operation_id: op,
             items: approved.into_iter().zip(ids).collect(),
-            ctx,
+            ctx: ctx.with_user_rules(rules),
             cancel,
         })
     }
@@ -326,12 +324,6 @@ impl Engine {
         if !emit(ev(CleanupEventKind::Started, None, None, None)) {
             job.cancel.cancel();
         }
-        let planner = Planner {
-            ctx: &job.ctx,
-            probe: st.probe.as_ref(),
-            store_device: st.store.as_ref().map(QuarantineStore::device),
-            policy: Policy::default(),
-        };
         let _ = self
             .db()
             .map(|db| db.set_operation_state(op, CleanupOperationState::Executing));
@@ -343,7 +335,27 @@ impl Engine {
                     "Cancelled before this item; nothing was moved.".to_owned(),
                 )
             } else {
-                self.execute_item(&planner, op, c, *item)
+                // Rules as they are right now: a protect rule added after approval
+                // still stops the move; a removed review rule drops its item.
+                match self
+                    .db()
+                    .and_then(|db| db.list_user_rules().map_err(Into::into))
+                {
+                    Ok(rules) => {
+                        let ctx = job.ctx.clone().with_user_rules(rules);
+                        let planner = Planner {
+                            ctx: &ctx,
+                            probe: st.probe.as_ref(),
+                            store_device: st.store.as_ref().map(QuarantineStore::device),
+                            policy: Policy::default(),
+                        };
+                        self.execute_item(&planner, op, c, *item)
+                    }
+                    Err(_) => (
+                        CleanupItemState::Skipped,
+                        "Not moved: your rules could not be loaded.".to_owned(),
+                    ),
+                }
             };
             let _ = self
                 .db()
@@ -736,6 +748,7 @@ fn category_dto(c: ResourceCategory) -> ResourceCategoryDto {
         ResourceCategory::Logs => ResourceCategoryDto::Logs,
         ResourceCategory::Cache => ResourceCategoryDto::Cache,
         ResourceCategory::ApplicationState => ResourceCategoryDto::ApplicationState,
+        ResourceCategory::UserSelected => ResourceCategoryDto::UserSelected,
         ResourceCategory::Unrecognized => ResourceCategoryDto::Unrecognized,
     }
 }

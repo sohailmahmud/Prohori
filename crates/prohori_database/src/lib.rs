@@ -6,8 +6,10 @@
 
 mod cleanup;
 mod discovery;
+mod history;
 mod migrations;
 mod scans;
+mod settings;
 
 use std::path::Path;
 
@@ -16,6 +18,7 @@ use rusqlite::Connection;
 
 pub use cleanup::{CleanupItemRow, CleanupItemState, CleanupOperationState, NewCleanupItem};
 pub use discovery::DiscoveryRunRow;
+pub use history::{HistoryPoint, RootPoint, RootSeries};
 pub use migrations::{LATEST_VERSION, current_version};
 pub use scans::{ScanSessionRow, load_report};
 

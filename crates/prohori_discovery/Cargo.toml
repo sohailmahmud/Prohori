@@ -10,10 +10,10 @@ publish.workspace = true
 prohori_core.workspace = true
 prohori_filesystem.workspace = true
 prohori_platform.workspace = true
+prohori_classifier.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
-prohori_classifier.workspace = true
 
 [lints]
 workspace = true

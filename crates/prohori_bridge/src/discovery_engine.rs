@@ -3,14 +3,13 @@
 use std::path::Path;
 use std::time::Instant;
 
-use anyhow::anyhow;
-use prohori_classifier::{enforce, Policy};
+use prohori_classifier::Policy;
 use prohori_core::{
     CancelToken, Classification, ClassificationTotals, Confidence, DiscoveredApp,
     DiscoveredLocation, DiscoveryReport, EntryKind, EvidenceKind, MeasuredResource, Resource,
     ResourceCategory, RiskLevel, ScanOptions, ScanStatus,
 };
-use prohori_discovery::{discover, DetectContext, LocationStatus};
+use prohori_discovery::{discover_classified, DetectContext, LocationStatus};
 use prohori_filesystem::{entry_meta, validate_scan_root};
 
 use crate::api::discovery::*;
@@ -28,12 +27,7 @@ impl Engine {
         &self,
         ctx: Option<DetectContext>,
     ) -> anyhow::Result<PreparedDiscovery> {
-        let ctx = match ctx {
-            Some(c) => c,
-            None => {
-                DetectContext::current().ok_or_else(|| anyhow!("unsupported operating system"))?
-            }
-        };
+        let ctx = self.detect_context(ctx)?;
         let run_id = self.db()?.begin_discovery(ctx.env.os.as_str())?;
         let cancel = CancelToken::new();
         self.active_discovery()?.insert(run_id, cancel.clone());
@@ -63,7 +57,8 @@ impl Engine {
             p.cancel.cancel();
         }
         let policy = Policy::default();
-        let detected = discover(&p.ctx);
+        // Detection + classifier guards + user-rule overlay: the authoritative classification.
+        let detected = discover_classified(&p.ctx, &policy);
         let total: usize = detected.iter().map(|a| a.resources.len()).sum();
         let mut done = 0usize;
         let mut apps = Vec::new();
@@ -73,7 +68,6 @@ impl Engine {
                 if p.cancel.is_cancelled() {
                     break;
                 }
-                let r = enforce(r, &policy);
                 let mut e = dev(DiscoveryEventKind::Progress, id);
                 e.done = u32::try_from(done).unwrap_or(u32::MAX);
                 e.total = u32::try_from(total).unwrap_or(u32::MAX);
@@ -259,6 +253,7 @@ fn resource_dto(m: &MeasuredResource) -> ResourceDto {
             ResourceCategory::Logs => ResourceCategoryDto::Logs,
             ResourceCategory::Cache => ResourceCategoryDto::Cache,
             ResourceCategory::ApplicationState => ResourceCategoryDto::ApplicationState,
+            ResourceCategory::UserSelected => ResourceCategoryDto::UserSelected,
             ResourceCategory::Unrecognized => ResourceCategoryDto::Unrecognized,
         },
         classification: class_dto(r.classification),
@@ -273,6 +268,7 @@ fn resource_dto(m: &MeasuredResource) -> ResourceDto {
             EvidenceKind::OfficialDocumentation => EvidenceKindDto::OfficialDocumentation,
             EvidenceKind::CommunityReport => EvidenceKindDto::CommunityReport,
             EvidenceKind::ProhoriPolicy => EvidenceKindDto::ProhoriPolicy,
+            EvidenceKind::UserRule => EvidenceKindDto::UserRule,
         },
         evidence_summary: r.evidence.summary.clone(),
         source_url: r.evidence.source_url.clone(),

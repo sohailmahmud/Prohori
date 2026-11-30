@@ -9,6 +9,7 @@ mod classification;
 mod discovery;
 mod error;
 mod scan;
+mod user_rules;
 
 pub use cancel::CancelToken;
 pub use classification::{
@@ -22,6 +23,7 @@ pub use scan::{
     EntryKind, EntrySummary, IssueKind, ScanIssue, ScanOptions, ScanProgress, ScanReport,
     ScanStatus, ScanTotals,
 };
+pub use user_rules::{UserRule, UserRuleKind};
 
 /// Version of the engine, recorded with every scan session.
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");

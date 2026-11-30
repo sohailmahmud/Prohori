@@ -213,7 +213,12 @@ class DiscoveryReportDto {
           totals == other.totals;
 }
 
-enum EvidenceKindDto { officialDocumentation, communityReport, prohoriPolicy }
+enum EvidenceKindDto {
+  officialDocumentation,
+  communityReport,
+  prohoriPolicy,
+  userRule,
+}
 
 class LocationDto {
   final String label;
@@ -256,6 +261,7 @@ enum ResourceCategoryDto {
   logs,
   cache,
   applicationState,
+  userSelected,
   unrecognized,
 }
 

@@ -11,6 +11,7 @@ pub mod gradle;
 pub mod lmstudio;
 pub mod node;
 pub mod ollama;
+pub mod user_rules;
 
 use prohori_core::{Confidence, Resource};
 

@@ -44,6 +44,8 @@ pub fn init(data_dir: &str) -> anyhow::Result<EngineInfo> {
         .write()
         .map_err(|_| anyhow!("engine lock poisoned"))?;
     *slot = Some(Arc::new(engine));
+    drop(slot);
+    crate::scheduler::start_once();
     Ok(info)
 }
 
@@ -100,6 +102,20 @@ impl Engine {
             },
             info,
         ))
+    }
+
+    /// Detection context: the given one (tests) or the real environment, always
+    /// with the user's current rules from the database.
+    pub(crate) fn detect_context(
+        &self,
+        ctx: Option<prohori_discovery::DetectContext>,
+    ) -> anyhow::Result<prohori_discovery::DetectContext> {
+        let ctx = match ctx {
+            Some(c) => c,
+            None => prohori_discovery::DetectContext::current()
+                .ok_or_else(|| anyhow!("unsupported operating system"))?,
+        };
+        Ok(ctx.with_user_rules(self.db()?.list_user_rules()?))
     }
 
     pub fn database_path(&self) -> &Path {

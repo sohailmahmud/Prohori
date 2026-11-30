@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use prohori_core::{Confidence, Resource};
+use prohori_core::{Confidence, Resource, UserRule};
 use prohori_platform::{Environment, KnownDirs, TargetOs};
 
 /// Inputs to detection. Built from the real process environment in the app and
@@ -9,12 +9,23 @@ use prohori_platform::{Environment, KnownDirs, TargetOs};
 pub struct DetectContext {
     pub env: Environment,
     pub dirs: KnownDirs,
+    /// The user's rules (loaded by the engine from its database).
+    pub user_rules: Vec<UserRule>,
 }
 
 impl DetectContext {
     pub fn new(env: Environment) -> Self {
         let dirs = KnownDirs::resolve(&env);
-        Self { env, dirs }
+        Self {
+            env,
+            dirs,
+            user_rules: Vec::new(),
+        }
+    }
+
+    pub fn with_user_rules(mut self, rules: Vec<UserRule>) -> Self {
+        self.user_rules = rules;
+        self
     }
 
     pub fn current() -> Option<Self> {
