@@ -5,6 +5,12 @@ import 'package:material_ui/material_ui.dart';
 abstract final class ProhoriColors {
   static const accent = Color(0xFF3FB6A8);
 
+  /// The same teal, deepened for light surfaces: 5.47:1 with white text and
+  /// 4.72:1 on light cards (WCAG AA). [accent] is 2.4:1 there and fails.
+  static const accentOnLight = Color(0xFF0F766E);
+  static const accentContainerLight = Color(0xFFCCEFEA);
+  static const onAccentContainerLight = Color(0xFF00413A);
+
   /// Error text on the dark surface (4.54:1).
   static const destructive = Color(0xFFE5484D);
 
@@ -76,5 +82,11 @@ ThemeData lightTheme() => _base(
     seedColor: ProhoriColors.accent,
     brightness: Brightness.light,
     dynamicSchemeVariant: DynamicSchemeVariant.neutral,
-  ).copyWith(error: ProhoriColors.destructiveStrong),
+  ).copyWith(
+    primary: ProhoriColors.accentOnLight,
+    onPrimary: Colors.white,
+    primaryContainer: ProhoriColors.accentContainerLight,
+    onPrimaryContainer: ProhoriColors.onAccentContainerLight,
+    error: ProhoriColors.destructiveStrong,
+  ),
 );
