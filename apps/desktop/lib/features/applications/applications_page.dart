@@ -26,7 +26,7 @@ class ApplicationsPage extends StatelessWidget {
             SectionHeader(
               'Applications',
               subtitle:
-                  'Finds Claude Code, Cursor and OpenAI Codex in their standard locations and '
+                  'Finds AI coding tools and developer caches in their standard locations and '
                   'explains what each stores. Read-only: nothing is changed.',
               trailing: c.isBusy
                   ? OutlinedButton(
@@ -167,8 +167,8 @@ class ApplicationsPage extends StatelessWidget {
               ClassificationBar(totals: r.totals),
               const SizedBox(height: 8),
               Text(
-                'Cleanup is not available in this version. Classifications explain what each location is; '
-                'only "Verified disposable" items will ever be offered for cleanup, after your review.',
+                'Classifications explain what each location is. Cleanup offers only "Verified disposable" '
+                'items and low-risk "Needs review" items you acknowledge; protected and unknown data never.',
                 style: t.textTheme.bodySmall?.copyWith(
                   color: t.colorScheme.onSurfaceVariant,
                 ),

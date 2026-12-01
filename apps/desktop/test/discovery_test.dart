@@ -87,7 +87,10 @@ void main() {
     expect(find.text('Protected'), findsWidgets);
     expect(find.text('Needs review'), findsWidgets);
     expect(find.textContaining('versions 2.1.301'), findsOneWidget);
-    expect(find.textContaining('Cleanup is not available'), findsOneWidget);
+    expect(
+      find.textContaining('protected and unknown data never'),
+      findsOneWidget,
+    );
 
     // Expanding a resource shows its source and the safety-policy override.
     await tester.tap(find.text('cache'));

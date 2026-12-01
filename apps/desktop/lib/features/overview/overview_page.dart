@@ -120,7 +120,7 @@ class OverviewPage extends StatelessWidget {
       Text(
         'Covers only the data locations of detected tools, not folders you scan in Explorer. '
         '"Potentially reclaimable" counts only data the tool\'s own documentation describes '
-        'as regenerated. Cleanup itself arrives in a later version.',
+        'as regenerated. Nothing changes until you approve a preview in Cleanup.',
         style: muted,
       ),
     ];
