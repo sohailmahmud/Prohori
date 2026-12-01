@@ -84,17 +84,31 @@ class ReportView extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            tabs: [
-              const Tab(text: 'Top-level folders'),
-              const Tab(text: 'Largest folders'),
-              const Tab(text: 'Largest files'),
-              Tab(text: 'Issues (${t.issues})'),
-            ],
+          // A segmented control: raised selected segment on a recessed track.
+          Align(
+            alignment: Alignment.centerLeft,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: TabBar(
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 14),
+                  tabs: [
+                    const Tab(height: 28, text: 'Top-level folders'),
+                    const Tab(height: 28, text: 'Largest folders'),
+                    const Tab(height: 28, text: 'Largest files'),
+                    Tab(height: 28, text: 'Issues (${t.issues})'),
+                  ],
+                ),
+              ),
+            ),
           ),
-          const Divider(),
+          const SizedBox(height: 8),
           Expanded(
             child: TabBarView(
               children: [

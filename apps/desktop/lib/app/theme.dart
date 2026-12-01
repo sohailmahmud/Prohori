@@ -391,7 +391,9 @@ ThemeData _build(_Tokens k) {
       indicatorSize: TabBarIndicatorSize.tab,
       dividerHeight: 0,
       labelColor: k.label,
-      unselectedLabelColor: k.secondaryLabel,
+      // Every segment uses the label colour; the raised segment marks the
+      // selection (secondary label on the track is 4.41:1 in dark mode).
+      unselectedLabelColor: k.label,
       labelStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w600),
       unselectedLabelStyle: text.labelLarge,
       overlayColor: overlay(),
