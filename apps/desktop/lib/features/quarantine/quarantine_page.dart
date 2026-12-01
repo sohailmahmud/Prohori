@@ -27,144 +27,147 @@ class QuarantinePage extends StatelessWidget {
         final muted = t.textTheme.bodySmall?.copyWith(
           color: t.colorScheme.onSurfaceVariant,
         );
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(28, 26, 28, 28),
-          children: [
-            PageHeader(
-              'Quarantine',
-              subtitle:
-                  '${formatBytes(c.totalBytes)} held'
-                  '${quarantinePath == null ? '' : ' in ${tildePath(quarantinePath!)}'}',
-              trailing: Wrap(
-                spacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    key: const Key('restore-selected'),
-                    onPressed: c.selected.isEmpty || c.busy
-                        ? null
-                        : () => _restore(context),
-                    icon: const Icon(
-                      CupertinoIcons.arrow_counterclockwise,
-                      size: 18,
-                    ),
-                    label: const Text('Restore'),
+        return ToolbarPage(
+          header: PageHeader(
+            'Quarantine',
+            subtitle:
+                '${formatBytes(c.totalBytes)} held'
+                '${quarantinePath == null ? '' : ' in ${tildePath(quarantinePath!)}'}',
+            trailing: Wrap(
+              spacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  key: const Key('restore-selected'),
+                  onPressed: c.selected.isEmpty || c.busy
+                      ? null
+                      : () => _restore(context),
+                  icon: const Icon(
+                    CupertinoIcons.arrow_counterclockwise,
+                    size: 18,
                   ),
-                  OutlinedButton.icon(
-                    key: const Key('purge-selected'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: t.colorScheme.error,
-                    ),
-                    onPressed: c.selected.isEmpty || c.busy
-                        ? null
-                        : () => _purge(context),
-                    icon: const Icon(CupertinoIcons.trash, size: 18),
-                    label: const Text('Delete permanently…'),
+                  label: const Text('Restore'),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('purge-selected'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: t.colorScheme.error,
                   ),
-                ],
-              ),
+                  onPressed: c.selected.isEmpty || c.busy
+                      ? null
+                      : () => _purge(context),
+                  icon: const Icon(CupertinoIcons.trash, size: 18),
+                  label: const Text('Delete permanently…'),
+                ),
+              ],
             ),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    Icon(
-                      CupertinoIcons.exclamationmark_triangle,
-                      color: t.colorScheme.tertiary,
-                    ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        'Quarantine is not a backup. Items stay here until you restore or delete them; '
-                        'Prohori never deletes them on its own. They still use disk space.',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            if (c.busy) const LinearProgressIndicator(),
-            if (c.error != null)
-              Text(c.error!, style: TextStyle(color: t.colorScheme.error)),
-            for (final o in c.lastOutcomes)
-              Text(
-                '${o.success ? '✓' : '•'} ${o.message}',
-                style: TextStyle(
-                  color: o.success
-                      ? t.colorScheme.primary
-                      : t.colorScheme.tertiary,
-                ),
-              ),
-            const SizedBox(height: 8),
-            if (!c.loaded)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: CircularProgressIndicator(),
-                ),
-              )
-            else if (c.items.isEmpty)
-              const EmptyState(
-                icon: CupertinoIcons.archivebox,
-                title: 'Quarantine is empty',
-                body: 'Items you approve in the Cleanup Center are moved here and can be restored.',
-              )
-            else
+          ),
+          child: ListView(
+            padding: ToolbarPage.padding,
+            children: [
               Card(
-                child: Column(
-                  children: separated(indent: 56, [
-                    for (final i in c.items)
-                      CheckboxListTile(
-                        key: Key('q-${i.id}'),
-                        controlAffinity: ListTileControlAffinity.leading,
-                        value: c.selected.contains(i.id),
-                        onChanged: c.busy
-                            ? null
-                            : (v) => c.setSelected(i.id, v ?? false),
-                        title: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                tildePath(i.originalPath),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            if (i.state == CleanupItemStateDto.recoveryRequired)
-                              StatusChip(
-                                label: 'Needs attention',
-                                color: t.colorScheme.error,
-                              ),
-                            const SizedBox(width: 12),
-                            Text(formatBytes(i.logicalBytes)),
-                          ],
-                        ),
-                        subtitle: Text(
-                          [
-                            i.appName,
-                            if (i.quarantinedAtMs != null)
-                              'quarantined ${formatTimestamp(i.quarantinedAtMs!)}',
-                            countOf(i.fileCount, 'file'),
-                            if (i.state ==
-                                    CleanupItemStateDto.recoveryRequired &&
-                                i.detail != null)
-                              i.detail!,
-                          ].join(' · '),
-                          style: muted,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Icon(
+                        CupertinoIcons.exclamationmark_triangle,
+                        color: t.colorScheme.tertiary,
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Text(
+                          'Quarantine is not a backup. Items stay here until you restore or delete them; '
+                          'Prohori never deletes them on its own. They still use disk space.',
                         ),
                       ),
-                  ]),
+                    ],
+                  ),
                 ),
               ),
-          ],
+              const SizedBox(height: 12),
+              if (c.busy) const LinearProgressIndicator(),
+              if (c.error != null)
+                Text(c.error!, style: TextStyle(color: t.colorScheme.error)),
+              for (final o in c.lastOutcomes)
+                Text(
+                  '${o.success ? '✓' : '•'} ${o.message}',
+                  style: TextStyle(
+                    color: o.success
+                        ? t.colorScheme.primary
+                        : t.colorScheme.tertiary,
+                  ),
+                ),
+              const SizedBox(height: 8),
+              if (!c.loaded)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: CircularProgressIndicator(),
+                  ),
+                )
+              else if (c.items.isEmpty)
+                const EmptyState(
+                  icon: CupertinoIcons.archivebox,
+                  title: 'Quarantine is empty',
+                  body: 'Items you approve in the Cleanup Center are moved here and can be restored.',
+                )
+              else
+                Card(
+                  child: Column(
+                    children: separated(indent: 56, [
+                      for (final i in c.items)
+                        CheckboxListTile(
+                          key: Key('q-${i.id}'),
+                          controlAffinity: ListTileControlAffinity.leading,
+                          value: c.selected.contains(i.id),
+                          onChanged: c.busy
+                              ? null
+                              : (v) => c.setSelected(i.id, v ?? false),
+                          title: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  tildePath(i.originalPath),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (i.state ==
+                                  CleanupItemStateDto.recoveryRequired)
+                                StatusChip(
+                                  label: 'Needs attention',
+                                  color: t.colorScheme.error,
+                                ),
+                              const SizedBox(width: 12),
+                              Text(formatBytes(i.logicalBytes)),
+                            ],
+                          ),
+                          subtitle: Text(
+                            [
+                              i.appName,
+                              if (i.quarantinedAtMs != null)
+                                'quarantined ${formatTimestamp(i.quarantinedAtMs!)}',
+                              countOf(i.fileCount, 'file'),
+                              if (i.state ==
+                                      CleanupItemStateDto.recoveryRequired &&
+                                  i.detail != null)
+                                i.detail!,
+                            ].join(' · '),
+                            style: muted,
+                          ),
+                        ),
+                    ]),
+                  ),
+                ),
+            ],
+          ),
         );
       },
     );
   }
 
   Future<void> _restore(BuildContext context) async {
-    final policy = await showDialog<RestoreConflictPolicyDto>(
+    final policy = await showSheet<RestoreConflictPolicyDto>(
       context: context,
       builder: (_) => const _RestoreDialog(),
     );
@@ -172,7 +175,7 @@ class QuarantinePage extends StatelessWidget {
   }
 
   Future<void> _purge(BuildContext context) async {
-    final ok = await showDialog<String>(
+    final ok = await showSheet<String>(
       context: context,
       builder: (_) => _PurgeDialog(count: controller.selected.length),
     );

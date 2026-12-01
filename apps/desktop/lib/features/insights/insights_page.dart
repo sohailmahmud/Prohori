@@ -48,53 +48,56 @@ class _InsightsPageState extends State<InsightsPage> {
       builder: (context, _) {
         final c = widget.controller;
         final h = c.history;
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(28, 26, 28, 28),
-          children: [
-            PageHeader(
-              'Insights',
-              subtitle: 'Measured history from completed detections and folder scans.',
-              trailing: Wrap(
-                spacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    key: const Key('copy-report'),
-                    onPressed: () => _copy(false),
-                    icon: const Icon(CupertinoIcons.doc_on_clipboard, size: 18),
-                    label: const Text('Copy report'),
-                  ),
-                  OutlinedButton.icon(
-                    key: const Key('copy-redacted'),
-                    onPressed: () => _copy(true),
-                    icon: const Icon(CupertinoIcons.eye_slash, size: 18),
-                    label: const Text('Copy redacted report'),
-                  ),
-                ],
-              ),
-            ),
-            if (!c.loaded)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: CircularProgressIndicator(),
+        return ToolbarPage(
+          header: PageHeader(
+            'Insights',
+            subtitle:
+                'Measured history from completed detections and folder scans.',
+            trailing: Wrap(
+              spacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  key: const Key('copy-report'),
+                  onPressed: () => _copy(false),
+                  icon: const Icon(CupertinoIcons.doc_on_clipboard, size: 18),
+                  label: const Text('Copy report'),
                 ),
-              )
-            else if (c.error != null)
-              EmptyState(
-                icon: CupertinoIcons.exclamationmark_circle,
-                title: 'Could not load history',
-                body: c.error,
-              )
-            else ...[
-              _detections(context, h!.detections),
-              const SizedBox(height: 16),
-              if (h.detections.length >= 2) ...[
-                _byTool(context, h.detections),
-                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  key: const Key('copy-redacted'),
+                  onPressed: () => _copy(true),
+                  icon: const Icon(CupertinoIcons.eye_slash, size: 18),
+                  label: const Text('Copy redacted report'),
+                ),
               ],
-              _folders(context, h.folders),
+            ),
+          ),
+          child: ListView(
+            padding: ToolbarPage.padding,
+            children: [
+              if (!c.loaded)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: CircularProgressIndicator(),
+                  ),
+                )
+              else if (c.error != null)
+                EmptyState(
+                  icon: CupertinoIcons.exclamationmark_circle,
+                  title: 'Could not load history',
+                  body: c.error,
+                )
+              else ...[
+                _detections(context, h!.detections),
+                const SizedBox(height: 16),
+                if (h.detections.length >= 2) ...[
+                  _byTool(context, h.detections),
+                  const SizedBox(height: 16),
+                ],
+                _folders(context, h.folders),
+              ],
             ],
-          ],
+          ),
         );
       },
     );

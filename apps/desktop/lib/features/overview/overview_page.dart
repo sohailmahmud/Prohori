@@ -37,44 +37,46 @@ class OverviewPage extends StatelessWidget {
         final latest = c.history
             .where((s) => s.status == ScanStatusDto.completed)
             .firstOrNull;
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(28, 26, 28, 28),
-          children: [
-            PageHeader(
-              'Overview',
-              subtitle: latest == null
-                  ? 'No completed scans yet.'
-                  : 'Latest completed scan: ${latest.rootPath} · ${formatTimestamp(latest.startedAtMs)}',
-              trailing: FilledButton.icon(
-                onPressed: onNewScan,
-                icon: const Icon(CupertinoIcons.doc_text_search, size: 18),
-                label: const Text('New scan'),
+        return ToolbarPage(
+          header: PageHeader(
+            'Overview',
+            subtitle: latest == null
+                ? 'No completed scans yet.'
+                : 'Latest completed scan: ${latest.rootPath} · ${formatTimestamp(latest.startedAtMs)}',
+            trailing: FilledButton.icon(
+              onPressed: onNewScan,
+              icon: const Icon(CupertinoIcons.doc_text_search, size: 18),
+              label: const Text('New scan'),
+            ),
+          ),
+          child: ListView(
+            padding: ToolbarPage.padding,
+            children: [
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  _metric(
+                    'Storage analysed',
+                    latest == null
+                        ? null
+                        : formatBytes(latest.totals.logicalBytes),
+                    'run a scan to measure',
+                  ),
+                  _metric(
+                    'Files',
+                    latest == null ? null : formatCount(latest.totals.files),
+                    'run a scan to measure',
+                  ),
+                ],
               ),
-            ),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                _metric(
-                  'Storage analysed',
-                  latest == null
-                      ? null
-                      : formatBytes(latest.totals.logicalBytes),
-                  'run a scan to measure',
-                ),
-                _metric(
-                  'Files',
-                  latest == null ? null : formatCount(latest.totals.files),
-                  'run a scan to measure',
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            ..._toolStorage(context),
-            const SizedBox(height: 24),
-            const SectionHeader('Recent scans'),
-            _history(context, c),
-          ],
+              const SizedBox(height: 20),
+              ..._toolStorage(context),
+              const SizedBox(height: 24),
+              const SectionHeader('Recent scans'),
+              _history(context, c),
+            ],
+          ),
         );
       },
     );

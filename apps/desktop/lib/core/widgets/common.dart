@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../format.dart';
-
 /// Compact labelled measurement. [value] null renders as an explicit
 /// "not available" state rather than a placeholder number.
 class Metric extends StatelessWidget {
@@ -49,8 +47,9 @@ class Metric extends StatelessWidget {
   }
 }
 
-/// Large-title page header (HIG: macOS Large Title), with an optional
-/// subtitle and trailing toolbar actions.
+/// A page's toolbar: macOS windows show an inline title (with an optional
+/// one-line subtitle) and the page's actions in a fixed toolbar, rather than
+/// iOS-style large titles. Used through [ToolbarPage].
 class PageHeader extends StatelessWidget {
   const PageHeader(this.title, {super.key, this.trailing, this.subtitle});
   final String title;
@@ -60,39 +59,138 @@ class PageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(title, style: t.textTheme.headlineMedium),
-                ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle!,
-                    style: t.textTheme.bodyMedium?.copyWith(
-                      color: t.colorScheme.onSurfaceVariant,
+    return SizedBox(
+      height: 56,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
+                  if (subtitle != null)
+                    Tooltip(
+                      message: subtitle!,
+                      child: Text(
+                        subtitle!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.textTheme.bodySmall?.copyWith(
+                          color: t.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
                 ],
-              ],
+              ),
             ),
-          ),
-          if (trailing != null) ...[
-            const SizedBox(width: 16),
-            Padding(padding: const EdgeInsets.only(top: 2), child: trailing),
+            if (trailing != null) ...[const SizedBox(width: 16), trailing!],
           ],
-        ],
+        ),
       ),
     );
   }
+}
+
+/// A page under a fixed macOS-style toolbar. The toolbar gains a hairline
+/// and the bar material once the content scrolls beneath it.
+class ToolbarPage extends StatefulWidget {
+  const ToolbarPage({super.key, required this.header, required this.child});
+  final PageHeader header;
+
+  /// The page body; typically a scroll view.
+  final Widget child;
+
+  /// Content insets for pages under a toolbar.
+  static const padding = EdgeInsets.fromLTRB(20, 16, 20, 24);
+
+  @override
+  State<ToolbarPage> createState() => _ToolbarPageState();
+}
+
+class _ToolbarPageState extends State<ToolbarPage> {
+  bool _scrolled = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          decoration: BoxDecoration(
+            color: _scrolled ? scheme.surfaceContainerLow : scheme.surface,
+            border: Border(
+              bottom: BorderSide(
+                color: _scrolled ? scheme.outlineVariant : Colors.transparent,
+                width: 0.5,
+              ),
+            ),
+          ),
+          child: widget.header,
+        ),
+        Expanded(
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (n) {
+              if (n.depth == 0 && n.metrics.axis == Axis.vertical) {
+                final s = n.metrics.pixels > 0;
+                if (s != _scrolled) setState(() => _scrolled = s);
+              }
+              return false;
+            },
+            child: widget.child,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Shows [builder]'s dialog as a macOS sheet: it drops from the top of the
+/// window instead of zooming in from the centre.
+Future<T?> showSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+}) {
+  final label = MaterialLocalizations.of(context).modalBarrierDismissLabel;
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: label,
+    barrierColor: Colors.black.withValues(alpha: 0.18),
+    transitionDuration: const Duration(milliseconds: 220),
+    pageBuilder: (context, _, _) => Builder(builder: builder),
+    transitionBuilder: (context, animation, _, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween(
+            begin: const Offset(0, -0.08),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
 }
 
 class SectionHeader extends StatelessWidget {
@@ -129,95 +227,6 @@ class SectionHeader extends StatelessWidget {
           ),
           ?trailing,
         ],
-      ),
-    );
-  }
-}
-
-/// A row with a proportional bar, used for size distributions.
-class SizeBarRow extends StatelessWidget {
-  const SizeBarRow({
-    super.key,
-    required this.label,
-    required this.bytes,
-    required this.maxBytes,
-    this.detail,
-    this.incomplete = false,
-    this.icon,
-  });
-
-  final String label;
-  final int bytes;
-  final int maxBytes;
-  final String? detail;
-  final bool incomplete;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final fraction = maxBytes <= 0 ? 0.0 : (bytes / maxBytes).clamp(0.0, 1.0);
-    return Semantics(
-      label:
-          '$label, ${formatBytes(bytes)}${incomplete ? ', partially measured' : ''}',
-      excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 16, color: t.colorScheme.onSurfaceVariant),
-              const SizedBox(width: 8),
-            ],
-            Expanded(
-              flex: 5,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 3),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: LinearProgressIndicator(
-                      value: fraction,
-                      minHeight: 4,
-                      backgroundColor: t.colorScheme.surfaceContainerHigh,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 16),
-            SizedBox(
-              width: 120,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    formatBytes(bytes),
-                    style: t.textTheme.bodyMedium?.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  if (detail != null || incomplete)
-                    Text(
-                      incomplete ? 'partial' : detail!,
-                      style: t.textTheme.bodySmall?.copyWith(
-                        color: incomplete
-                            ? t.colorScheme.tertiary
-                            : t.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

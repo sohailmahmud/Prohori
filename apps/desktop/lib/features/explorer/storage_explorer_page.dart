@@ -30,19 +30,21 @@ class StorageExplorerPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: controller,
-      builder: (context, _) => Padding(
-        padding: const EdgeInsets.fromLTRB(28, 26, 28, 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const PageHeader(
-              'Storage Explorer',
-              subtitle: 'Read-only scan. Prohori measures sizes and never modifies, moves or deletes files.',
-            ),
-            _ScanSetup(controller: controller, pickDirectory: pickDirectory),
-            const SizedBox(height: 16),
-            Expanded(child: _body(context)),
-          ],
+      builder: (context, _) => ToolbarPage(
+        header: const PageHeader(
+          'Storage Explorer',
+          subtitle: 'Read-only scan. Prohori measures sizes and never modifies, moves or deletes files.',
+        ),
+        child: Padding(
+          padding: ToolbarPage.padding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ScanSetup(controller: controller, pickDirectory: pickDirectory),
+              const SizedBox(height: 16),
+              Expanded(child: _body(context)),
+            ],
+          ),
         ),
       ),
     );

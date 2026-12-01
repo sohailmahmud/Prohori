@@ -1,7 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/engine.dart';
+import 'theme.dart';
 import '../features/applications/applications_page.dart';
 import '../features/automation/automation_controller.dart';
 import '../features/automation/automation_page.dart';
@@ -85,24 +88,128 @@ class _AppShellState extends State<AppShell> {
 
   void _go(Section s) => setState(() => _section = s);
 
+  static bool get _mac => defaultTargetPlatform == TargetPlatform.macOS;
+
+  static const _digits = [
+    LogicalKeyboardKey.digit1,
+    LogicalKeyboardKey.digit2,
+    LogicalKeyboardKey.digit3,
+    LogicalKeyboardKey.digit4,
+    LogicalKeyboardKey.digit5,
+    LogicalKeyboardKey.digit6,
+    LogicalKeyboardKey.digit7,
+  ];
+
+  /// ⌘1–⌘7 open the sidebar sections in order and ⌘, opens Settings (the
+  /// macOS convention); Ctrl is used instead of ⌘ on other platforms.
+  SingleActivator _key(LogicalKeyboardKey k) =>
+      SingleActivator(k, meta: _mac, control: !_mac);
+
+  Map<ShortcutActivator, VoidCallback> get _shortcuts => {
+    for (var i = 0; i < _digits.length; i++)
+      _key(_digits[i]): () => _go(Section.values[i]),
+    _key(LogicalKeyboardKey.comma): () => _go(Section.settings),
+  };
+
+  /// The macOS menu bar: app menu with Settings…, a View menu listing the
+  /// sections with their shortcuts, and the standard Window menu.
+  List<PlatformMenuItem> get _menus => [
+    PlatformMenu(
+      label: 'Prohori',
+      menus: [
+        const PlatformProvidedMenuItem(
+          type: PlatformProvidedMenuItemType.about,
+        ),
+        PlatformMenuItemGroup(
+          members: [
+            PlatformMenuItem(
+              label: 'Settings…',
+              shortcut: _key(LogicalKeyboardKey.comma),
+              onSelected: () => _go(Section.settings),
+            ),
+          ],
+        ),
+        const PlatformMenuItemGroup(
+          members: [
+            PlatformProvidedMenuItem(
+              type: PlatformProvidedMenuItemType.servicesSubmenu,
+            ),
+          ],
+        ),
+        const PlatformMenuItemGroup(
+          members: [
+            PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.hide),
+            PlatformProvidedMenuItem(
+              type: PlatformProvidedMenuItemType.hideOtherApplications,
+            ),
+            PlatformProvidedMenuItem(
+              type: PlatformProvidedMenuItemType.showAllApplications,
+            ),
+          ],
+        ),
+        const PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.quit),
+      ],
+    ),
+    PlatformMenu(
+      label: 'View',
+      menus: [
+        PlatformMenuItemGroup(
+          members: [
+            for (var i = 0; i < _digits.length; i++)
+              PlatformMenuItem(
+                label: _titles[Section.values[i]]!,
+                shortcut: _key(_digits[i]),
+                onSelected: () => _go(Section.values[i]),
+              ),
+          ],
+        ),
+        const PlatformProvidedMenuItem(
+          type: PlatformProvidedMenuItemType.toggleFullScreen,
+        ),
+      ],
+    ),
+    const PlatformMenu(
+      label: 'Window',
+      menus: [
+        PlatformProvidedMenuItem(
+          type: PlatformProvidedMenuItemType.minimizeWindow,
+        ),
+        PlatformProvidedMenuItem(type: PlatformProvidedMenuItemType.zoomWindow),
+        PlatformProvidedMenuItem(
+          type: PlatformProvidedMenuItemType.arrangeWindowsInFront,
+        ),
+      ],
+    ),
+  ];
+
+  static const _titles = {
+    Section.overview: 'Overview',
+    Section.applications: 'Applications',
+    Section.explorer: 'Explorer',
+    Section.cleanup: 'Cleanup',
+    Section.quarantine: 'Quarantine',
+    Section.insights: 'Insights',
+    Section.automation: 'Automation',
+  };
+
   @override
   Widget build(BuildContext context) {
+    Widget app = CallbackShortcuts(
+      bindings: _shortcuts,
+      child: Focus(autofocus: true, skipTraversal: true, child: _window()),
+    );
+    // Platform menus exist only on macOS; elsewhere shortcuts still work.
+    if (_mac) app = PlatformMenuBar(menus: _menus, child: app);
+    return app;
+  }
+
+  Widget _window() {
     return Scaffold(
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Sidebar(selected: _section, onSelect: _go),
-          Expanded(
-            child: FocusTraversalGroup(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1180),
-                  child: _page(),
-                ),
-              ),
-            ),
-          ),
+          Expanded(child: FocusTraversalGroup(child: _page())),
         ],
       ),
     );
@@ -327,7 +434,12 @@ class _SidebarRow extends StatelessWidget {
         button: true,
         selected: selected,
         child: Material(
-          color: selected ? scheme.primaryContainer : Colors.transparent,
+          // System Settings style: the selected row is filled with the accent.
+          color: selected
+              ? (t.brightness == Brightness.dark
+                    ? ProhoriColors.sidebarSelectionDark
+                    : ProhoriColors.sidebarSelectionLight)
+              : Colors.transparent,
           shape: shape,
           child: InkWell(
             customBorder: shape,
@@ -338,7 +450,11 @@ class _SidebarRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Row(
                   children: [
-                    Icon(item.icon, size: 16, color: scheme.primary),
+                    Icon(
+                      item.icon,
+                      size: 16,
+                      color: selected ? Colors.white : scheme.primary,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -346,9 +462,7 @@ class _SidebarRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: t.textTheme.bodyMedium?.copyWith(
-                          color: selected
-                              ? scheme.onPrimaryContainer
-                              : scheme.onSurface,
+                          color: selected ? Colors.white : scheme.onSurface,
                           fontWeight: selected
                               ? FontWeight.w600
                               : FontWeight.w400,

@@ -1,6 +1,6 @@
 # ADR-0016: Apple HIG design language
 
-**Status:** Accepted · 2026-12-01
+**Status:** Accepted · 2026-12-01 · revised the same day toward macOS desktop conventions
 
 ## Context
 The first UI used Material 3 defaults: a navigation rail, ink ripples, Material buttons and
@@ -13,9 +13,13 @@ Keep Material widgets for behaviour and accessibility, and restyle them through 
 
 | HIG element | Implementation |
 |---|---|
-| Source-list sidebar with section headings, accent-tinted glyphs, Settings at the bottom | `_Sidebar` in `lib/app/shell.dart` (groups: Storage, Reclaim Space, History) |
+| Source-list sidebar with section headings, accent-tinted glyphs, Settings at the bottom; the selected row is filled with the accent (System Settings style) | `_Sidebar` in `lib/app/shell.dart` (groups: Storage, Reclaim Space, History) |
 | SF Symbols | `CupertinoIcons` (from `cupertino_ui`) everywhere; no Material icons remain |
-| Large Title page headers | `PageHeader` (26 pt bold) in `lib/core/widgets/common.dart` |
+| A fixed window toolbar with an inline title, one-line subtitle and the page's actions (macOS, not iOS large titles); it gains the bar material and a hairline once content scrolls under it | `ToolbarPage` + `PageHeader` in `lib/core/widgets/common.dart` |
+| Sheets drop from the top of the window instead of zooming in | `showSheet()` and a top-aligned dialog theme |
+| List views as tables: column headers, alternating row backgrounds | Explorer results (`report_view.dart`) |
+| Menu bar with Settings… (⌘,), a View menu with ⌘1–⌘7, the standard Window menu; the same shortcuts with Ctrl elsewhere | `PlatformMenuBar` (macOS only) and `CallbackShortcuts` in `shell.dart` |
+| Window chrome: transparent title bar with the title hidden (the sidebar names the app), minimum window size | `MainFlutterWindow.swift`; Linux minimum size in `my_application.cc` |
 | macOS text styles (Body 13, Title 3 15, Title 2 17, Title 1 22, Subheadline 11) | `_textTheme` mapped onto Material's slots |
 | San Francisco font | System font on macOS/iOS. Elsewhere **Inter** (SIL OFL 1.1, `assets/fonts/inter/`), because SF Pro's licence only permits Apple platforms |
 | Grouped content on rounded cards with inset hairline separators | `CardThemeData` (10 pt radius, 0.5 px border), `separated()` helper |
@@ -40,5 +44,6 @@ a row label ("Cleanup") was renamed to avoid ambiguous screen-reader output.
 - Material remains the widget layer, so behaviour (focus, keyboard, semantics) is unchanged
   and tests did not need rewriting.
 - The window title bar is the platform's own; Prohori does not imitate macOS window controls.
+- The macOS title bar is transparent but not full-size content, so it remains a native drag area.
 - Verified on Linux only (screenshots under Xvfb, widget and accessibility tests). The macOS
-  system font path has not been run on a Mac.
+  system font, menu bar and title-bar changes have not been built or run on a Mac.

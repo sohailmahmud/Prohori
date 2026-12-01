@@ -38,191 +38,196 @@ class AutomationPage extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
         final s = c.schedule;
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(28, 26, 28, 28),
-          children: [
-            const PageHeader(
-              'Automation',
-              subtitle:
-                  'Scheduled scans are read-only. Nothing is ever cleaned automatically: '
-                  'cleanup always needs your review and approval.',
-            ),
-            if (c.error != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Row(
-                  children: [
-                    Icon(
-                      CupertinoIcons.nosign,
-                      size: 18,
-                      color: t.colorScheme.error,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        c.error!,
-                        key: const Key('automation-error'),
-                        style: TextStyle(color: t.colorScheme.error),
+        return ToolbarPage(
+          header: const PageHeader(
+            'Automation',
+            subtitle:
+                'Scheduled scans are read-only. Nothing is ever cleaned automatically: '
+                'cleanup always needs your review and approval.',
+          ),
+          child: ListView(
+            padding: ToolbarPage.padding,
+            children: [
+              if (c.error != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    children: [
+                      Icon(
+                        CupertinoIcons.nosign,
+                        size: 18,
+                        color: t.colorScheme.error,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          c.error!,
+                          key: const Key('automation-error'),
+                          style: TextStyle(color: t.colorScheme.error),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Scheduled scans', style: t.textTheme.titleMedium),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Detects your tools and re-scans the folders below while Prohori is open. '
-                      'Prohori has no background service and sends no system notifications; results appear here, '
-                      'in Applications and in Insights.',
-                      style: muted,
-                    ),
-                    const SizedBox(height: 12),
-                    if (s != null)
-                      SegmentedButton<int>(
-                        showSelectedIcon: false,
-                        key: const Key('schedule-interval'),
-                        segments: [
-                          for (final h in s.allowedIntervalsHours)
-                            ButtonSegment(
-                              value: h,
-                              label: Text(_labels[h] ?? '$h h'),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Scheduled scans', style: t.textTheme.titleMedium),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Detects your tools and re-scans the folders below while Prohori is open. '
+                        'Prohori has no background service and sends no system notifications; results appear here, '
+                        'in Applications and in Insights.',
+                        style: muted,
+                      ),
+                      const SizedBox(height: 12),
+                      if (s != null)
+                        SegmentedButton<int>(
+                          showSelectedIcon: false,
+                          key: const Key('schedule-interval'),
+                          segments: [
+                            for (final h in s.allowedIntervalsHours)
+                              ButtonSegment(
+                                value: h,
+                                label: Text(_labels[h] ?? '$h h'),
+                              ),
+                          ],
+                          selected: {s.detectionIntervalHours},
+                          onSelectionChanged: (v) => c.setInterval(v.first),
+                        ),
+                      const SizedBox(height: 8),
+                      if (s != null)
+                        Text(
+                          _status(s),
+                          key: const Key('schedule-status'),
+                          style: muted,
+                        ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Folders to re-scan',
+                              style: t.textTheme.labelLarge,
                             ),
+                          ),
+                          TextButton.icon(
+                            key: const Key('add-scan-root'),
+                            onPressed: () async {
+                              final p = await pickDirectory();
+                              if (p != null) await c.addScanRoot(p);
+                            },
+                            icon: const Icon(CupertinoIcons.plus, size: 18),
+                            label: const Text('Add folder…'),
+                          ),
                         ],
-                        selected: {s.detectionIntervalHours},
-                        onSelectionChanged: (v) => c.setInterval(v.first),
                       ),
-                    const SizedBox(height: 8),
-                    if (s != null)
-                      Text(
-                        _status(s),
-                        key: const Key('schedule-status'),
-                        style: muted,
-                      ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Folders to re-scan',
-                            style: t.textTheme.labelLarge,
+                      if (s == null || s.scanRoots.isEmpty)
+                        Text(
+                          'None. Only tool detection runs on schedule.',
+                          style: muted,
+                        )
+                      else
+                        for (final r in s.scanRoots)
+                          ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(
+                              CupertinoIcons.folder,
+                              size: 18,
+                            ),
+                            title: Text(tildePath(r)),
+                            trailing: IconButton(
+                              tooltip: 'Stop re-scanning this folder',
+                              icon: const Icon(CupertinoIcons.xmark, size: 18),
+                              onPressed: () => c.removeScanRoot(r),
+                            ),
                           ),
-                        ),
-                        TextButton.icon(
-                          key: const Key('add-scan-root'),
-                          onPressed: () async {
-                            final p = await pickDirectory();
-                            if (p != null) await c.addScanRoot(p);
-                          },
-                          icon: const Icon(CupertinoIcons.plus, size: 18),
-                          label: const Text('Add folder…'),
-                        ),
-                      ],
-                    ),
-                    if (s == null || s.scanRoots.isEmpty)
-                      Text(
-                        'None. Only tool detection runs on schedule.',
-                        style: muted,
-                      )
-                    else
-                      for (final r in s.scanRoots)
-                        ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(CupertinoIcons.folder, size: 18),
-                          title: Text(tildePath(r)),
-                          trailing: IconButton(
-                            tooltip: 'Stop re-scanning this folder',
-                            icon: const Icon(CupertinoIcons.xmark, size: 18),
-                            onPressed: () => c.removeScanRoot(r),
-                          ),
-                        ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Your rules',
-                            style: t.textTheme.titleMedium,
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Your rules',
+                              style: t.textTheme.titleMedium,
+                            ),
                           ),
-                        ),
-                        TextButton.icon(
-                          key: const Key('add-protect-rule'),
-                          onPressed: () =>
-                              _add(context, UserRuleKindDto.protect),
-                          icon: const Icon(CupertinoIcons.shield, size: 18),
-                          label: const Text('Protect a folder…'),
-                        ),
-                        const SizedBox(width: 8),
-                        TextButton.icon(
-                          key: const Key('add-review-rule'),
-                          onPressed: () =>
-                              _add(context, UserRuleKindDto.review),
-                          icon: const Icon(
-                            CupertinoIcons.list_bullet,
-                            size: 18,
+                          TextButton.icon(
+                            key: const Key('add-protect-rule'),
+                            onPressed: () =>
+                                _add(context, UserRuleKindDto.protect),
+                            icon: const Icon(CupertinoIcons.shield, size: 18),
+                            label: const Text('Protect a folder…'),
                           ),
-                          label: const Text('Add folder for review…'),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      'Protect rules keep a folder, everything in it, and anything containing it out of cleanup. '
-                      'Review rules can only offer a folder as a low-risk item you must acknowledge; they never mark '
-                      'anything disposable and are refused if the folder overlaps data a tool\'s rules already classify.',
-                      style: muted,
-                    ),
-                    const SizedBox(height: 8),
-                    if (c.rules.isEmpty)
-                      Text('No rules yet.', style: muted)
-                    else
-                      for (final r in c.rules)
-                        ListTile(
-                          key: Key('rule-${r.id}'),
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(
-                            r.kind == UserRuleKindDto.protect
-                                ? CupertinoIcons.shield
-                                : CupertinoIcons.list_bullet,
-                            size: 18,
+                          const SizedBox(width: 8),
+                          TextButton.icon(
+                            key: const Key('add-review-rule'),
+                            onPressed: () =>
+                                _add(context, UserRuleKindDto.review),
+                            icon: const Icon(
+                              CupertinoIcons.list_bullet,
+                              size: 18,
+                            ),
+                            label: const Text('Add folder for review…'),
                           ),
-                          title: Text(tildePath(r.path)),
-                          subtitle: Text(
-                            [
+                        ],
+                      ),
+                      Text(
+                        'Protect rules keep a folder, everything in it, and anything containing it out of cleanup. '
+                        'Review rules can only offer a folder as a low-risk item you must acknowledge; they never mark '
+                        'anything disposable and are refused if the folder overlaps data a tool\'s rules already classify.',
+                        style: muted,
+                      ),
+                      const SizedBox(height: 8),
+                      if (c.rules.isEmpty)
+                        Text('No rules yet.', style: muted)
+                      else
+                        for (final r in c.rules)
+                          ListTile(
+                            key: Key('rule-${r.id}'),
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(
                               r.kind == UserRuleKindDto.protect
-                                  ? 'Protect'
-                                  : 'Review',
-                              if (r.note.isNotEmpty) r.note,
-                              'added ${formatTimestamp(r.createdAtMs)}',
-                            ].join(' · '),
+                                  ? CupertinoIcons.shield
+                                  : CupertinoIcons.list_bullet,
+                              size: 18,
+                            ),
+                            title: Text(tildePath(r.path)),
+                            subtitle: Text(
+                              [
+                                r.kind == UserRuleKindDto.protect
+                                    ? 'Protect'
+                                    : 'Review',
+                                if (r.note.isNotEmpty) r.note,
+                                'added ${formatTimestamp(r.createdAtMs)}',
+                              ].join(' · '),
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Delete rule',
+                              icon: const Icon(CupertinoIcons.trash, size: 18),
+                              onPressed: () => c.deleteRule(r.id),
+                            ),
                           ),
-                          trailing: IconButton(
-                            tooltip: 'Delete rule',
-                            icon: const Icon(CupertinoIcons.trash, size: 18),
-                            onPressed: () => c.deleteRule(r.id),
-                          ),
-                        ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
@@ -240,7 +245,7 @@ class AutomationPage extends StatelessWidget {
   Future<void> _add(BuildContext context, UserRuleKindDto kind) async {
     final path = await pickDirectory();
     if (path == null || !context.mounted) return;
-    final note = await showDialog<String>(
+    final note = await showSheet<String>(
       context: context,
       builder: (_) => _RuleDialog(kind: kind, path: path),
     );

@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../core/format.dart';
 import '../../core/status.dart';
 import '../../core/widgets/common.dart';
@@ -163,25 +164,155 @@ class _EntryList extends StatelessWidget {
       return EmptyState(icon: CupertinoIcons.tray, title: empty);
     }
     final max = entries.first.logicalBytes;
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: entries.length,
-      itemBuilder: (context, i) {
-        final e = entries[i];
-        return Tooltip(
-          message: e.path,
-          child: SizeBarRow(
-            icon: icon,
-            label: relativeTo(root, e.path),
-            bytes: e.logicalBytes,
-            maxBytes: max,
-            incomplete: !e.complete,
-            detail: e.kind == EntryKindDto.directory
-                ? countOf(e.fileCount, 'file')
-                : null,
+    final t = Theme.of(context);
+    final head = t.textTheme.labelMedium?.copyWith(
+      color: t.colorScheme.onSurfaceVariant,
+    );
+    final showFiles = entries.any((e) => e.kind == EntryKindDto.directory);
+    // A macOS table: column headers, then rows on alternating backgrounds.
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 6),
+              child: Row(
+                children: [
+                  Expanded(child: Text('Name', style: head)),
+                  const SizedBox(width: _barWidth + 16),
+                  SizedBox(
+                    width: 90,
+                    child: Text('Size', style: head, textAlign: TextAlign.end),
+                  ),
+                  if (showFiles)
+                    SizedBox(
+                      width: 90,
+                      child: Text(
+                        'Files',
+                        style: head,
+                        textAlign: TextAlign.end,
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
-        );
-      },
+          const Divider(),
+          Expanded(
+            child: ListView.builder(
+              itemCount: entries.length,
+              itemBuilder: (context, i) {
+                final e = entries[i];
+                return Tooltip(
+                  message: e.path,
+                  child: _TableRow(
+                    stripe: i.isOdd,
+                    icon: icon,
+                    label: relativeTo(root, e.path),
+                    bytes: e.logicalBytes,
+                    maxBytes: max,
+                    incomplete: !e.complete,
+                    files: e.kind == EntryKindDto.directory
+                        ? formatCount(e.fileCount)
+                        : null,
+                    showFiles: showFiles,
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+const double _barWidth = 180;
+
+class _TableRow extends StatelessWidget {
+  const _TableRow({
+    required this.stripe,
+    required this.icon,
+    required this.label,
+    required this.bytes,
+    required this.maxBytes,
+    required this.incomplete,
+    required this.files,
+    required this.showFiles,
+  });
+  final bool stripe;
+  final IconData icon;
+  final String label;
+  final int bytes;
+  final int maxBytes;
+  final bool incomplete;
+  final String? files;
+  final bool showFiles;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final dark = t.brightness == Brightness.dark;
+    final fraction = maxBytes <= 0 ? 0.0 : (bytes / maxBytes).clamp(0.0, 1.0);
+    final figures = t.textTheme.bodyMedium?.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Semantics(
+      label:
+          '$label, ${formatBytes(bytes)}${incomplete ? ', partially measured' : ''}'
+          '${files == null ? '' : ', $files files'}',
+      excludeSemantics: true,
+      child: Container(
+        height: 30,
+        color: stripe
+            ? (dark ? ProhoriColors.stripeDark : ProhoriColors.stripeLight)
+            : null,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Row(
+          children: [
+            Icon(icon, size: 15, color: t.colorScheme.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.textTheme.bodyMedium,
+              ),
+            ),
+            const SizedBox(width: 16),
+            SizedBox(
+              width: _barWidth,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: LinearProgressIndicator(value: fraction, minHeight: 5),
+              ),
+            ),
+            SizedBox(
+              width: 90,
+              child: Text(
+                formatBytes(bytes),
+                textAlign: TextAlign.end,
+                style: figures,
+              ),
+            ),
+            if (showFiles)
+              SizedBox(
+                width: 90,
+                child: Text(
+                  incomplete ? 'partial' : (files ?? '—'),
+                  textAlign: TextAlign.end,
+                  style: figures?.copyWith(
+                    color: incomplete
+                        ? t.colorScheme.tertiary
+                        : t.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

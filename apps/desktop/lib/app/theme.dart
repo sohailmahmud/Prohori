@@ -28,6 +28,15 @@ abstract final class ProhoriColors {
   static const destructiveStrong = Color(0xFFCD2B31);
   static const onDestructive = Color(0xFFFFFFFF);
   static const warning = Color(0xFFE0A13A);
+
+  /// Sidebar selection, filled with the accent as in System Settings: white
+  /// text is 5.47:1 (light) and 4.77:1 (dark).
+  static const sidebarSelectionLight = Color(0xFF0F766E);
+  static const sidebarSelectionDark = Color(0xFF1E8075);
+
+  /// Alternating table rows (macOS `alternatingContentBackgroundColors`).
+  static const stripeLight = Color(0xFFF5F5F8);
+  static const stripeDark = Color(0xFF323235);
 }
 
 /// HIG-style semantic tokens for one appearance.
@@ -399,7 +408,10 @@ ThemeData _build(_Tokens k) {
       overlayColor: overlay(),
       splashFactory: NoSplash.splashFactory,
     ),
+    // Dialogs are presented as sheets attached to the top of the window.
     dialogTheme: DialogThemeData(
+      alignment: Alignment.topCenter,
+      insetPadding: const EdgeInsets.fromLTRB(40, 10, 40, 24),
       backgroundColor: dark ? const Color(0xFF323234) : k.card,
       surfaceTintColor: Colors.transparent,
       elevation: 24,

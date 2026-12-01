@@ -23,32 +23,32 @@ class CleanupCenterPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(28, 26, 28, 28),
-                children: [
-                  PageHeader(
-                    'Cleanup Center',
-                    subtitle:
-                        'Nothing is deleted here. Approved items are moved to Prohori\'s quarantine, '
-                        'after every item is checked again, and can be restored.',
-                    trailing: FilledButton.icon(
-                      key: const Key('review-cleanup'),
-                      onPressed:
-                          c.phase == CleanupPhase.previewing ||
-                              c.phase == CleanupPhase.executing
-                          ? null
-                          : c.review,
-                      icon: const Icon(
-                        CupertinoIcons.checkmark_rectangle,
-                        size: 18,
-                      ),
-                      label: Text(
-                        c.preview == null ? 'Review cleanup' : 'Review again',
-                      ),
+              child: ToolbarPage(
+                header: PageHeader(
+                  'Cleanup Center',
+                  subtitle:
+                      'Nothing is deleted here. Approved items are moved to Prohori\'s quarantine, '
+                      'after every item is checked again, and can be restored.',
+                  trailing: FilledButton.icon(
+                    key: const Key('review-cleanup'),
+                    onPressed:
+                        c.phase == CleanupPhase.previewing ||
+                            c.phase == CleanupPhase.executing
+                        ? null
+                        : c.review,
+                    icon: const Icon(
+                      CupertinoIcons.checkmark_rectangle,
+                      size: 18,
+                    ),
+                    label: Text(
+                      c.preview == null ? 'Review cleanup' : 'Review again',
                     ),
                   ),
-                  ..._body(context, c),
-                ],
+                ),
+                child: ListView(
+                  padding: ToolbarPage.padding,
+                  children: [..._body(context, c)],
+                ),
               ),
             ),
             if (c.phase == CleanupPhase.reviewing &&
@@ -377,7 +377,7 @@ class _ApprovalBar extends StatelessWidget {
 
   Future<void> _confirm(BuildContext context, CleanupController c) async {
     final items = c.selectedCandidates.toList();
-    final ok = await showDialog<bool>(
+    final ok = await showSheet<bool>(
       context: context,
       builder: (_) => _ConfirmDialog(items: items, bytes: c.selectedBytes),
     );

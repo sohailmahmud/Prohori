@@ -30,7 +30,7 @@ Product brief: `docs/product/MASTER_PROMPT.md`. Current phase and status: `READM
 - Bridge API changed (`crates/prohori_bridge/src/api`): `cd apps/desktop && flutter_rust_bridge_codegen generate` (codegen 2.13.0).
 - Flutter is 3.50.1. Material is imported from `package:material_ui/material_ui.dart`.
 - UI follows Apple HIG (ADR-0016): style through `lib/app/theme.dart` tokens and shared widgets, use `CupertinoIcons`,
-  `PageHeader` for page titles, `separated()` for grouped rows. Check new colour pairings against WCAG AA.
+  `ToolbarPage(header: PageHeader(...))` for every page, `showSheet()` for dialogs, `separated()` for grouped rows. Check new colour pairings against WCAG AA.
 - Permission tests skip as root. Run test binaries as `nobody` (`setpriv --reuid=65534 --regid=65534 --clear-groups`) to cover them.
 
 ## Conventions

@@ -21,52 +21,52 @@ class ApplicationsPage extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         final c = controller;
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(28, 26, 28, 28),
-          children: [
-            PageHeader(
-              'Applications',
-              subtitle:
-                  'Finds AI coding tools and developer caches in their standard locations and '
-                  'explains what each stores. Read-only: nothing is changed.',
-              trailing: c.isBusy
-                  ? OutlinedButton(
-                      key: const Key('cancel-discovery'),
-                      onPressed: c.phase == DiscoveryPhase.running
-                          ? c.cancel
-                          : null,
-                      child: Text(
-                        c.phase == DiscoveryPhase.cancelling
-                            ? 'Cancelling…'
-                            : 'Cancel',
-                      ),
-                    )
-                  : FilledButton.icon(
-                      key: const Key('start-discovery'),
-                      onPressed: c.start,
-                      icon: const Icon(CupertinoIcons.scope, size: 18),
-                      label: Text(
-                        c.report == null
-                            ? 'Detect applications'
-                            : 'Detect again',
-                      ),
+        return ToolbarPage(
+          header: PageHeader(
+            'Applications',
+            subtitle:
+                'Finds AI coding tools and developer caches in their standard locations and '
+                'explains what each stores. Read-only: nothing is changed.',
+            trailing: c.isBusy
+                ? OutlinedButton(
+                    key: const Key('cancel-discovery'),
+                    onPressed: c.phase == DiscoveryPhase.running
+                        ? c.cancel
+                        : null,
+                    child: Text(
+                      c.phase == DiscoveryPhase.cancelling
+                          ? 'Cancelling…'
+                          : 'Cancel',
                     ),
-            ),
-            if (c.isBusy) _progress(context, c),
-            if (c.error != null)
-              _banner(
-                context,
-                CupertinoIcons.exclamationmark_circle,
-                c.error!,
-                Theme.of(context).colorScheme.error,
-              ),
-            if (c.warning != null)
-              _banner(context, CupertinoIcons.info_circle, c.warning!, null),
-            const SizedBox(height: 8),
-            ..._body(context, c),
-            const SizedBox(height: 12),
-            DockerCard(engine: c.engine),
-          ],
+                  )
+                : FilledButton.icon(
+                    key: const Key('start-discovery'),
+                    onPressed: c.start,
+                    icon: const Icon(CupertinoIcons.scope, size: 18),
+                    label: Text(
+                      c.report == null ? 'Detect applications' : 'Detect again',
+                    ),
+                  ),
+          ),
+          child: ListView(
+            padding: ToolbarPage.padding,
+            children: [
+              if (c.isBusy) _progress(context, c),
+              if (c.error != null)
+                _banner(
+                  context,
+                  CupertinoIcons.exclamationmark_circle,
+                  c.error!,
+                  Theme.of(context).colorScheme.error,
+                ),
+              if (c.warning != null)
+                _banner(context, CupertinoIcons.info_circle, c.warning!, null),
+              const SizedBox(height: 8),
+              ..._body(context, c),
+              const SizedBox(height: 12),
+              DockerCard(engine: c.engine),
+            ],
+          ),
         );
       },
     );
