@@ -17,3 +17,4 @@
 | [0013](0013-read-only-cli-adapters.md) | Read-only CLI adapters (Docker) | Accepted |
 | [0014](0014-user-rules.md) | User rules: protect, or review-only | Accepted |
 | [0015](0015-scheduler-history-reports.md) | Read-only scheduler, history and clipboard reports | Accepted |
+| [0016](0016-apple-hig-design-language.md) | Apple HIG design language | Accepted |

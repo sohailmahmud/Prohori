@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
@@ -23,9 +24,9 @@ class CleanupCenterPage extends StatelessWidget {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(28, 26, 28, 28),
                 children: [
-                  SectionHeader(
+                  PageHeader(
                     'Cleanup Center',
                     subtitle:
                         'Nothing is deleted here. Approved items are moved to Prohori\'s quarantine, '
@@ -37,7 +38,10 @@ class CleanupCenterPage extends StatelessWidget {
                               c.phase == CleanupPhase.executing
                           ? null
                           : c.review,
-                      icon: const Icon(Icons.fact_check_outlined, size: 18),
+                      icon: const Icon(
+                        CupertinoIcons.checkmark_rectangle,
+                        size: 18,
+                      ),
                       label: Text(
                         c.preview == null ? 'Review cleanup' : 'Review again',
                       ),
@@ -65,7 +69,7 @@ class CleanupCenterPage extends StatelessWidget {
       case CleanupPhase.idle:
         return const [
           EmptyState(
-            icon: Icons.fact_check_outlined,
+            icon: CupertinoIcons.checkmark_rectangle,
             title: 'Review before anything changes',
             body:
                 'Prohori detects your tools again, checks each item\'s classification, size, identity '
@@ -83,7 +87,7 @@ class CleanupCenterPage extends StatelessWidget {
       case CleanupPhase.failed:
         return [
           EmptyState(
-            icon: Icons.error_outline,
+            icon: CupertinoIcons.exclamationmark_circle,
             title: 'Cleanup could not continue',
             body: c.error,
           ),
@@ -128,7 +132,7 @@ class CleanupCenterPage extends StatelessWidget {
       const SizedBox(height: 12),
       if (p.candidates.isEmpty)
         const EmptyState(
-          icon: Icons.verified_outlined,
+          icon: CupertinoIcons.checkmark_seal,
           title: 'Nothing to clean',
           body: 'No detected data is both safe enough to offer and currently present.',
         ),
@@ -137,10 +141,10 @@ class CleanupCenterPage extends StatelessWidget {
         const SizedBox(height: 6),
         Card(
           child: Column(
-            children: [
+            children: separated([
               for (final cand in e.value)
                 _CandidateTile(controller: c, candidate: cand),
-            ],
+            ], indent: 56),
           ),
         ),
         const SizedBox(height: 16),
@@ -157,7 +161,7 @@ class CleanupCenterPage extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              ok ? Icons.check_circle_outline : Icons.info_outline,
+              ok ? CupertinoIcons.checkmark_circle : CupertinoIcons.info_circle,
               color: ok ? t.colorScheme.primary : t.colorScheme.tertiary,
             ),
             const SizedBox(width: 12),
@@ -268,7 +272,11 @@ class _CandidateTile extends StatelessWidget {
             padding: const EdgeInsets.only(top: 4),
             child: Row(
               children: [
-                Icon(Icons.block, size: 14, color: t.colorScheme.error),
+                Icon(
+                  CupertinoIcons.nosign,
+                  size: 14,
+                  color: t.colorScheme.error,
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(b, style: TextStyle(color: t.colorScheme.error)),
@@ -336,10 +344,16 @@ class _ApprovalBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     final t = Theme.of(context);
-    return Material(
-      color: t.colorScheme.surfaceContainerHigh,
+    // A macOS bottom bar: the window chrome tone with a hairline above it.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: t.colorScheme.surfaceContainerLow,
+        border: Border(
+          top: BorderSide(color: t.colorScheme.outlineVariant, width: 0.5),
+        ),
+      ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
         child: Row(
           children: [
             Expanded(
@@ -352,7 +366,7 @@ class _ApprovalBar extends StatelessWidget {
               key: const Key('approve-cleanup'),
               style: destructiveButtonStyle(),
               onPressed: c.canApprove ? () => _confirm(context, c) : null,
-              icon: const Icon(Icons.move_down, size: 18),
+              icon: const Icon(CupertinoIcons.tray_arrow_down, size: 18),
               label: const Text('Move to quarantine…'),
             ),
           ],

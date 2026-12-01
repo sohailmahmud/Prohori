@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
@@ -21,9 +22,9 @@ class ApplicationsPage extends StatelessWidget {
       builder: (context, _) {
         final c = controller;
         return ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(28, 26, 28, 28),
           children: [
-            SectionHeader(
+            PageHeader(
               'Applications',
               subtitle:
                   'Finds AI coding tools and developer caches in their standard locations and '
@@ -43,7 +44,7 @@ class ApplicationsPage extends StatelessWidget {
                   : FilledButton.icon(
                       key: const Key('start-discovery'),
                       onPressed: c.start,
-                      icon: const Icon(Icons.radar, size: 18),
+                      icon: const Icon(CupertinoIcons.scope, size: 18),
                       label: Text(
                         c.report == null
                             ? 'Detect applications'
@@ -55,12 +56,12 @@ class ApplicationsPage extends StatelessWidget {
             if (c.error != null)
               _banner(
                 context,
-                Icons.error_outline,
+                CupertinoIcons.exclamationmark_circle,
                 c.error!,
                 Theme.of(context).colorScheme.error,
               ),
             if (c.warning != null)
-              _banner(context, Icons.info_outline, c.warning!, null),
+              _banner(context, CupertinoIcons.info_circle, c.warning!, null),
             const SizedBox(height: 8),
             ..._body(context, c),
             const SizedBox(height: 12),
@@ -128,7 +129,7 @@ class ApplicationsPage extends StatelessWidget {
       return [
         if (!c.isBusy)
           const EmptyState(
-            icon: Icons.radar,
+            icon: CupertinoIcons.scope,
             title: 'Detection has not run yet',
             body:
                 'Prohori looks only in the documented or reported data locations of supported tools, '
@@ -139,7 +140,7 @@ class ApplicationsPage extends StatelessWidget {
     if (r.apps.isEmpty) {
       return const [
         EmptyState(
-          icon: Icons.search_off,
+          icon: CupertinoIcons.search,
           title: 'No supported tools found',
           body: 'None of the standard locations for Claude Code, Cursor or OpenAI Codex exist for this user.',
         ),
@@ -245,10 +246,12 @@ class AppCard extends StatelessWidget {
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(switch (l.status) {
-                      LocationStatusDto.present => Icons.check_circle_outline,
-                      LocationStatusDto.missing => Icons.remove_circle_outline,
-                      LocationStatusDto.notInspected => Icons.link_off,
-                      LocationStatusDto.inaccessible => Icons.lock_outline,
+                      LocationStatusDto.present =>
+                        CupertinoIcons.checkmark_circle,
+                      LocationStatusDto.missing => CupertinoIcons.minus_circle,
+                      LocationStatusDto.notInspected =>
+                        CupertinoIcons.xmark_circle,
+                      LocationStatusDto.inaccessible => CupertinoIcons.lock,
                     }, size: 18),
                     title: Text(l.label),
                     subtitle: SelectableText(
@@ -270,7 +273,9 @@ class AppCard extends StatelessWidget {
                 'What it stores (${resources.length})',
                 style: t.textTheme.labelLarge,
               ),
-              children: [for (final r in resources) ResourceRow(resource: r)],
+              children: separated(indent: 30, [
+                for (final r in resources) ResourceRow(resource: r),
+              ]),
             ),
           ],
         ),
@@ -295,10 +300,10 @@ class ResourceRow extends StatelessWidget {
       tilePadding: EdgeInsets.zero,
       dense: true,
       leading: Icon(switch (r.kind) {
-        EntryKindDto.directory => Icons.folder_outlined,
-        EntryKindDto.file => Icons.insert_drive_file_outlined,
-        EntryKindDto.symlink => Icons.link,
-        EntryKindDto.other => Icons.help_outline,
+        EntryKindDto.directory => CupertinoIcons.folder,
+        EntryKindDto.file => CupertinoIcons.doc,
+        EntryKindDto.symlink => CupertinoIcons.link,
+        EntryKindDto.other => CupertinoIcons.question_circle,
       }, size: 18),
       title: Row(
         children: [
@@ -353,7 +358,7 @@ class ResourceRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
-                  Icons.shield_outlined,
+                  CupertinoIcons.shield,
                   size: 14,
                   color: t.colorScheme.primary,
                 ),

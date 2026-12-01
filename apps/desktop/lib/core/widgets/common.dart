@@ -22,33 +22,74 @@ class Metric extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final muted = t.colorScheme.onSurfaceVariant;
+    final note = value == null ? unavailableReason : caption;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(label, style: t.textTheme.labelMedium?.copyWith(color: muted)),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Text(
               value ?? '—',
-              style: t.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w600,
+              style: t.textTheme.headlineSmall?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-            if (value == null && unavailableReason != null)
-              Text(
-                unavailableReason!,
-                style: t.textTheme.bodySmall?.copyWith(color: muted),
-              )
-            else if (caption != null)
-              Text(
-                caption!,
-                style: t.textTheme.bodySmall?.copyWith(color: muted),
-              ),
+            if (note != null) ...[
+              const SizedBox(height: 2),
+              Text(note, style: t.textTheme.bodySmall?.copyWith(color: muted)),
+            ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Large-title page header (HIG: macOS Large Title), with an optional
+/// subtitle and trailing toolbar actions.
+class PageHeader extends StatelessWidget {
+  const PageHeader(this.title, {super.key, this.trailing, this.subtitle});
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(title, style: t.textTheme.headlineMedium),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle!,
+                    style: t.textTheme.bodyMedium?.copyWith(
+                      color: t.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (trailing != null) ...[
+            const SizedBox(width: 16),
+            Padding(padding: const EdgeInsets.only(top: 2), child: trailing),
+          ],
+        ],
       ),
     );
   }
@@ -64,7 +105,7 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(top: 6, bottom: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -74,12 +115,7 @@ class SectionHeader extends StatelessWidget {
               children: [
                 Semantics(
                   header: true,
-                  child: Text(
-                    title,
-                    style: t.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: Text(title, style: t.textTheme.titleMedium),
                 ),
                 if (subtitle != null)
                   Text(
@@ -212,8 +248,20 @@ class EmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 36, color: t.colorScheme.onSurfaceVariant),
-              const SizedBox(height: 12),
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: t.colorScheme.surfaceContainerHigh,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  size: 30,
+                  color: t.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 14),
               Text(
                 title,
                 textAlign: TextAlign.center,
@@ -249,17 +297,17 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: t.colorScheme.outlineVariant),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: ShapeDecoration(
+        color: color.withValues(alpha: 0.14),
+        shape: const StadiumBorder(),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 8,
-            height: 8,
+            width: 7,
+            height: 7,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 6),
@@ -268,4 +316,16 @@ class StatusChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Rows of an inset grouped list, joined by hairline separators inset to the
+/// text column (HIG: separators start where the row's text starts).
+List<Widget> separated(Iterable<Widget> rows, {double indent = 14}) {
+  final list = rows.toList();
+  return [
+    for (var i = 0; i < list.length; i++) ...[
+      if (i > 0) Divider(indent: indent),
+      list[i],
+    ],
+  ];
 }

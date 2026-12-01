@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/errors.dart';
@@ -51,7 +52,7 @@ class _DockerCardState extends State<DockerCard> {
                 OutlinedButton.icon(
                   key: const Key('check-docker'),
                   onPressed: _busy ? null : _check,
-                  icon: const Icon(Icons.storage_outlined, size: 18),
+                  icon: const Icon(CupertinoIcons.cube_box, size: 18),
                   label: Text(
                     u == null ? 'Check Docker disk usage' : 'Check again',
                   ),

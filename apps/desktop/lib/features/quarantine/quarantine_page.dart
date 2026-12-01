@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
@@ -27,9 +28,9 @@ class QuarantinePage extends StatelessWidget {
           color: t.colorScheme.onSurfaceVariant,
         );
         return ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(28, 26, 28, 28),
           children: [
-            SectionHeader(
+            PageHeader(
               'Quarantine',
               subtitle:
                   '${formatBytes(c.totalBytes)} held'
@@ -42,7 +43,10 @@ class QuarantinePage extends StatelessWidget {
                     onPressed: c.selected.isEmpty || c.busy
                         ? null
                         : () => _restore(context),
-                    icon: const Icon(Icons.restore, size: 18),
+                    icon: const Icon(
+                      CupertinoIcons.arrow_counterclockwise,
+                      size: 18,
+                    ),
                     label: const Text('Restore'),
                   ),
                   OutlinedButton.icon(
@@ -53,7 +57,7 @@ class QuarantinePage extends StatelessWidget {
                     onPressed: c.selected.isEmpty || c.busy
                         ? null
                         : () => _purge(context),
-                    icon: const Icon(Icons.delete_forever_outlined, size: 18),
+                    icon: const Icon(CupertinoIcons.trash, size: 18),
                     label: const Text('Delete permanently…'),
                   ),
                 ],
@@ -65,7 +69,7 @@ class QuarantinePage extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(
-                      Icons.warning_amber_outlined,
+                      CupertinoIcons.exclamationmark_triangle,
                       color: t.colorScheme.tertiary,
                     ),
                     const SizedBox(width: 10),
@@ -102,14 +106,14 @@ class QuarantinePage extends StatelessWidget {
               )
             else if (c.items.isEmpty)
               const EmptyState(
-                icon: Icons.inventory_2_outlined,
+                icon: CupertinoIcons.archivebox,
                 title: 'Quarantine is empty',
                 body: 'Items you approve in the Cleanup Center are moved here and can be restored.',
               )
             else
               Card(
                 child: Column(
-                  children: [
+                  children: separated(indent: 56, [
                     for (final i in c.items)
                       CheckboxListTile(
                         key: Key('q-${i.id}'),
@@ -150,7 +154,7 @@ class QuarantinePage extends StatelessWidget {
                           style: muted,
                         ),
                       ),
-                  ],
+                  ]),
                 ),
               ),
           ],

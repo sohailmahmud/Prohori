@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
@@ -38,9 +39,9 @@ class AutomationPage extends StatelessWidget {
         }
         final s = c.schedule;
         return ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(28, 26, 28, 28),
           children: [
-            const SectionHeader(
+            const PageHeader(
               'Automation',
               subtitle:
                   'Scheduled scans are read-only. Nothing is ever cleaned automatically: '
@@ -51,7 +52,11 @@ class AutomationPage extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Row(
                   children: [
-                    Icon(Icons.block, size: 18, color: t.colorScheme.error),
+                    Icon(
+                      CupertinoIcons.nosign,
+                      size: 18,
+                      color: t.colorScheme.error,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -80,6 +85,7 @@ class AutomationPage extends StatelessWidget {
                     const SizedBox(height: 12),
                     if (s != null)
                       SegmentedButton<int>(
+                        showSelectedIcon: false,
                         key: const Key('schedule-interval'),
                         segments: [
                           for (final h in s.allowedIntervalsHours)
@@ -113,7 +119,7 @@ class AutomationPage extends StatelessWidget {
                             final p = await pickDirectory();
                             if (p != null) await c.addScanRoot(p);
                           },
-                          icon: const Icon(Icons.add, size: 18),
+                          icon: const Icon(CupertinoIcons.plus, size: 18),
                           label: const Text('Add folder…'),
                         ),
                       ],
@@ -128,11 +134,11 @@ class AutomationPage extends StatelessWidget {
                         ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.folder_outlined, size: 18),
+                          leading: const Icon(CupertinoIcons.folder, size: 18),
                           title: Text(tildePath(r)),
                           trailing: IconButton(
                             tooltip: 'Stop re-scanning this folder',
-                            icon: const Icon(Icons.close, size: 18),
+                            icon: const Icon(CupertinoIcons.xmark, size: 18),
                             onPressed: () => c.removeScanRoot(r),
                           ),
                         ),
@@ -159,7 +165,7 @@ class AutomationPage extends StatelessWidget {
                           key: const Key('add-protect-rule'),
                           onPressed: () =>
                               _add(context, UserRuleKindDto.protect),
-                          icon: const Icon(Icons.shield_outlined, size: 18),
+                          icon: const Icon(CupertinoIcons.shield, size: 18),
                           label: const Text('Protect a folder…'),
                         ),
                         const SizedBox(width: 8),
@@ -167,7 +173,10 @@ class AutomationPage extends StatelessWidget {
                           key: const Key('add-review-rule'),
                           onPressed: () =>
                               _add(context, UserRuleKindDto.review),
-                          icon: const Icon(Icons.rule, size: 18),
+                          icon: const Icon(
+                            CupertinoIcons.list_bullet,
+                            size: 18,
+                          ),
                           label: const Text('Add folder for review…'),
                         ),
                       ],
@@ -189,8 +198,8 @@ class AutomationPage extends StatelessWidget {
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(
                             r.kind == UserRuleKindDto.protect
-                                ? Icons.shield_outlined
-                                : Icons.rule,
+                                ? CupertinoIcons.shield
+                                : CupertinoIcons.list_bullet,
                             size: 18,
                           ),
                           title: Text(tildePath(r.path)),
@@ -205,7 +214,7 @@ class AutomationPage extends StatelessWidget {
                           ),
                           trailing: IconButton(
                             tooltip: 'Delete rule',
-                            icon: const Icon(Icons.delete_outline, size: 18),
+                            icon: const Icon(CupertinoIcons.trash, size: 18),
                             onPressed: () => c.deleteRule(r.id),
                           ),
                         ),

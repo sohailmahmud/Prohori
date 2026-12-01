@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/engine.dart';
@@ -10,7 +11,7 @@ class ProhoriApp extends StatefulWidget {
     super.key,
     required this.engine,
     this.pickDirectory = pickDirectoryWithSystemDialog,
-    this.initialThemeMode = ThemeMode.dark,
+    this.initialThemeMode = ThemeMode.system,
   });
 
   final ProhoriEngine engine;
@@ -69,7 +70,7 @@ class StartupErrorApp extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline, size: 40),
+              const Icon(CupertinoIcons.exclamationmark_circle, size: 40),
               const SizedBox(height: 12),
               const Text('Prohori could not start its engine.'),
               const SizedBox(height: 8),

@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
@@ -101,19 +102,19 @@ class ReportView extends StatelessWidget {
                   root: report.root,
                   entries: report.rootChildren,
                   empty: 'No subfolders in the scanned folder.',
-                  icon: Icons.folder_outlined,
+                  icon: CupertinoIcons.folder,
                 ),
                 _EntryList(
                   root: report.root,
                   entries: report.topDirs,
                   empty: 'No subfolders were measured.',
-                  icon: Icons.folder_outlined,
+                  icon: CupertinoIcons.folder,
                 ),
                 _EntryList(
                   root: report.root,
                   entries: report.topFiles,
                   empty: 'No files were found.',
-                  icon: Icons.insert_drive_file_outlined,
+                  icon: CupertinoIcons.doc,
                 ),
                 _IssueList(report: report),
               ],
@@ -145,7 +146,7 @@ class _EntryList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (entries.isEmpty) {
-      return EmptyState(icon: Icons.inbox_outlined, title: empty);
+      return EmptyState(icon: CupertinoIcons.tray, title: empty);
     }
     final max = entries.first.logicalBytes;
     return ListView.builder(
@@ -180,7 +181,7 @@ class _IssueList extends StatelessWidget {
     final issues = report.issues;
     if (issues.isEmpty) {
       return const EmptyState(
-        icon: Icons.check_circle_outline,
+        icon: CupertinoIcons.checkmark_circle,
         title: 'No issues',
         body: 'Every entry inside the scan boundary was measured.',
       );
@@ -204,8 +205,8 @@ class _IssueList extends StatelessWidget {
           dense: true,
           leading: Icon(
             x.kind == IssueKindDto.permissionDenied
-                ? Icons.lock_outline
-                : Icons.info_outline,
+                ? CupertinoIcons.lock
+                : CupertinoIcons.info_circle,
             size: 18,
           ),
           title: Text(issueLabel(x.kind)),

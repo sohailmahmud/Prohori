@@ -13,18 +13,19 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(28, 26, 28, 28),
       children: [
-        const SectionHeader('Settings'),
+        const PageHeader('Settings'),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               children: [
                 const Expanded(child: Text('Theme')),
                 ValueListenableBuilder(
                   valueListenable: themeMode,
                   builder: (context, mode, _) => SegmentedButton<ThemeMode>(
+                    showSelectedIcon: false,
                     segments: const [
                       ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
                       ButtonSegment(
@@ -48,7 +49,7 @@ class SettingsPage extends StatelessWidget {
         const SectionHeader('Privacy'),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Text(
               'Prohori works entirely offline. It has no account, telemetry, analytics or '
               'network requests. Scan history (paths and sizes, never file contents) is stored '
@@ -61,7 +62,7 @@ class SettingsPage extends StatelessWidget {
         const SectionHeader('Diagnostics'),
         Card(
           child: Column(
-            children: [
+            children: _separated(context, [
               _row('Engine version', info.engineVersion),
               _row('Database schema', 'v${info.schemaVersion}'),
               _row('Data location', info.databasePath),
@@ -87,13 +88,44 @@ class SettingsPage extends StatelessWidget {
                 'Cleanup items reconciled at start',
                 '${info.cleanupItemsReconciled}',
               ),
-            ],
+            ]),
           ),
         ),
       ],
     );
   }
 
-  Widget _row(String k, String v) =>
-      ListTile(dense: true, title: Text(k), subtitle: SelectableText(v));
+  /// A macOS Settings-style form row: label on the left, value on the right.
+  Widget _row(String k, String v) => Builder(
+    builder: (context) {
+      final t = Theme.of(context);
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 2, child: Text(k, style: t.textTheme.bodyMedium)),
+            const SizedBox(width: 16),
+            Expanded(
+              flex: 3,
+              child: SelectableText(
+                v,
+                textAlign: TextAlign.end,
+                style: t.textTheme.bodyMedium?.copyWith(
+                  color: t.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+
+  List<Widget> _separated(BuildContext context, List<Widget> rows) => [
+    for (var i = 0; i < rows.length; i++) ...[
+      if (i > 0) const Divider(indent: 14, endIndent: 0),
+      rows[i],
+    ],
+  ];
 }

@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
@@ -37,16 +38,16 @@ class OverviewPage extends StatelessWidget {
             .where((s) => s.status == ScanStatusDto.completed)
             .firstOrNull;
         return ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(28, 26, 28, 28),
           children: [
-            SectionHeader(
+            PageHeader(
               'Overview',
               subtitle: latest == null
                   ? 'No completed scans yet.'
                   : 'Latest completed scan: ${latest.rootPath} · ${formatTimestamp(latest.startedAtMs)}',
               trailing: FilledButton.icon(
                 onPressed: onNewScan,
-                icon: const Icon(Icons.manage_search, size: 18),
+                icon: const Icon(CupertinoIcons.doc_text_search, size: 18),
                 label: const Text('New scan'),
               ),
             ),
@@ -140,14 +141,14 @@ class OverviewPage extends StatelessWidget {
     }
     if (c.historyError != null) {
       return EmptyState(
-        icon: Icons.error_outline,
+        icon: CupertinoIcons.exclamationmark_circle,
         title: 'Could not load history',
         body: c.historyError,
       );
     }
     if (c.history.isEmpty) {
       return const EmptyState(
-        icon: Icons.history,
+        icon: CupertinoIcons.clock,
         title: 'No scans yet',
         body: 'Scan history is stored locally on this computer.',
       );
@@ -158,7 +159,7 @@ class OverviewPage extends StatelessWidget {
           for (final s in c.history)
             ListTile(
               dense: true,
-              leading: const Icon(Icons.folder_outlined, size: 18),
+              leading: const Icon(CupertinoIcons.folder, size: 18),
               title: Text(
                 s.rootPath,
                 maxLines: 1,

@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
@@ -48,9 +49,9 @@ class _InsightsPageState extends State<InsightsPage> {
         final c = widget.controller;
         final h = c.history;
         return ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(28, 26, 28, 28),
           children: [
-            SectionHeader(
+            PageHeader(
               'Insights',
               subtitle: 'Measured history from completed detections and folder scans.',
               trailing: Wrap(
@@ -59,13 +60,13 @@ class _InsightsPageState extends State<InsightsPage> {
                   OutlinedButton.icon(
                     key: const Key('copy-report'),
                     onPressed: () => _copy(false),
-                    icon: const Icon(Icons.copy_all_outlined, size: 18),
+                    icon: const Icon(CupertinoIcons.doc_on_clipboard, size: 18),
                     label: const Text('Copy report'),
                   ),
                   OutlinedButton.icon(
                     key: const Key('copy-redacted'),
                     onPressed: () => _copy(true),
-                    icon: const Icon(Icons.visibility_off_outlined, size: 18),
+                    icon: const Icon(CupertinoIcons.eye_slash, size: 18),
                     label: const Text('Copy redacted report'),
                   ),
                 ],
@@ -80,7 +81,7 @@ class _InsightsPageState extends State<InsightsPage> {
               )
             else if (c.error != null)
               EmptyState(
-                icon: Icons.error_outline,
+                icon: CupertinoIcons.exclamationmark_circle,
                 title: 'Could not load history',
                 body: c.error,
               )
@@ -126,7 +127,7 @@ class _InsightsPageState extends State<InsightsPage> {
             const SizedBox(height: 8),
             if (d.length < 2)
               EmptyState(
-                icon: Icons.insights_outlined,
+                icon: CupertinoIcons.chart_bar,
                 title: 'Not enough history yet',
                 body: d.isEmpty
                     ? 'Trends appear after two completed detections. Run detection in Applications, or schedule it in Automation.'
