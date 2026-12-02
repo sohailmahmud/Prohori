@@ -127,7 +127,10 @@ mod tests {
     use prohori_platform::process::{FixedProcessProbe, ProcessCheck};
 
     use super::*;
+    // Used by the quarantine tests, which run where the store exists (Unix).
+    #[cfg(unix)]
     use crate::api::cleanup::CleanupApprovalDto;
+    #[cfg(unix)]
     use crate::api::discovery::ClassificationDto;
 
     struct Fx {
