@@ -348,9 +348,7 @@ mod tests {
     use std::fs;
     use std::sync::Arc;
 
-    use prohori_discovery::DetectContext;
     use prohori_platform::process::{FixedProcessProbe, ProcessCheck};
-    use prohori_platform::{Environment, TargetOs};
 
     use super::*;
     use crate::api::rules::UserRuleKindDto;
@@ -385,9 +383,7 @@ mod tests {
             Arc::new(FixedProcessProbe(ProcessCheck::NotRunning)),
         )
         .expect("open");
-        let ctx = || {
-            DetectContext::new(Environment::new(TargetOs::Linux).with_var("HOME", home.as_os_str()))
-        };
+        let ctx = || crate::test_support::host_ctx(&home);
 
         let empty = e.build_report(true, Some(home.clone())).expect("report");
         assert!(empty.contains("No completed detection yet."), "{empty}");

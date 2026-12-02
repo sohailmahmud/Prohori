@@ -12,3 +12,5 @@ mod frb_generated;
 mod report;
 mod rules_engine;
 mod scheduler;
+#[cfg(test)]
+mod test_support;

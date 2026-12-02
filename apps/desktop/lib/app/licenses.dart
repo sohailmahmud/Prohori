@@ -26,7 +26,9 @@ final _separator = '\n${'-' * 80}\n';
 @visibleForTesting
 List<LicenseEntry> parseRustNotices(String text) {
   final entries = <LicenseEntry>[];
-  for (final block in text.split(_separator).skip(1)) {
+  // A Windows checkout may convert the file to CRLF line endings.
+  final normalized = text.replaceAll('\r\n', '\n');
+  for (final block in normalized.split(_separator).skip(1)) {
     final newline = block.indexOf('\n');
     if (!block.startsWith('Crates: ') || newline < 0) continue;
     final crates = block

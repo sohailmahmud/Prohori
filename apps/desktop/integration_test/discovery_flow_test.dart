@@ -55,16 +55,28 @@ void main() {
     await tester.tap(find.text('Applications'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('start-discovery')));
+    // Detection also inventories the real toolchain pub cache (see below),
+    // which can be large on CI runners, so allow up to a minute.
     for (
       var i = 0;
-      i < 100 && find.text('Detect again').evaluate().isEmpty;
+      i < 600 && find.text('Detect again').evaluate().isEmpty;
       i++
     ) {
       await tester.pump(const Duration(milliseconds: 100));
     }
+    expect(
+      find.text('Detect again'),
+      findsOneWidget,
+      reason: 'detection did not finish within 60 s',
+    );
     await tester.pumpAndSettle();
 
-    // First card is on screen; the list builds later cards lazily.
+    // Cards are ordered by size and built lazily: scroll Claude Code's into view.
+    await tester.scrollUntilVisible(
+      find.text('Claude Code'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Claude Code'), findsOneWidget);
 
     final r = (await engine.latestDiscovery())!;

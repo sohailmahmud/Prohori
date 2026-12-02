@@ -25,6 +25,16 @@ void main() {
     }
   });
 
+  test('notices with Windows (CRLF) line endings parse the same', () {
+    final text = File('assets/licenses/rust_crates.txt').readAsStringSync();
+    final lf = parseRustNotices(text.replaceAll('\r\n', '\n'));
+    final crlf = parseRustNotices(
+      text.replaceAll('\r\n', '\n').replaceAll('\n', '\r\n'),
+    );
+    expect(crlf.length, lf.length);
+    expect(lf, isNotEmpty);
+  });
+
   testWidgets('Settings opens the open-source licenses page', (t) async {
     t.view.physicalSize = const Size(1440, 1100);
     t.view.devicePixelRatio = 1.0;

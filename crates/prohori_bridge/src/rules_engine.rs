@@ -125,7 +125,6 @@ mod tests {
     use std::sync::Arc;
 
     use prohori_platform::process::{FixedProcessProbe, ProcessCheck};
-    use prohori_platform::{Environment, TargetOs};
 
     use super::*;
     use crate::api::cleanup::CleanupApprovalDto;
@@ -165,16 +164,18 @@ mod tests {
 
     impl Fx {
         fn ctx(&self) -> DetectContext {
-            DetectContext::new(
-                Environment::new(TargetOs::Linux).with_var("HOME", self.home.as_os_str()),
-            )
+            crate::test_support::host_ctx(&self.home)
+        }
+        /// `rel` starting with `/` is absolute from the filesystem root (`/` on
+        /// Unix, the home folder's drive on Windows); otherwise home-relative.
+        fn abs(&self, rel: &str) -> PathBuf {
+            match rel.strip_prefix('/') {
+                Some(r) => self.home.ancestors().last().expect("root").join(r),
+                None => self.home.join(rel),
+            }
         }
         fn add(&self, rel: &str, kind: UserRuleKindDto) -> anyhow::Result<UserRuleDto> {
-            let p = if rel.starts_with('/') {
-                PathBuf::from(rel)
-            } else {
-                self.home.join(rel)
-            };
+            let p = self.abs(rel);
             self.engine
                 .add_user_rule(&p.to_string_lossy(), kind, "test", Some(self.ctx()))
         }
@@ -195,10 +196,8 @@ mod tests {
                 "relative/dir".to_owned()
             } else if rel.is_empty() {
                 f.home.to_string_lossy().into_owned()
-            } else if rel.starts_with('/') {
-                rel.to_owned()
             } else {
-                f.home.join(rel).to_string_lossy().into_owned()
+                f.abs(rel).to_string_lossy().into_owned()
             };
             assert!(
                 f.engine
@@ -244,7 +243,7 @@ mod tests {
             .apps
             .iter()
             .flat_map(|a| a.resources.iter())
-            .find(|r| r.path.ends_with("/old-builds"))
+            .find(|r| crate::test_support::path_ends_with(&r.path, "old-builds"))
             .expect("rule item");
         assert_eq!(item.classification, ClassificationDto::ReviewRequired);
         assert!(
@@ -260,7 +259,7 @@ mod tests {
         let c = prev
             .candidates
             .iter()
-            .find(|c| c.path.ends_with("/old-builds"))
+            .find(|c| crate::test_support::path_ends_with(&c.path, "old-builds"))
             .expect("candidate");
         assert!(
             c.requires_acknowledgement && !c.selected_by_default && c.blockers.is_empty(),
@@ -295,7 +294,7 @@ mod tests {
         let cache = prev
             .candidates
             .iter()
-            .find(|c| c.path.ends_with("/.claude/cache"))
+            .find(|c| crate::test_support::path_ends_with(&c.path, ".claude/cache"))
             .expect("cache");
         let job = f
             .engine
@@ -338,7 +337,7 @@ mod tests {
         assert!(prev
             .candidates
             .iter()
-            .all(|c| !c.path.ends_with("/.claude/cache")));
+            .all(|c| !crate::test_support::path_ends_with(&c.path, ".claude/cache")));
     }
 
     #[test]

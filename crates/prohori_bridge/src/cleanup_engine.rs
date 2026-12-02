@@ -752,5 +752,52 @@ fn category_dto(c: ResourceCategory) -> ResourceCategoryDto {
     }
 }
 
-#[cfg(test)]
+// These tests move files through the quarantine store, which exists on Linux
+// and macOS. On Windows the store is unsupported by design (no identity checks
+// or handle-relative moves yet), so cleanup is refused there instead; that
+// refusal is what `windows_tests` checks.
+#[cfg(all(test, unix))]
 mod tests;
+
+#[cfg(all(test, windows))]
+mod windows_tests {
+    use std::sync::Arc;
+
+    use prohori_platform::process::{FixedProcessProbe, ProcessCheck};
+
+    use crate::api::cleanup::CleanupApprovalDto;
+    use crate::engine::Engine;
+
+    #[test]
+    fn cleanup_is_refused_where_quarantine_is_unsupported() {
+        let t = tempfile::tempdir().expect("tempdir");
+        let home = t.path().join("home");
+        let cache = home.join(".claude").join("cache");
+        std::fs::create_dir_all(&cache).expect("mkdir");
+        std::fs::write(cache.join("changelog.md"), [7u8; 300]).expect("write");
+        let (engine, _) = Engine::open_with(
+            &t.path().join("data"),
+            Arc::new(FixedProcessProbe(ProcessCheck::NotRunning)),
+        )
+        .expect("open");
+        let p = engine
+            .prepare_cleanup_preview(Some(crate::test_support::host_ctx(&home)))
+            .expect("preview");
+        assert!(!p.quarantine_available);
+        let ids: Vec<u32> = p.candidates.iter().map(|c| c.id).collect();
+        let err = engine
+            .approve_cleanup(&CleanupApprovalDto {
+                preview_id: p.preview_id,
+                item_ids: ids,
+                acknowledged_ids: vec![],
+                understands_quarantine_is_not_backup: true,
+            })
+            .err()
+            .expect("approval must be refused");
+        assert!(
+            err.to_string().contains("quarantine is unavailable"),
+            "{err}"
+        );
+        assert!(cache.join("changelog.md").exists(), "nothing was moved");
+    }
+}

@@ -136,9 +136,11 @@ fn top_n_limits_are_respected() {
 fn unicode_and_deep_paths() {
     let t = tempfile::tempdir().expect("tempdir");
     write(&t.path().join("প্রহরী/日本語/emoji 🚀.txt"), 42);
+    // 200 levels with one-letter names: deep, but within macOS's 1,024-byte
+    // PATH_MAX (Linux allows 4,096; Rust's std uses long paths on Windows).
     let mut deep = t.path().join("deep");
-    for i in 0..200 {
-        deep.push(format!("level_{i:03}"));
+    for _ in 0..200 {
+        deep.push("d");
     }
     write(&deep.join("leaf.bin"), 8);
     let r = run(t.path(), &opts(2));
