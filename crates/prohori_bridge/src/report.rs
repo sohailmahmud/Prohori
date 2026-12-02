@@ -70,8 +70,13 @@ struct Paths {
 
 impl Paths {
     fn show(&self, p: &Path) -> String {
+        // Same form as the app (tildePath): `~` plus the platform's separator,
+        // so Windows shows `~\.claude\cache` rather than a mixed `~/.claude\cache`.
         if let Some(rest) = self.home.as_ref().and_then(|h| p.strip_prefix(h).ok()) {
-            return format!("~/{}", rest.display());
+            if rest.as_os_str().is_empty() {
+                return "~".into();
+            }
+            return format!("~{}{}", std::path::MAIN_SEPARATOR, rest.display());
         }
         p.display().to_string()
     }
