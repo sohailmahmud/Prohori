@@ -3,10 +3,15 @@
 | Platform | Build | Tests | Status |
 |---|---|---|---|
 | Linux x64 (Ubuntu 24.04) | `flutter build linux --release` ✅ | Rust ✅, Flutter ✅, integration ✅ (xvfb) | **Verified** |
-| macOS | Scaffolded (`apps/desktop/macos`, cargokit podspec) | Not run | **Unverified** |
-| Windows 10/11 | Scaffolded (`apps/desktop/windows`, cargokit CMake) | Not run | **Unverified** |
+| macOS (`macos-latest`, arm64) | `flutter build macos --release` ✅ in CI | Rust ✅, Flutter widget ✅ in CI; end-to-end not run | **Builds and tests pass; app not yet launched** |
+| Windows (`windows-2022`) | `flutter build windows --release` ✅ in CI | Rust ✅, Flutter widget ✅ in CI; end-to-end not run | **Builds and tests pass; app not yet launched** |
 
-Cross-platform support is not claimed until each platform's CI job passes.
+CI (2026-12-02) builds the app and runs every Rust and Flutter test on all three platforms.
+That is not yet full support: nobody has launched the app on macOS or Windows, the
+end-to-end tests run on Linux only, and cleanup stays disabled on Windows (the quarantine
+store is unsupported there) and on macOS until a process check exists. On Windows, tests
+that need the quarantine store run on Unix only; a Windows test checks that cleanup is
+refused there.
 
 ## Packaging
 

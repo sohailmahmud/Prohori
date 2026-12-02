@@ -10,7 +10,7 @@ Status of release readiness for **0.1.0** as of 2026-11-30. Each line says wheth
 | B-1 | Choose a license and add `LICENSE` | **Done** (2026-12-02) | Apache-2.0, chosen by the owner; the project will be a public open-source product. `LICENSE`, `NOTICE`, crate metadata, the `.deb` copyright file and third-party notices (`scripts/third_party_licenses.py`, shown in Settings) are in place. |
 | B-2 | Real maintainer identity in the Debian control file | **Open** | `scripts/package_linux.sh` uses the placeholder `maintainers@prohori.invalid`. Set `PROHORI_MAINTAINER` (or the `PROHORI_MAINTAINER` repository variable for the release workflow). |
 | B-3 | Signing keys | **Open** | Linux: GPG key (`LINUX_GPG_PRIVATE_KEY`, `LINUX_GPG_KEY_ID`). macOS: Developer ID certificate and notary API key. Windows: Authenticode certificate. Secret names are in `.github/workflows/release.yml`. Signing was verified on Linux with a throwaway key only. |
-| B-4 | macOS and Windows builds | **Open: never built** | The release workflow jobs exist but have never run. macOS cleanup is blocked until a process check exists; Windows cleanup is blocked entirely (see `docs/platform/PLATFORM_SUPPORT.md`). Do not ship either until its CI job and the full test suite pass there. |
+| B-4 | macOS and Windows builds | **Partly done** | Since 2026-12-02 CI builds the app and passes every Rust and Flutter test on both. Still open: launch and verify the app by hand, run the end-to-end tests there, and run the release workflow. macOS cleanup is blocked until a process check exists; Windows cleanup is blocked entirely (see `docs/platform/PLATFORM_SUPPORT.md`). |
 | B-5 | Memory on real GPU hardware | **Open** | 354 MB RSS measured under Mesa software rendering (aim: < 250 MB). Measure with `scripts/bench_app.sh` on a machine with a GPU. See `docs/testing/PERFORMANCE.md`. |
 | B-6 | Independent review of `prohori_quarantine` | **Open** | The only crate that changes files. Review by someone other than its author. |
 | B-7 | Screen-reader pass | **Open** | Automated semantics and contrast checks pass; no Orca/VoiceOver/Narrator session has been done. See `docs/testing/ACCESSIBILITY.md`. |
@@ -23,8 +23,8 @@ Status of release readiness for **0.1.0** as of 2026-11-30. Each line says wheth
 | L-2 | Enable GitHub private vulnerability reporting | **Open: owner** | `SECURITY.md` and the issue template link to it (Settings › Code security). |
 | L-3 | Make the repository public | **Open: owner** | Settings › General › Danger zone. Everything in history becomes public, including merge-commit author emails; enable "Keep my email addresses private" in GitHub settings for future merges. |
 | L-4 | Protect `main` | **Open: owner** | Require pull requests and passing checks before merging. |
-| L-5 | Fix the Windows CI test build | **Open** | `crates/prohori_cleanup/src/tests.rs` uses Unix-only APIs without `cfg(unix)`, so the Windows job fails to compile tests. |
-| L-6 | macOS CI runner | **Open: owner** | GitHub cancelled the macOS jobs ("configuration … is not supported"); the runner label or account plan needs changing. |
+| L-5 | Windows CI | **Done** | Tests made portable (host-OS environments, path separators, CRLF-safe notices); Unix-only simulations gated with a Windows refusal test. All Windows jobs pass. |
+| L-6 | macOS CI runner | **Done** | `macos-14` is no longer offered; CI uses `macos-latest`. Jobs can be cancelled when GitHub has no free macOS runner; re-run them. |
 | L-7 | License files, notices, contributor docs, templates, Dependabot | **Done** | `LICENSE`, `NOTICE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), issue and PR templates, `.github/dependabot.yml`. |
 
 ## Done (Linux)

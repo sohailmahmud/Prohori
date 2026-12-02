@@ -18,8 +18,8 @@ space only through a reversible, approval-gated quarantine.
 
 > [!IMPORTANT]
 > Prohori is open source under the [Apache License 2.0](LICENSE) and is **not yet released**:
-> release signing keys are not configured, and the macOS and Windows builds have not been
-> built or verified. See [Project status](#project-status) for exactly what is verified and
+> release signing keys are not configured, and the macOS and Windows apps build and pass
+> their tests in CI but have not yet been launched or verified by hand. See [Project status](#project-status) for exactly what is verified and
 > what is open.
 
 ---
@@ -138,8 +138,8 @@ Every location and classification is backed by a cited source in the
 | Platform | Build | Tests | Packages | Status |
 |---|---|---|---|---|
 | **Linux x64** (Ubuntu 24.04) | ✅ | ✅ unit, widget, end-to-end | `.deb` and tarball, verified install and launch | **Verified** |
-| **macOS** | Scaffolded | Not run | Zipped `.app`, signing and notarization hooks (never run) | **Unverified**. Cleanup blocked until a process check exists |
-| **Windows 10/11** | Scaffolded | Not run | Zipped release folder, signing hook (never run) | **Unverified**. Cleanup blocked |
+| **macOS** | ✅ in CI | ✅ unit and widget in CI | Zipped `.app`, signing and notarization hooks (never run) | **Builds and tests pass; not yet launched**. Cleanup blocked until a process check exists |
+| **Windows 10/11** | ✅ in CI | ✅ unit and widget in CI | Zipped release folder, signing hook (never run) | **Builds and tests pass; not yet launched**. Cleanup blocked |
 
 Prohori does not claim a platform works until it has been built and tested there.
 Details: [Platform support](docs/platform/PLATFORM_SUPPORT.md).
@@ -262,7 +262,7 @@ Further reading: [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
 ```bash
 cd apps/desktop
 flutter pub get
-flutter run -d linux                 # macOS and Windows are not yet verified
+flutter run -d linux                 # macOS and Windows build in CI but are not yet verified by hand
 flutter build linux --release        # cargokit compiles the Rust engine automatically
 ```
 
@@ -326,7 +326,7 @@ scripts/             quality gates, dependency scan, benchmarks, packaging
 |---|---|---|
 | B-2 | Real maintainer identity for packages | Project owner |
 | B-3 | Release signing keys (GPG, Apple Developer ID, Authenticode) | Project owner |
-| B-4 | Build and verify macOS and Windows | Engineering |
+| B-4 | Launch and verify macOS and Windows (they build and pass tests in CI) | Engineering |
 | B-5 | Measure memory on GPU hardware (target < 250 MB) | Engineering |
 | B-6 | Independent review of `prohori_quarantine` | Reviewer other than the author |
 | B-7 | Manual screen-reader pass | Engineering |
