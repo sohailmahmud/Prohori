@@ -1,0 +1,34 @@
+name: Detector request
+description: Ask Prohori to recognise a new tool, or a new location of a supported tool.
+labels: [detector]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Prohori only classifies locations backed by a source. **Official documentation** is required to offer anything for cleanup;
+        community reports can only make data protected. Please do not attach real files.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool and version
+    validations:
+      required: true
+  - type: textarea
+    id: locations
+    attributes:
+      label: Locations per platform
+      description: Default paths and the environment variables that change them, for Linux, macOS and Windows.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Links to official documentation for each path and for what it stores. Quote the relevant sentence.
+    validations:
+      required: true
+  - type: textarea
+    id: contents
+    attributes:
+      label: What each location holds
+      description: Which parts are caches the tool rebuilds, and which hold credentials, history, settings or user content.

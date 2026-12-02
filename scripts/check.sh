@@ -12,6 +12,7 @@ fi
 echo "== Rust: format";  cargo fmt --all -- --check
 echo "== Rust: clippy";  cargo clippy --workspace --all-targets -- -D warnings
 echo "== Rust: tests";   cargo test --workspace
+echo "== Licenses: third-party notices up to date"; python3 scripts/third_party_licenses.py --check
 
 cd apps/desktop
 echo "== Flutter: codegen up to date"

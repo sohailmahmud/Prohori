@@ -54,6 +54,8 @@ jobs:
       - run: rustup show
       - working-directory: apps/desktop
         run: flutter build macos --release
+      - name: Add license files (before signing)
+        run: cp LICENSE NOTICE apps/desktop/build/macos/Build/Products/Release/Prohori.app/Contents/Resources/
       - name: Sign and notarize (only with secrets)
         if: env.HAS_CERT == 'true'
         env:
@@ -97,6 +99,9 @@ jobs:
       - run: rustup show
       - working-directory: apps/desktop
         run: flutter build windows --release
+      - name: Add license files
+        shell: pwsh
+        run: Copy-Item LICENSE, NOTICE apps/desktop/build/windows/x64/runner/Release/
       - name: Sign (only with secrets)
         if: env.HAS_CERT == 'true'
         shell: pwsh

@@ -21,6 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/osv_scan.py
+      - name: Third-party license notices are up to date
+        run: python3 scripts/third_party_licenses.py --check
 
   rust:
     name: Rust (${{ matrix.os }})

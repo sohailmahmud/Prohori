@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/common.dart';
@@ -60,6 +61,41 @@ class SettingsPage extends StatelessWidget {
                 'only in the local database below.',
                 style: t.textTheme.bodyMedium,
               ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          const SectionHeader('About'),
+          Card(
+            child: Column(
+              children: separated([
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Text(
+                    'Prohori is open source under the Apache License 2.0. '
+                    'Copyright 2026 The Prohori Authors.',
+                    style: t.textTheme.bodyMedium,
+                  ),
+                ),
+                ListTile(
+                  key: const Key('open-source-licenses'),
+                  title: const Text('Open-source licenses'),
+                  subtitle: const Text(
+                    'Licenses of the Rust crates, Dart packages and font included in Prohori',
+                  ),
+                  trailing: const Icon(CupertinoIcons.chevron_right, size: 15),
+                  onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: 'Prohori',
+                    applicationVersion: info.engineVersion,
+                    applicationLegalese:
+                        'Copyright 2026 The Prohori Authors.\n'
+                        'Licensed under the Apache License, Version 2.0.',
+                  ),
+                ),
+              ]),
             ),
           ),
           const SizedBox(height: 20),

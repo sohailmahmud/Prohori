@@ -26,7 +26,9 @@ Product brief: `docs/product/MASTER_PROMPT.md`. Current phase and status: `READM
 ## Commands
 - All gates: `scripts/check.sh` (add `--integration` for the end-to-end test; Linux needs xvfb; `--deps` for the OSV scan).
 - Benchmarks: `cargo run --release -p prohori_scanner --example bench_scan`; `scripts/bench_app.sh`. Packages: `scripts/package_linux.sh`.
-- Release status and blockers: `docs/release/RELEASE_CHECKLIST.md`. Do not publish packages while the license is unset.
+- Release status and blockers: `docs/release/RELEASE_CHECKLIST.md`. Prohori is open source under Apache-2.0 (public repo).
+- Dependency changed (`Cargo.lock`): `python3 scripts/third_party_licenses.py` regenerates the bundled Rust notices (a gate checks it).
+  New dependencies must have an Apache-2.0-compatible permissive license; no copyleft.
 - Bridge API changed (`crates/prohori_bridge/src/api`): `cd apps/desktop && flutter_rust_bridge_codegen generate` (codegen 2.13.0).
 - Flutter is 3.50.1. Material is imported from `package:material_ui/material_ui.dart`.
 - UI follows Apple HIG (ADR-0016): style through `lib/app/theme.dart` tokens and shared widgets, use `CupertinoIcons`,
