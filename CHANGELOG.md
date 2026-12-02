@@ -21,7 +21,10 @@ not been built or tested. See `docs/release/RELEASE_CHECKLIST.md` for what block
 - Your own rules: protect a folder, or mark it for review. Rules can never make anything
   disposable.
 - Scheduled read-only scans while the app is open.
-- Dark and light themes; keyboard navigation; labelled controls.
+- macOS-style interface: sidebar, fixed toolbars, sheets, tables, menu bar (macOS) and
+  keyboard shortcuts (⌘1–⌘7, ⌘,; Ctrl elsewhere). Follows the system's light or dark
+  appearance. Inter font on Linux and Windows (SIL OFL 1.1).
+- Keyboard navigation; labelled controls; WCAG AA text contrast in both appearances.
 - Linux tarball and `.deb` packaging with checksums and optional GPG signatures.
 
 ### Security

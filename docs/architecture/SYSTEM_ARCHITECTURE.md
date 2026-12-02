@@ -2,7 +2,7 @@
 
 ```text
 ┌──────────────────────── Flutter desktop (apps/desktop) ────────────────────────┐
-│ app/ shell + theme  ·  features/ overview, explorer, settings, planned         │
+│ app/ shell + theme  ·  features/ (one folder per sidebar section)              │
 │ ScanController (ChangeNotifier)  ──uses──►  ProhoriEngine (abstract interface) │
 │                                              └─ RustEngine (generated bridge)   │
 └───────────────────────────────┬─────────────────────────────────────────────────┘

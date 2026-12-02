@@ -27,6 +27,7 @@ Every filesystem test builds a synthetic fixture inside a fresh temporary direct
 | Integration | `apps/desktop/integration_test/scan_flow_test.dart` | Real UI + bridge + scanner + SQLite against a fixture; exact sizes; history persisted; fixture unchanged |
 | Integration | `apps/desktop/integration_test/cleanup_flow_test.dart` | Real app with fake HOME: review → acknowledge → confirm → quarantine → restore via the UI. In a PID namespace (check.sh, Linux) it exercises the full path; with a visible Claude Code process, it verifies the blocked path |
 | Widget (Phase 5) | `apps/desktop/test/phase5_test.dart` | Insights empty state, chart segments, table, per-tool and folder change, Overview trend, clipboard report, schedule changes, rule dialogs and refusal |
+| Shortcuts | `apps/desktop/test/shortcuts_test.dart` | Ctrl+number opens sections; Ctrl+, opens Settings |
 | Accessibility | `apps/desktop/test/accessibility_test.dart` | Every page populated, dark and light: labelled tap targets and text contrast; keyboard-only path to Review cleanup |
 | Benchmarks (manual) | `prohori_scanner/examples/bench_scan.rs`, `scripts/bench_app.sh` | Scan throughput, memory and cancel latency; app first frame, memory, idle CPU, and no AF_INET/AF_INET6 sockets (strace) |
 | Dependencies | `scripts/osv_scan.py` (CI `dependency-scan`) | Known vulnerabilities in locked crates and pub packages |

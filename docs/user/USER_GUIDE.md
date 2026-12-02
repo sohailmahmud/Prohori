@@ -24,6 +24,9 @@ delete quarantined items before removing it.**
 
 ## The sections
 
+The sidebar lists the sections. Each page has a toolbar at the top with its title and
+actions.
+
 | Section | What it does |
 |---|---|
 | **Overview** | Totals from your latest detection: protected, unknown, needs review and verified disposable. Shows a trend once you have two detections. |
@@ -33,7 +36,16 @@ delete quarantined items before removing it.**
 | **Quarantine** | Restore items, or delete them permanently. |
 | **Insights** | Storage over time, by tool and by folder. Copy a report to the clipboard, optionally with paths removed. |
 | **Automation** | Scheduled read-only scans while the app is open, and your own rules. |
-| **Settings** | Theme (dark, light or system), privacy, and Diagnostics (where your data and quarantine are stored). |
+| **Settings** | Theme (follows the system by default; or always dark or light), privacy, and Diagnostics (where your data and quarantine are stored). |
+
+### Keyboard shortcuts
+
+| Shortcut (Linux, Windows) | macOS | Opens |
+|---|---|---|
+| Ctrl+1 … Ctrl+7 | ⌘1 … ⌘7 | Overview, Applications, Explorer, Cleanup, Quarantine, Insights, Automation |
+| Ctrl+, | ⌘, | Settings |
+
+Tab and Shift+Tab move between controls; Enter or Space activates the focused one.
 
 ## What the classifications mean
 

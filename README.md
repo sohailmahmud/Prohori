@@ -30,7 +30,8 @@ no telemetry, no network · explicit approval before any destructive operation �
 
 | Area | State |
 |---|---|
-| Flutter desktop shell, 8-section navigation, dark/light themes | Implemented, tested (Linux) |
+| Flutter desktop shell in a macOS-style design (sidebar, toolbars, sheets; [ADR-0016](docs/decisions/0016-apple-hig-design-language.md)), light/dark following the system | Implemented, tested (Linux); macOS menu bar and title bar not yet built on a Mac |
+| Keyboard shortcuts ⌘1–⌘7 / ⌘, (Ctrl on Linux and Windows) | Implemented, tested (Linux) |
 | Rust engine ↔ Dart typed bridge (flutter_rust_bridge 2.13.0) | Implemented, tested (Linux) |
 | Read-only scanner: streaming, bounded workers, progress, cancellation | Implemented, tested (Linux) |
 | Symlink / mount-boundary / hard-link handling | Implemented, tested (Linux) |
@@ -59,7 +60,7 @@ no telemetry, no network · explicit approval before any destructive operation �
 
 ```text
 apps/desktop/            Flutter desktop app (UI only; no filesystem mutation)
-  lib/app/               app, theme, navigation shell
+  lib/app/               app, theme, sidebar shell, menu bar and shortcuts
   lib/data/              ProhoriEngine interface + Rust-backed implementation
   lib/features/          overview, explorer (scan), settings, planned sections
   lib/src/rust/          generated bridge code (do not edit)
