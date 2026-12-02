@@ -1,0 +1,13 @@
+[package]
+name = "prohori_platform"
+description = "OS conventions: user home and standard per-user directories, resolved from an injectable environment."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

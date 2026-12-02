@@ -12,3 +12,5 @@ Thumbs.db
 # Local databases or fixtures created while developing
 *.sqlite3
 *.sqlite3-*
+/dist/
+__pycache__/

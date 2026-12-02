@@ -4,13 +4,26 @@ use rusqlite::Connection;
 use crate::db_err;
 
 /// Ordered, append-only list of migrations. Never edit a released migration.
-const MIGRATIONS: &[(i64, &str, &str)] = &[(
-    1,
-    "scan_sessions",
-    include_str!("../migrations/0001_scan_sessions.sql"),
-)];
+const MIGRATIONS: &[(i64, &str, &str)] = &[
+    (
+        1,
+        "scan_sessions",
+        include_str!("../migrations/0001_scan_sessions.sql"),
+    ),
+    (
+        2,
+        "discovery",
+        include_str!("../migrations/0002_discovery.sql"),
+    ),
+    (3, "cleanup", include_str!("../migrations/0003_cleanup.sql")),
+    (
+        4,
+        "settings_and_rules",
+        include_str!("../migrations/0004_settings_and_rules.sql"),
+    ),
+];
 
-pub const LATEST_VERSION: i64 = 1;
+pub const LATEST_VERSION: i64 = 4;
 
 pub fn current_version(conn: &Connection) -> Result<i64> {
     conn.query_row(
@@ -83,6 +96,48 @@ mod tests {
             [],
         );
         assert!(err.is_err(), "orphan row must be rejected");
+    }
+
+    #[test]
+    fn migrations_are_contiguous() {
+        for (i, (v, _, _)) in super::MIGRATIONS.iter().enumerate() {
+            assert_eq!(*v, i as i64 + 1);
+        }
+        assert_eq!(super::MIGRATIONS.len() as i64, super::LATEST_VERSION);
+    }
+
+    #[test]
+    fn upgrades_a_v1_database() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let p = dir.path().join("p.db");
+        {
+            let conn = rusqlite::Connection::open(&p).expect("open");
+            conn.execute_batch(
+                "CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at_ms INTEGER NOT NULL);",
+            )
+            .expect("create");
+            conn.execute_batch(super::MIGRATIONS[0].2).expect("v1");
+            conn.execute(
+                "INSERT INTO schema_migrations VALUES (1, 'scan_sessions', 0)",
+                [],
+            )
+            .expect("insert");
+            conn.execute(
+                "INSERT INTO scan_sessions (root_path, status, started_at_ms, engine_version) VALUES ('/r', 'completed', 1, '0.1.0')",
+                [],
+            )
+            .expect("row");
+        }
+        let db = Database::open(&p).expect("upgrade");
+        assert_eq!(
+            super::current_version(db.conn()).expect("v"),
+            super::LATEST_VERSION
+        );
+        assert_eq!(
+            db.list_scans(10).expect("list").len(),
+            1,
+            "v1 data preserved"
+        );
     }
 
     #[test]

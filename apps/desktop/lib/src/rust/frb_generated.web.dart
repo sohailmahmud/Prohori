@@ -6,6 +6,12 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/automation.dart';
+import 'api/cleanup.dart';
+import 'api/discovery.dart';
+import 'api/docker.dart';
+import 'api/insights.dart';
+import 'api/rules.dart';
 import 'api/scan.dart';
 
 import 'dart:async';
@@ -27,13 +33,42 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AnyhowException dco_decode_AnyhowException(dynamic raw);
 
   @protected
+  RustStreamSink<CleanupEvent> dco_decode_StreamSink_cleanup_event_Sse(
+    dynamic raw,
+  );
+
+  @protected
+  RustStreamSink<DiscoveryEvent> dco_decode_StreamSink_discovery_event_Sse(
+    dynamic raw,
+  );
+
+  @protected
   RustStreamSink<ScanEvent> dco_decode_StreamSink_scan_event_Sse(dynamic raw);
 
   @protected
   String dco_decode_String(dynamic raw);
 
   @protected
+  AppTotalDto dco_decode_app_total_dto(dynamic raw);
+
+  @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  CleanupApprovalDto dco_decode_box_autoadd_cleanup_approval_dto(dynamic raw);
+
+  @protected
+  CleanupItemStateDto dco_decode_box_autoadd_cleanup_item_state_dto(
+    dynamic raw,
+  );
+
+  @protected
+  CleanupOperationStateDto dco_decode_box_autoadd_cleanup_operation_state_dto(
+    dynamic raw,
+  );
+
+  @protected
+  DiscoveryReportDto dco_decode_box_autoadd_discovery_report_dto(dynamic raw);
 
   @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
@@ -51,6 +86,54 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
+  ClassificationDto dco_decode_classification_dto(dynamic raw);
+
+  @protected
+  ClassificationTotalsDto dco_decode_classification_totals_dto(dynamic raw);
+
+  @protected
+  CleanupApprovalDto dco_decode_cleanup_approval_dto(dynamic raw);
+
+  @protected
+  CleanupCandidateDto dco_decode_cleanup_candidate_dto(dynamic raw);
+
+  @protected
+  CleanupEvent dco_decode_cleanup_event(dynamic raw);
+
+  @protected
+  CleanupEventKind dco_decode_cleanup_event_kind(dynamic raw);
+
+  @protected
+  CleanupItemStateDto dco_decode_cleanup_item_state_dto(dynamic raw);
+
+  @protected
+  CleanupOperationStateDto dco_decode_cleanup_operation_state_dto(dynamic raw);
+
+  @protected
+  CleanupPreviewDto dco_decode_cleanup_preview_dto(dynamic raw);
+
+  @protected
+  ConfidenceDto dco_decode_confidence_dto(dynamic raw);
+
+  @protected
+  DiscoveredAppDto dco_decode_discovered_app_dto(dynamic raw);
+
+  @protected
+  DiscoveryEvent dco_decode_discovery_event(dynamic raw);
+
+  @protected
+  DiscoveryEventKind dco_decode_discovery_event_kind(dynamic raw);
+
+  @protected
+  DiscoveryReportDto dco_decode_discovery_report_dto(dynamic raw);
+
+  @protected
+  DockerUsageDto dco_decode_docker_usage_dto(dynamic raw);
+
+  @protected
+  DockerUsageRowDto dco_decode_docker_usage_row_dto(dynamic raw);
+
+  @protected
   EngineInfo dco_decode_engine_info(dynamic raw);
 
   @protected
@@ -58,6 +141,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   EntrySummaryDto dco_decode_entry_summary_dto(dynamic raw);
+
+  @protected
+  EvidenceKindDto dco_decode_evidence_kind_dto(dynamic raw);
+
+  @protected
+  HistoryPointDto dco_decode_history_point_dto(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -69,10 +158,55 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   IssueKindDto dco_decode_issue_kind_dto(dynamic raw);
 
   @protected
+  ItemOutcomeDto dco_decode_item_outcome_dto(dynamic raw);
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw);
+
+  @protected
+  List<AppTotalDto> dco_decode_list_app_total_dto(dynamic raw);
+
+  @protected
+  List<CleanupCandidateDto> dco_decode_list_cleanup_candidate_dto(dynamic raw);
+
+  @protected
+  List<DiscoveredAppDto> dco_decode_list_discovered_app_dto(dynamic raw);
+
+  @protected
+  List<DockerUsageRowDto> dco_decode_list_docker_usage_row_dto(dynamic raw);
+
+  @protected
   List<EntrySummaryDto> dco_decode_list_entry_summary_dto(dynamic raw);
 
   @protected
+  List<HistoryPointDto> dco_decode_list_history_point_dto(dynamic raw);
+
+  @protected
+  List<ItemOutcomeDto> dco_decode_list_item_outcome_dto(dynamic raw);
+
+  @protected
+  List<LocationDto> dco_decode_list_location_dto(dynamic raw);
+
+  @protected
+  Int64List dco_decode_list_prim_i_64_strict(dynamic raw);
+
+  @protected
+  Uint32List dco_decode_list_prim_u_32_strict(dynamic raw);
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<QuarantineItemDto> dco_decode_list_quarantine_item_dto(dynamic raw);
+
+  @protected
+  List<ResourceDto> dco_decode_list_resource_dto(dynamic raw);
+
+  @protected
+  List<RootPointDto> dco_decode_list_root_point_dto(dynamic raw);
+
+  @protected
+  List<RootSeriesDto> dco_decode_list_root_series_dto(dynamic raw);
 
   @protected
   List<ScanIssueDto> dco_decode_list_scan_issue_dto(dynamic raw);
@@ -81,7 +215,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanSessionDto> dco_decode_list_scan_session_dto(dynamic raw);
 
   @protected
+  List<UserRuleDto> dco_decode_list_user_rule_dto(dynamic raw);
+
+  @protected
+  LocationDto dco_decode_location_dto(dynamic raw);
+
+  @protected
+  LocationStatusDto dco_decode_location_status_dto(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  CleanupItemStateDto? dco_decode_opt_box_autoadd_cleanup_item_state_dto(
+    dynamic raw,
+  );
+
+  @protected
+  CleanupOperationStateDto?
+  dco_decode_opt_box_autoadd_cleanup_operation_state_dto(dynamic raw);
+
+  @protected
+  DiscoveryReportDto? dco_decode_opt_box_autoadd_discovery_report_dto(
+    dynamic raw,
+  );
 
   @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
@@ -94,6 +251,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  QuarantineItemDto dco_decode_quarantine_item_dto(dynamic raw);
+
+  @protected
+  ResourceCategoryDto dco_decode_resource_category_dto(dynamic raw);
+
+  @protected
+  ResourceDto dco_decode_resource_dto(dynamic raw);
+
+  @protected
+  RestoreConflictPolicyDto dco_decode_restore_conflict_policy_dto(dynamic raw);
+
+  @protected
+  RiskLevelDto dco_decode_risk_level_dto(dynamic raw);
+
+  @protected
+  RootPointDto dco_decode_root_point_dto(dynamic raw);
+
+  @protected
+  RootSeriesDto dco_decode_root_series_dto(dynamic raw);
 
   @protected
   ScanEvent dco_decode_scan_event(dynamic raw);
@@ -123,6 +301,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanTotalsDto dco_decode_scan_totals_dto(dynamic raw);
 
   @protected
+  ScheduleDto dco_decode_schedule_dto(dynamic raw);
+
+  @protected
+  StorageHistoryDto dco_decode_storage_history_dto(dynamic raw);
+
+  @protected
   int dco_decode_u_32(dynamic raw);
 
   @protected
@@ -132,7 +316,23 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void dco_decode_unit(dynamic raw);
 
   @protected
+  UserRuleDto dco_decode_user_rule_dto(dynamic raw);
+
+  @protected
+  UserRuleKindDto dco_decode_user_rule_kind_dto(dynamic raw);
+
+  @protected
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
+
+  @protected
+  RustStreamSink<CleanupEvent> sse_decode_StreamSink_cleanup_event_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<DiscoveryEvent> sse_decode_StreamSink_discovery_event_Sse(
+    SseDeserializer deserializer,
+  );
 
   @protected
   RustStreamSink<ScanEvent> sse_decode_StreamSink_scan_event_Sse(
@@ -143,7 +343,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  AppTotalDto sse_decode_app_total_dto(SseDeserializer deserializer);
+
+  @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  CleanupApprovalDto sse_decode_box_autoadd_cleanup_approval_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CleanupItemStateDto sse_decode_box_autoadd_cleanup_item_state_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CleanupOperationStateDto sse_decode_box_autoadd_cleanup_operation_state_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DiscoveryReportDto sse_decode_box_autoadd_discovery_report_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
@@ -165,6 +388,72 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
+  ClassificationDto sse_decode_classification_dto(SseDeserializer deserializer);
+
+  @protected
+  ClassificationTotalsDto sse_decode_classification_totals_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CleanupApprovalDto sse_decode_cleanup_approval_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CleanupCandidateDto sse_decode_cleanup_candidate_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CleanupEvent sse_decode_cleanup_event(SseDeserializer deserializer);
+
+  @protected
+  CleanupEventKind sse_decode_cleanup_event_kind(SseDeserializer deserializer);
+
+  @protected
+  CleanupItemStateDto sse_decode_cleanup_item_state_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CleanupOperationStateDto sse_decode_cleanup_operation_state_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CleanupPreviewDto sse_decode_cleanup_preview_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ConfidenceDto sse_decode_confidence_dto(SseDeserializer deserializer);
+
+  @protected
+  DiscoveredAppDto sse_decode_discovered_app_dto(SseDeserializer deserializer);
+
+  @protected
+  DiscoveryEvent sse_decode_discovery_event(SseDeserializer deserializer);
+
+  @protected
+  DiscoveryEventKind sse_decode_discovery_event_kind(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DiscoveryReportDto sse_decode_discovery_report_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DockerUsageDto sse_decode_docker_usage_dto(SseDeserializer deserializer);
+
+  @protected
+  DockerUsageRowDto sse_decode_docker_usage_row_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   EngineInfo sse_decode_engine_info(SseDeserializer deserializer);
 
   @protected
@@ -172,6 +461,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   EntrySummaryDto sse_decode_entry_summary_dto(SseDeserializer deserializer);
+
+  @protected
+  EvidenceKindDto sse_decode_evidence_kind_dto(SseDeserializer deserializer);
+
+  @protected
+  HistoryPointDto sse_decode_history_point_dto(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -183,12 +478,73 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   IssueKindDto sse_decode_issue_kind_dto(SseDeserializer deserializer);
 
   @protected
+  ItemOutcomeDto sse_decode_item_outcome_dto(SseDeserializer deserializer);
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer);
+
+  @protected
+  List<AppTotalDto> sse_decode_list_app_total_dto(SseDeserializer deserializer);
+
+  @protected
+  List<CleanupCandidateDto> sse_decode_list_cleanup_candidate_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<DiscoveredAppDto> sse_decode_list_discovered_app_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<DockerUsageRowDto> sse_decode_list_docker_usage_row_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<EntrySummaryDto> sse_decode_list_entry_summary_dto(
     SseDeserializer deserializer,
   );
 
   @protected
+  List<HistoryPointDto> sse_decode_list_history_point_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ItemOutcomeDto> sse_decode_list_item_outcome_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<LocationDto> sse_decode_list_location_dto(SseDeserializer deserializer);
+
+  @protected
+  Int64List sse_decode_list_prim_i_64_strict(SseDeserializer deserializer);
+
+  @protected
+  Uint32List sse_decode_list_prim_u_32_strict(SseDeserializer deserializer);
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<QuarantineItemDto> sse_decode_list_quarantine_item_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ResourceDto> sse_decode_list_resource_dto(SseDeserializer deserializer);
+
+  @protected
+  List<RootPointDto> sse_decode_list_root_point_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<RootSeriesDto> sse_decode_list_root_series_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<ScanIssueDto> sse_decode_list_scan_issue_dto(
@@ -201,7 +557,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<UserRuleDto> sse_decode_list_user_rule_dto(SseDeserializer deserializer);
+
+  @protected
+  LocationDto sse_decode_location_dto(SseDeserializer deserializer);
+
+  @protected
+  LocationStatusDto sse_decode_location_status_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  CleanupItemStateDto? sse_decode_opt_box_autoadd_cleanup_item_state_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CleanupOperationStateDto?
+  sse_decode_opt_box_autoadd_cleanup_operation_state_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DiscoveryReportDto? sse_decode_opt_box_autoadd_discovery_report_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
@@ -218,6 +601,33 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  QuarantineItemDto sse_decode_quarantine_item_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ResourceCategoryDto sse_decode_resource_category_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ResourceDto sse_decode_resource_dto(SseDeserializer deserializer);
+
+  @protected
+  RestoreConflictPolicyDto sse_decode_restore_conflict_policy_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RiskLevelDto sse_decode_risk_level_dto(SseDeserializer deserializer);
+
+  @protected
+  RootPointDto sse_decode_root_point_dto(SseDeserializer deserializer);
+
+  @protected
+  RootSeriesDto sse_decode_root_series_dto(SseDeserializer deserializer);
 
   @protected
   ScanEvent sse_decode_scan_event(SseDeserializer deserializer);
@@ -247,6 +657,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanTotalsDto sse_decode_scan_totals_dto(SseDeserializer deserializer);
 
   @protected
+  ScheduleDto sse_decode_schedule_dto(SseDeserializer deserializer);
+
+  @protected
+  StorageHistoryDto sse_decode_storage_history_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   int sse_decode_u_32(SseDeserializer deserializer);
 
   @protected
@@ -256,8 +674,26 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_decode_unit(SseDeserializer deserializer);
 
   @protected
+  UserRuleDto sse_decode_user_rule_dto(SseDeserializer deserializer);
+
+  @protected
+  UserRuleKindDto sse_decode_user_rule_kind_dto(SseDeserializer deserializer);
+
+  @protected
   void sse_encode_AnyhowException(
     AnyhowException self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_cleanup_event_Sse(
+    RustStreamSink<CleanupEvent> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_discovery_event_Sse(
+    RustStreamSink<DiscoveryEvent> self,
     SseSerializer serializer,
   );
 
@@ -271,7 +707,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_app_total_dto(AppTotalDto self, SseSerializer serializer);
+
+  @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_cleanup_approval_dto(
+    CleanupApprovalDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_cleanup_item_state_dto(
+    CleanupItemStateDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_cleanup_operation_state_dto(
+    CleanupOperationStateDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_discovery_report_dto(
+    DiscoveryReportDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_i_64(
@@ -301,6 +764,96 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_classification_dto(
+    ClassificationDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_classification_totals_dto(
+    ClassificationTotalsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cleanup_approval_dto(
+    CleanupApprovalDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cleanup_candidate_dto(
+    CleanupCandidateDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cleanup_event(CleanupEvent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_cleanup_event_kind(
+    CleanupEventKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cleanup_item_state_dto(
+    CleanupItemStateDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cleanup_operation_state_dto(
+    CleanupOperationStateDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cleanup_preview_dto(
+    CleanupPreviewDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_confidence_dto(ConfidenceDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_discovered_app_dto(
+    DiscoveredAppDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_discovery_event(
+    DiscoveryEvent self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_discovery_event_kind(
+    DiscoveryEventKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_discovery_report_dto(
+    DiscoveryReportDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_docker_usage_dto(
+    DockerUsageDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_docker_usage_row_dto(
+    DockerUsageRowDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_engine_info(EngineInfo self, SseSerializer serializer);
 
   @protected
@@ -309,6 +862,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_entry_summary_dto(
     EntrySummaryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_evidence_kind_dto(
+    EvidenceKindDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_history_point_dto(
+    HistoryPointDto self,
     SseSerializer serializer,
   );
 
@@ -322,14 +887,101 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_issue_kind_dto(IssueKindDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_item_outcome_dto(
+    ItemOutcomeDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_app_total_dto(
+    List<AppTotalDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_cleanup_candidate_dto(
+    List<CleanupCandidateDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_discovered_app_dto(
+    List<DiscoveredAppDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_docker_usage_row_dto(
+    List<DockerUsageRowDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_entry_summary_dto(
     List<EntrySummaryDto> self,
     SseSerializer serializer,
   );
 
   @protected
+  void sse_encode_list_history_point_dto(
+    List<HistoryPointDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_item_outcome_dto(
+    List<ItemOutcomeDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_location_dto(
+    List<LocationDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_prim_i_64_strict(
+    Int64List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_prim_u_32_strict(
+    Uint32List self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_quarantine_item_dto(
+    List<QuarantineItemDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_resource_dto(
+    List<ResourceDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_root_point_dto(
+    List<RootPointDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_root_series_dto(
+    List<RootSeriesDto> self,
     SseSerializer serializer,
   );
 
@@ -346,7 +998,40 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_user_rule_dto(
+    List<UserRuleDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_location_dto(LocationDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_location_status_dto(
+    LocationStatusDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_cleanup_item_state_dto(
+    CleanupItemStateDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_cleanup_operation_state_dto(
+    CleanupOperationStateDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_discovery_report_dto(
+    DiscoveryReportDto? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_i_64(
@@ -368,6 +1053,36 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_quarantine_item_dto(
+    QuarantineItemDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_resource_category_dto(
+    ResourceCategoryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_resource_dto(ResourceDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_restore_conflict_policy_dto(
+    RestoreConflictPolicyDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_risk_level_dto(RiskLevelDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_root_point_dto(RootPointDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_root_series_dto(RootSeriesDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_event(ScanEvent self, SseSerializer serializer);
@@ -403,6 +1118,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_scan_totals_dto(ScanTotalsDto self, SseSerializer serializer);
 
   @protected
+  void sse_encode_schedule_dto(ScheduleDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_storage_history_dto(
+    StorageHistoryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_u_32(int self, SseSerializer serializer);
 
   @protected
@@ -410,6 +1134,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_user_rule_dto(UserRuleDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_user_rule_kind_dto(
+    UserRuleKindDto self,
+    SseSerializer serializer,
+  );
 }
 
 // Section: wire_class

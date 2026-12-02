@@ -22,6 +22,8 @@ pub struct Engine {
     db: Mutex<Database>,
     db_path: PathBuf,
     active: Mutex<HashMap<i64, CancelToken>>,
+    active_discovery: Mutex<HashMap<i64, CancelToken>>,
+    pub(crate) cleanup: crate::cleanup_engine::CleanupState,
 }
 
 /// A validated scan with its session row already created.
@@ -42,6 +44,8 @@ pub fn init(data_dir: &str) -> anyhow::Result<EngineInfo> {
         .write()
         .map_err(|_| anyhow!("engine lock poisoned"))?;
     *slot = Some(Arc::new(engine));
+    drop(slot);
+    crate::scheduler::start_once();
     Ok(info)
 }
 
@@ -55,39 +59,82 @@ pub fn get() -> anyhow::Result<Arc<Engine>> {
 
 impl Engine {
     pub fn open(data_dir: &Path) -> anyhow::Result<(Self, EngineInfo)> {
+        Self::open_with(
+            data_dir,
+            Arc::new(prohori_platform::process::SystemProcessProbe),
+        )
+    }
+
+    /// Open with an explicit process probe (tests use a scripted one).
+    pub fn open_with(
+        data_dir: &Path,
+        probe: Arc<dyn prohori_platform::process::ProcessProbe>,
+    ) -> anyhow::Result<(Self, EngineInfo)> {
         if !data_dir.is_absolute() {
             return Err(anyhow!("data directory must be absolute"));
         }
-        std::fs::create_dir_all(data_dir)
+        // Owner-only: the database records paths and folder names.
+        prohori_quarantine::secure_private_dir(data_dir)
             .with_context(|| format!("creating data directory {}", data_dir.display()))?;
         let db_path = data_dir.join(DATABASE_FILE);
         let db = Database::open(&db_path)?;
         let recovered = db.mark_interrupted_scans()?;
+        let recovered_discoveries = db.mark_interrupted_discoveries()?;
+        let cleanup = crate::cleanup_engine::CleanupState::open(data_dir, probe);
+        let reconciled = cleanup.reconcile(&db)?;
         let info = EngineInfo {
             engine_version: prohori_core::ENGINE_VERSION.to_owned(),
             schema_version: prohori_database::current_version(db.conn())?,
             database_path: db_path.to_string_lossy().into_owned(),
             interrupted_scans_recovered: u32::try_from(recovered).unwrap_or(u32::MAX),
+            interrupted_discoveries_recovered: u32::try_from(recovered_discoveries)
+                .unwrap_or(u32::MAX),
             allocated_size_supported: prohori_filesystem::ALLOCATED_SIZE_SUPPORTED,
+            cleanup_items_reconciled: u32::try_from(reconciled).unwrap_or(u32::MAX),
+            quarantine_path: cleanup.store_path(),
         };
         Ok((
             Self {
                 db: Mutex::new(db),
                 db_path,
                 active: Mutex::new(HashMap::new()),
+                active_discovery: Mutex::new(HashMap::new()),
+                cleanup,
             },
             info,
         ))
+    }
+
+    /// Detection context: the given one (tests) or the real environment, always
+    /// with the user's current rules from the database.
+    pub(crate) fn detect_context(
+        &self,
+        ctx: Option<prohori_discovery::DetectContext>,
+    ) -> anyhow::Result<prohori_discovery::DetectContext> {
+        let ctx = match ctx {
+            Some(c) => c,
+            None => prohori_discovery::DetectContext::current()
+                .ok_or_else(|| anyhow!("unsupported operating system"))?,
+        };
+        Ok(ctx.with_user_rules(self.db()?.list_user_rules()?))
     }
 
     pub fn database_path(&self) -> &Path {
         &self.db_path
     }
 
-    fn db(&self) -> anyhow::Result<std::sync::MutexGuard<'_, Database>> {
+    pub(crate) fn db(&self) -> anyhow::Result<std::sync::MutexGuard<'_, Database>> {
         self.db
             .lock()
             .map_err(|_| anyhow!("database lock poisoned"))
+    }
+
+    pub(crate) fn active_discovery(
+        &self,
+    ) -> anyhow::Result<std::sync::MutexGuard<'_, HashMap<i64, CancelToken>>> {
+        self.active_discovery
+            .lock()
+            .map_err(|_| anyhow!("registry lock poisoned"))
     }
 
     pub fn prepare_scan(&self, request: &ScanRequest) -> anyhow::Result<PreparedScan> {
@@ -196,7 +243,7 @@ fn event(kind: ScanEventKind, session_id: i64) -> ScanEvent {
     }
 }
 
-fn i(v: u64) -> i64 {
+pub(crate) fn i(v: u64) -> i64 {
     i64::try_from(v).unwrap_or(i64::MAX)
 }
 
@@ -224,7 +271,7 @@ fn totals_dto(t: &ScanTotals) -> ScanTotalsDto {
     }
 }
 
-fn status_dto(s: ScanStatus) -> ScanStatusDto {
+pub(crate) fn status_dto(s: ScanStatus) -> ScanStatusDto {
     match s {
         ScanStatus::Running => ScanStatusDto::Running,
         ScanStatus::Completed => ScanStatusDto::Completed,
@@ -234,15 +281,19 @@ fn status_dto(s: ScanStatus) -> ScanStatusDto {
     }
 }
 
+pub(crate) fn entry_kind_dto(k: EntryKind) -> EntryKindDto {
+    match k {
+        EntryKind::File => EntryKindDto::File,
+        EntryKind::Directory => EntryKindDto::Directory,
+        EntryKind::Symlink => EntryKindDto::Symlink,
+        EntryKind::Other => EntryKindDto::Other,
+    }
+}
+
 fn entry_dto(e: &EntrySummary) -> EntrySummaryDto {
     EntrySummaryDto {
         path: e.path.clone(),
-        kind: match e.kind {
-            EntryKind::File => EntryKindDto::File,
-            EntryKind::Directory => EntryKindDto::Directory,
-            EntryKind::Symlink => EntryKindDto::Symlink,
-            EntryKind::Other => EntryKindDto::Other,
-        },
+        kind: entry_kind_dto(e.kind),
         logical_bytes: i(e.logical_bytes),
         allocated_bytes: e.allocated_bytes.map(i),
         file_count: i(e.file_count),

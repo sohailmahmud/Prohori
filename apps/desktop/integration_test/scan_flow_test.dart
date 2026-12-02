@@ -43,7 +43,7 @@ void main() {
   ) async {
     final before = snapshot();
     final engine = await RustEngine.start(dataDir: dataDir);
-    expect(engine.info.schemaVersion, 1);
+    expect(engine.info.schemaVersion, 4);
 
     await tester.pumpWidget(
       ProhoriApp(engine: engine, pickDirectory: () async => fixture.path),

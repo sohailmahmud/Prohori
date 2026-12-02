@@ -16,6 +16,12 @@ pub struct EngineInfo {
     pub database_path: String,
     /// Scans found still "running" from a previous session and marked interrupted.
     pub interrupted_scans_recovered: u32,
+    /// Discovery runs found still "running" and marked interrupted.
+    pub interrupted_discoveries_recovered: u32,
+    /// Cleanup items whose interrupted state was reconciled against the filesystem at start.
+    pub cleanup_items_reconciled: u32,
+    /// Quarantine folder, or `None` if quarantine is unavailable on this platform.
+    pub quarantine_path: Option<String>,
     /// Whether this platform reports allocated (on-disk) size.
     pub allocated_size_supported: bool,
 }

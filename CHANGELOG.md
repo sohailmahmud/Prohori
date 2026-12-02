@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
+
+## [0.1.0] - Unreleased
+
+First release candidate. **Verified on Linux only.** macOS and Windows are scaffolded but have
+not been built or tested. See `docs/release/RELEASE_CHECKLIST.md` for what blocks a release.
+
+### Added
+- Read-only folder scanner: streaming progress, cancellation, symlink, mount and hard-link
+  handling, largest files and folders, issue list, SQLite scan history.
+- Detectors for Claude Code, Cursor and Codex, and for npm, pnpm, Yarn, Dart/Flutter pub cache,
+  Gradle, Android SDK and Studio, Ollama and LM Studio. Every classification cites its source.
+- Docker disk usage through `docker system df` (read-only, on request).
+- Cleanup Center: preview, one-time approval valid for 15 minutes, re-check immediately before
+  each move, quarantine, restore, and permanent delete only after typing `DELETE`.
+- Cleanup journal with recovery after a crash or restart.
+- Insights: storage trends, change per tool and per folder; clipboard reports with optional
+  redaction.
+- Your own rules: protect a folder, or mark it for review. Rules can never make anything
+  disposable.
+- Scheduled read-only scans while the app is open.
+- macOS-style interface: sidebar, fixed toolbars, sheets, tables, menu bar (macOS) and
+  keyboard shortcuts (⌘1–⌘7, ⌘,; Ctrl elsewhere). Follows the system's light or dark
+  appearance. Inter font on Linux and Windows (SIL OFL 1.1).
+- Keyboard navigation; labelled controls; WCAG AA text contrast in both appearances.
+- Linux tarball and `.deb` packaging with checksums and optional GPG signatures.
+
+### Security
+- The cleanup lock is released on every path (it could previously stay held until restart).
+- The application data directory is created owner-only (0700).
+- Dependency vulnerability scan in CI (OSV.dev).

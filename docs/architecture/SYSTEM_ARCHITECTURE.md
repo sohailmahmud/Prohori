@@ -2,7 +2,7 @@
 
 ```text
 ┌──────────────────────── Flutter desktop (apps/desktop) ────────────────────────┐
-│ app/ shell + theme  ·  features/ overview, explorer, settings, planned         │
+│ app/ shell + theme  ·  features/ (one folder per sidebar section)              │
 │ ScanController (ChangeNotifier)  ──uses──►  ProhoriEngine (abstract interface) │
 │                                              └─ RustEngine (generated bridge)   │
 └───────────────────────────────┬─────────────────────────────────────────────────┘
@@ -57,12 +57,41 @@
   as "largest" and are marked `complete = false`. The report is `Cancelled` only if the cancel
   actually cut work short.
 
+## Discovery flow
+
+1. `start_discovery` builds a `DetectContext` from the process environment (home, XDG/AppData,
+   `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, …) and inserts a `running` row in `discovery_runs`.
+2. Each built-in detector for the current OS lists its documented locations (names and `lstat`
+   only) and returns one `Resource` per direct child, each with a classification, risk,
+   confidence and evidence.
+3. `prohori_classifier::enforce` applies the safety guards (ADR-0007). Its result is
+   authoritative.
+4. Each resource is measured with the read-only scanner (directories) or `lstat` (files), with
+   progress events per resource and cancellation between resources.
+5. The report is persisted in one transaction. Only `completed` runs count as current, so a
+   cancelled run never replaces the last complete picture.
+
+## Cleanup flow
+
+1. **Review:** `prepare_cleanup_preview` runs detection and the classifier live. It keeps only
+   offerable items, computes blockers and fingerprints, and stores the preview in memory.
+2. **Approve:** `execute_cleanup` validates the approval against that preview (one-shot,
+   expiry, acknowledgements, not-a-backup), journals the operation, then runs on a background
+   thread.
+3. **Per item:** `validating` → `Planner::revalidate` → `executing` (slot journaled) →
+   `QuarantineStore::move_in` → `verifying` → `quarantined`, or `skipped`/`failed` with a reason.
+4. **Quarantine page:** restore (no overwrite, optional alongside) and typed-confirmation
+   permanent delete.
+5. **Engine start:** reconciliation of interrupted items (ADR-0011).
+
 ## Persistence
 
 SQLite via `rusqlite` with bundled SQLite (identical behaviour on every OS), WAL journal,
 `foreign_keys=ON`, versioned append-only migrations in `crates/prohori_database/migrations/`.
 Timestamps are UTC epoch milliseconds. Tables: `schema_migrations`, `scan_sessions`,
-`scan_entries` (top-level children, top files, top dirs), `scan_issues`.
+`scan_entries` (top-level children, top files, top dirs), `scan_issues`, and (v2) `discovery_runs`,
+`discovered_apps`, `discovered_locations`, `discovered_resources`, and (v3) `cleanup_operations`,
+`cleanup_items`.
 
 The database records **what was observed**. Nothing in it can authorise a filesystem change.
 Later cleanup phases must revalidate against the live filesystem (see CLEANUP_SAFETY).

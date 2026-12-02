@@ -28,7 +28,7 @@ void main() {
       await pumpApp(tester);
       expect(find.text('Overview'), findsWidgets);
       expect(find.text('No scans yet'), findsOneWidget);
-      expect(find.text('needs detectors (Phase 2)'), findsNWidgets(3));
+      expect(find.text('run detection in Applications'), findsNWidgets(4));
       // No fabricated numbers: storage values render as unavailable.
       expect(find.text('run a scan to measure'), findsNWidgets(2));
     },
@@ -36,21 +36,16 @@ void main() {
 
   testWidgets('navigation reaches every section', (tester) async {
     await pumpApp(tester);
-    for (final label in [
-      'Applications',
-      'Cleanup',
-      'Quarantine',
-      'Insights',
-      'Automation',
-    ]) {
-      await tester.tap(find.text(label));
-      await tester.pumpAndSettle();
-      expect(
-        find.textContaining('Planned for Phase'),
-        findsOneWidget,
-        reason: label,
-      );
-    }
+    await tester.tap(find.text('Insights'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not enough history yet'), findsOneWidget);
+    await tester.tap(find.text('Automation'));
+    await tester.pumpAndSettle();
+    expect(find.text('Scheduled scans'), findsOneWidget);
+    expect(
+      find.textContaining('Nothing is ever cleaned automatically'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Diagnostics'), findsOneWidget);

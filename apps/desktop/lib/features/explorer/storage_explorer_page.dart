@@ -1,4 +1,5 @@
 import 'package:file_selector/file_selector.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
@@ -29,19 +30,21 @@ class StorageExplorerPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: controller,
-      builder: (context, _) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SectionHeader(
-              'Storage Explorer',
-              subtitle: 'Read-only scan. Prohori measures sizes and never modifies, moves or deletes files.',
-            ),
-            _ScanSetup(controller: controller, pickDirectory: pickDirectory),
-            const SizedBox(height: 16),
-            Expanded(child: _body(context)),
-          ],
+      builder: (context, _) => ToolbarPage(
+        header: const PageHeader(
+          'Storage Explorer',
+          subtitle: 'Read-only scan. Prohori measures sizes and never modifies, moves or deletes files.',
+        ),
+        child: Padding(
+          padding: ToolbarPage.padding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ScanSetup(controller: controller, pickDirectory: pickDirectory),
+              const SizedBox(height: 16),
+              Expanded(child: _body(context)),
+            ],
+          ),
         ),
       ),
     );
@@ -56,7 +59,7 @@ class StorageExplorerPage extends StatelessWidget {
         return _ProgressPanel(controller: c);
       case ScanPhase.failed:
         return EmptyState(
-          icon: Icons.error_outline,
+          icon: CupertinoIcons.exclamationmark_circle,
           title: 'Scan could not complete',
           body: c.error,
         );
@@ -65,7 +68,7 @@ class StorageExplorerPage extends StatelessWidget {
         final r = c.report;
         if (r == null) {
           return const EmptyState(
-            icon: Icons.manage_search,
+            icon: CupertinoIcons.doc_text_search,
             title: 'Choose a folder to analyse',
             body:
                 'Pick a project, cache or tool directory. Symlinks, junctions and other '
@@ -109,7 +112,10 @@ class _ScanSetup extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
-            Icon(Icons.folder_open, color: t.colorScheme.onSurfaceVariant),
+            Icon(
+              CupertinoIcons.folder_open,
+              color: t.colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -149,14 +155,14 @@ class _ScanSetup extends StatelessWidget {
                       final p = await pickDirectory();
                       if (p != null) c.selectPath(p);
                     },
-              icon: const Icon(Icons.folder_outlined, size: 18),
+              icon: const Icon(CupertinoIcons.folder, size: 18),
               label: const Text('Choose folder…'),
             ),
             const SizedBox(width: 8),
             FilledButton.icon(
               key: const Key('start-scan'),
               onPressed: c.selectedPath == null || c.isBusy ? null : c.start,
-              icon: const Icon(Icons.play_arrow, size: 18),
+              icon: const Icon(CupertinoIcons.play_fill, size: 18),
               label: const Text('Start scan'),
             ),
           ],

@@ -1,7 +1,6 @@
 # Threat Model
 
-Scope: Milestone 01 (read-only). Mitigations for mutation-time threats are listed as
-**required before Phase 3** and are not implemented yet.
+Scope: through Phase 3 (classified cleanup into quarantine). Mutation is implemented and verified on Linux only.
 
 ## Assets
 
@@ -31,9 +30,25 @@ application state. Also the integrity of Prohori's own history database, and use
 | Database corruption / newer schema | Partially | Transactions, FK constraints, refuses newer schema versions. No automatic repair yet |
 | Interrupted engine leaving inconsistent state | Mitigated | `running` → `interrupted` reconciliation at start |
 | Sensitive data leakage | Mitigated | No network, no telemetry. File contents never read. Paths stored only locally |
-| **TOCTOU: file replaced between preview and cleanup** | Required before Phase 3 | Revalidate identity (`dev`/`ino` or volume serial + file index, size, mtime) immediately before mutation. Prefer handle-relative operations (`openat`/`unlinkat`, Windows handle-based APIs) |
-| **Directory swapped for symlink mid-operation** | Required before Phase 3 | Open parent dirs with `O_NOFOLLOW`/`O_DIRECTORY` and operate relative to the handle |
-| **Malicious detector manifest / imported config** | Required before Phase 2 | Built-in detectors only. Schema-validated manifests. No shell execution |
+| TOCTOU: file replaced or modified between preview and cleanup | Mitigated (Unix) | Fingerprint revalidation; `statat` under a pinned parent handle with mtime; post-move identity check with automatic move-back. Tested (replaced, modified, nested change) |
+| Directory or parent swapped for a symlink mid-operation | Mitigated (Unix) | Parent opened `O_DIRECTORY|O_NOFOLLOW` and `fstat`-matched; entry `statat` with `NOFOLLOW`; tested (symlink swapped in, symlinked parent, replaced parent) |
+| Restore overwriting newer data | Mitigated | No-replace rename; conflict or "alongside" only. Tested |
+| Permanent deletion escaping the store | Mitigated | Slot must be a direct, Prohori-named child of the store root; identity match; std `remove_dir_all` does not follow links. Tested |
+| Crash mid-operation | Mitigated | Write-ahead journal plus startup reconciliation (ADR-0011). Tested per state |
+| Moving data a running tool is using | Mitigated (Linux) | Process check at preview and again before each move; unavailable check ⇒ blocked |
+| Stale or replayed approval | Mitigated | One-shot preview ids, 15-minute expiry, in-memory only |
+| Windows cleanup | Not available | Blocked until handle-based identity is implemented and verified |
+| Detector misidentifies protected data as disposable | Mitigated | Monotonic classifier guards: protected-name override, evidence bar, bounded content check (ADR-0007). Exhaustive test |
+| Detector reads secrets (tokens in `~/.claude.json`, `auth.json`) | Mitigated | Detectors use names and `lstat` only. Source guard forbids `File::open`/`read_to_string`/`Command` |
+| Symlinked tool directory pointing elsewhere | Mitigated | Link roots and children reported, not followed; documented-disposable names that are links become Unknown |
+| Override variable pointing at `$HOME` makes a tool's rules classify the user's own folders | Mitigated | Roots at or above home are never inspected (ADR-0012). Tested for every override |
+| Malicious or hijacked `docker` binary or arguments | Mitigated | Absolute PATH resolution (relative entries ignored), fixed read-only args, no shell, env allowlist, timeout, output cap (ADR-0013). Tested with fake binaries |
+| Package cache containing secrets offered for cleanup | Mitigated | Content check on low-risk review folders raises risk (not offered) |
+| User review rule used to sweep up protected data | Mitigated | Refused at entry and protected at every run if it overlaps tool data, credentials, home or links. Rules re-read before each move (ADR-0014) |
+| Scheduled automation performing destructive actions | Mitigated | Scheduler can only start detection and scans; a source guard forbids references to file-changing code (ADR-0015) |
+| Reports leaking private paths | Mitigated | Redacted mode removes every path and user-chosen name (tested). Reports go to the clipboard; no files written |
+| Tests inspecting a developer's real AI data | Mitigated | All detection tests use fake homes. The end-to-end test refuses to run unless `HOME` is a `prohori-fake-home.*` temp dir |
+| **Malicious detector manifest / imported config** | Mitigated for MVP | Built-in, compiled detectors only. No manifest loading, no shell execution |
 | **Privilege escalation** | Policy | Never request elevation silently. User-level operations only |
 
 ## Residual risks (M01)

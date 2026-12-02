@@ -1,0 +1,17 @@
+[package]
+name = "prohori_classifier"
+description = "Authoritative safety guards applied to every detector finding. Can only make classifications more conservative."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+prohori_core.workspace = true
+prohori_filesystem.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

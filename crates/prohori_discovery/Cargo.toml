@@ -1,0 +1,19 @@
+[package]
+name = "prohori_discovery"
+description = "Detector contract, rule engine and built-in detectors. Side-effect-free: metadata and directory listings only."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+prohori_core.workspace = true
+prohori_filesystem.workspace = true
+prohori_platform.workspace = true
+prohori_classifier.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

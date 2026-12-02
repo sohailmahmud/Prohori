@@ -23,6 +23,7 @@ static void my_application_activate(GApplication* application) {
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
   gtk_window_set_default_size(window, 1360, 860);
+  gtk_widget_set_size_request(GTK_WIDGET(window), 960, 640);  // minimum size
 
   // If you want to use a header bar, uncomment the following lines.
   // Header bars are commonly used in GNOME based desktop environments and
@@ -34,6 +35,8 @@ static void my_application_activate(GApplication* application) {
   // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
 
   gtk_window_set_title(window, "Prohori");
+  // Theme icon installed by the Linux packages (packaging/linux).
+  gtk_window_set_icon_name(window, "dev.prohori.prohori");
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
