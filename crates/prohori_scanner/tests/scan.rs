@@ -377,7 +377,10 @@ fn snapshot(root: &Path) -> BTreeMap<PathBuf, (u64, SystemTime, Vec<u8>)> {
     while let Some(d) = stack.pop() {
         for e in fs::read_dir(&d).expect("read_dir") {
             let e = e.expect("entry");
-            let md = e.metadata().expect("meta");
+            // Not `DirEntry::metadata`: on Windows that returns the copy of a
+            // folder's timestamps cached in its parent's listing, which NTFS
+            // updates lazily, so a stale value could look like a change.
+            let md = fs::symlink_metadata(e.path()).expect("meta");
             let content = if md.is_file() {
                 fs::read(e.path()).expect("read")
             } else {
