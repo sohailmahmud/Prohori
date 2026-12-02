@@ -415,7 +415,11 @@ mod tests {
 
         let full = e.build_report(false, Some(home.clone())).expect("full");
         assert!(full.contains("| Claude Code |"), "{full}");
-        assert!(full.contains("~/.claude/cache"), "home shown as ~");
+        let sep = std::path::MAIN_SEPARATOR;
+        assert!(
+            full.contains(&format!("~{sep}.claude{sep}cache")),
+            "home shown as ~"
+        );
         assert!(full.contains("## Trend"));
         assert!(
             !full.contains(&home.to_string_lossy().to_string()),

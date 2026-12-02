@@ -225,6 +225,8 @@ mod tests {
         assert!(f.engine.list_user_rules().expect("list").len() == 1);
     }
 
+    // Needs the quarantine store, which Windows does not support yet (see PLATFORM_SUPPORT).
+    #[cfg(unix)]
     #[test]
     fn review_rule_item_is_detected_offered_with_ack_and_quarantined() {
         let f = fx();
@@ -284,6 +286,8 @@ mod tests {
         f.engine.delete_user_rule(rule.id).expect("delete");
     }
 
+    // Needs the quarantine store, which Windows does not support yet (see PLATFORM_SUPPORT).
+    #[cfg(unix)]
     #[test]
     fn protect_rule_added_after_approval_stops_the_move() {
         let f = fx();

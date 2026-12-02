@@ -49,6 +49,15 @@ fn fixture() -> tempfile::TempDir {
     t
 }
 
+/// `base` joined with path components, using the platform's separator.
+fn under(base: &str, parts: &[&str]) -> String {
+    let mut p = std::path::PathBuf::from(base);
+    for part in parts {
+        p.push(part);
+    }
+    p.to_string_lossy().into_owned()
+}
+
 fn canon(p: &Path) -> String {
     fs::canonicalize(p)
         .expect("canon")
@@ -86,20 +95,20 @@ fn totals_and_rankings_are_exact() {
         .map(|c| (c.path.clone(), c.logical_bytes))
         .collect();
     let base = canon(t.path());
-    assert_eq!(children[&format!("{base}/a")], 2310);
-    assert_eq!(children[&format!("{base}/d")], 40);
-    assert_eq!(children[&format!("{base}/empty")], 0);
+    assert_eq!(children[&under(&base, &["a"])], 2310);
+    assert_eq!(children[&under(&base, &["d"])], 40);
+    assert_eq!(children[&under(&base, &["empty"])], 0);
     // Root children plus root-level files equal the total.
     assert_eq!(children.values().sum::<u64>() + 100, r.totals.logical_bytes);
 
     let dirs: Vec<(String, u64)> = r
         .top_dirs
         .iter()
-        .map(|d| (d.path.trim_start_matches(&base).to_owned(), d.logical_bytes))
+        .map(|d| (d.path.clone(), d.logical_bytes))
         .collect();
-    assert_eq!(dirs[0], ("/a".into(), 2310));
-    assert_eq!(dirs[1], ("/a/b".into(), 2300));
-    assert_eq!(dirs[2], ("/a/b/c".into(), 300));
+    assert_eq!(dirs[0], (under(&base, &["a"]), 2310));
+    assert_eq!(dirs[1], (under(&base, &["a", "b"]), 2300));
+    assert_eq!(dirs[2], (under(&base, &["a", "b", "c"]), 300));
     assert!(r.top_dirs.iter().all(|d| d.complete));
 }
 
