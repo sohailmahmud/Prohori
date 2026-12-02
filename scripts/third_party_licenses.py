@@ -40,12 +40,13 @@ LICENSE_PREFIXES = ("license", "licence", "copying", "unlicense", "notice", "cop
 # the matching text: dart-sys is "MIT OR Apache-2.0" (the Apache-2.0 option is
 # used, whose canonical text is this repository's LICENSE), and the
 # flutter_rust_bridge crates are MIT under the same project and copyright as
-# the flutter_rust_bridge Dart package, whose LICENSE is used.
-PUB_CACHE = pathlib.Path.home() / ".pub-cache/hosted/pub.dev"
+# the flutter_rust_bridge Dart package, whose LICENSE is vendored in
+# packaging/licenses/ so this runs without a Dart package cache (e.g. in CI).
+VENDORED = ROOT / "packaging/licenses"
 FALLBACK = {
     "dart-sys": ("Apache-2.0 (chosen from MIT OR Apache-2.0)", ROOT / "LICENSE"),
-    "flutter_rust_bridge": ("MIT", PUB_CACHE / "flutter_rust_bridge-{version}/LICENSE"),
-    "flutter_rust_bridge_macros": ("MIT", PUB_CACHE / "flutter_rust_bridge-{version}/LICENSE"),
+    "flutter_rust_bridge": ("MIT", VENDORED / "flutter_rust_bridge-{version}-LICENSE"),
+    "flutter_rust_bridge_macros": ("MIT", VENDORED / "flutter_rust_bridge-{version}-LICENSE"),
 }
 
 # Separator understood by the app's parser (lib/app/licenses.dart).
@@ -95,7 +96,7 @@ def license_texts(pkg: dict) -> list[tuple[str, str]]:
     if not files and pkg["name"] in FALLBACK:
         label, path = FALLBACK[pkg["name"]]
         f = pathlib.Path(str(path).format(version=pkg["version"]))
-        return [(f"{label}; from {f.name} of the upstream project", f.read_text().strip())]
+        return [(f"{label}; from LICENSE of the upstream project", f.read_text().strip())]
     return [
         (f.name, f.read_text(errors="replace").strip()) for f in files
     ]

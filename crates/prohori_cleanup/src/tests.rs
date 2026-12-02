@@ -143,6 +143,8 @@ fn different_volume_blocks() {
     assert!(pl.preview(1).candidates.iter().all(Candidate::is_blocked));
 }
 
+// Unix-only: relies on Unix symlinks and permission bits.
+#[cfg(unix)]
 #[test]
 fn review_folder_with_links_is_blocked() {
     let f = fx();
@@ -301,6 +303,8 @@ fn planner_source_never_mutates() {
     }
 }
 
+// Unix-only: relies on Unix symlinks and permission bits.
+#[cfg(unix)]
 #[test]
 fn unwritable_parent_blocks_as_not_movable() {
     use std::os::unix::fs::{MetadataExt, PermissionsExt};

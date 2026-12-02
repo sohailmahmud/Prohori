@@ -4,7 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use prohori_core::{Classification, Confidence, Resource};
-use prohori_discovery::{DetectContext, DetectedApplication, LocationStatus, discover};
+use prohori_discovery::{DetectContext, DetectedApplication, discover};
 use prohori_platform::{Environment, TargetOs};
 
 fn touch(p: &Path) {
@@ -150,7 +150,7 @@ fn links_are_never_followed() {
     let a = app(&apps, "anthropic.claude-code");
     assert!(matches!(
         a.locations[0].status,
-        LocationStatus::NotInspected(_)
+        prohori_discovery::LocationStatus::NotInspected(_)
     ));
     assert_eq!(a.resources.len(), 1);
     assert_eq!(a.resources[0].classification, Classification::Unknown);

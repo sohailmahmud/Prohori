@@ -212,9 +212,12 @@ mod tests {
             f.add(".ssh/old", UserRuleKindDto::Review).is_err(),
             "credential component"
         );
-        std::os::unix::fs::symlink(f.home.join("old-builds"), f.home.join("link"))
-            .expect("symlink");
-        assert!(f.add("link", UserRuleKindDto::Review).is_err(), "link");
+        #[cfg(unix)] // Unix symlinks; Windows links need extra privileges.
+        {
+            std::os::unix::fs::symlink(f.home.join("old-builds"), f.home.join("link"))
+                .expect("symlink");
+            assert!(f.add("link", UserRuleKindDto::Review).is_err(), "link");
+        }
         f.add("old-builds", UserRuleKindDto::Review).expect("valid");
         assert!(
             f.add("old-builds/app", UserRuleKindDto::Review).is_err(),
