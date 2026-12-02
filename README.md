@@ -1,151 +1,361 @@
+<div align="center">
+
+<img src="packaging/icons/prohori-128.png" alt="Prohori app icon" width="96" height="96">
+
 # Prohori
 
-**The storage management platform for AI-powered developers.**
-*Take control of your developer storage. Clean intelligently. Protect what matters.*
+**Safe, explainable storage cleanup for developer machines.**
 
-Prohori (প্রহরী, "guard") is an offline-first desktop app that shows developers what is
-using their disk: AI coding agents, build systems, dependency caches, containers and local
-models. Over time it will help them reclaim space safely, with no guessing about what is
-safe to remove.
+Prohori shows what AI coding agents, build tools, dependency caches, containers and local
+models are storing on your disk, explains every location with a cited source, and reclaims
+space only through a reversible, approval-gated quarantine.
 
-> **Current status: Phase 6 (release readiness; Linux).** Version 0.1.0 is a release
-> candidate for Linux: security review, dependency scan, benchmarks, accessibility checks,
-> `.deb` and tarball packages. It is **not released**: a license, signing keys and macOS/Windows
-> verification are still open ([release checklist](docs/release/RELEASE_CHECKLIST.md)).
-> Prohori scans folders, detects AI
-> coding tools (Claude Code, Cursor, Codex) and developer tooling (npm, pnpm, Yarn, Dart/Flutter,
-> Gradle, Android SDK & Studio, Ollama, LM Studio), shows Docker's own disk-usage report, and
-> classifies what they store with cited evidence. It can move
-> *verified-disposable* and *low-risk, explicitly reviewed* items into a quarantine after you
-> approve a preview. Every item is re-checked immediately before it moves, and everything can
-> be restored. It never deletes unless you delete from quarantine and type `DELETE`.
+`Offline` · `No account` · `No telemetry` · `Read-only by default` · `Reversible cleanup`
 
-## Principles
+**Version 0.1.0 · release candidate · verified on Linux** · [Release checklist](docs/release/RELEASE_CHECKLIST.md)
 
-Safety before storage recovery · transparency before automation · local-first, no account,
-no telemetry, no network · explicit approval before any destructive operation · unknown data is never cleanup-eligible. The full brief is in
-[`docs/product/MASTER_PROMPT.md`](docs/product/MASTER_PROMPT.md).
+</div>
 
-## Status
+> [!IMPORTANT]
+> Prohori is **not yet released**. A license has not been chosen, release signing keys are not
+> configured, and the macOS and Windows builds have not been built or verified. See
+> [Project status](#project-status) for exactly what is verified and what is open.
 
-| Area | State |
+---
+
+## Contents
+
+- [Why Prohori](#why-prohori)
+- [Screenshots](#screenshots)
+- [Capabilities](#capabilities)
+- [How cleanup stays safe](#how-cleanup-stays-safe)
+- [Supported tools](#supported-tools)
+- [Platform support](#platform-support)
+- [Security and privacy](#security-and-privacy)
+- [Performance](#performance)
+- [Accessibility and design](#accessibility-and-design)
+- [Installation](#installation)
+- [Using Prohori](#using-prohori)
+- [Architecture](#architecture)
+- [Development](#development)
+- [Project status](#project-status)
+- [Documentation](#documentation)
+- [Security reporting, support and license](#security-reporting-support-and-license)
+
+---
+
+## Why Prohori
+
+AI-assisted development leaves a lot behind: agent sessions and transcripts, debug logs,
+package caches, Gradle and SDK downloads, container layers and multi-gigabyte local models.
+Generic disk cleaners cannot tell a regenerable cache from a conversation history or a
+credential file, so they either miss the space or delete the wrong thing.
+
+Prohori takes the opposite approach to a cleaner:
+
+| Principle | What it means in the product |
 |---|---|
-| Flutter desktop shell in a macOS-style design (sidebar, toolbars, sheets; [ADR-0016](docs/decisions/0016-apple-hig-design-language.md)), light/dark following the system | Implemented, tested (Linux); macOS menu bar and title bar not yet built on a Mac |
-| Keyboard shortcuts ⌘1–⌘7 / ⌘, (Ctrl on Linux and Windows) | Implemented, tested (Linux) |
-| Rust engine ↔ Dart typed bridge (flutter_rust_bridge 2.13.0) | Implemented, tested (Linux) |
-| Read-only scanner: streaming, bounded workers, progress, cancellation | Implemented, tested (Linux) |
-| Symlink / mount-boundary / hard-link handling | Implemented, tested (Linux) |
-| Windows reparse-point handling | Implemented, **not yet verified on Windows** |
-| Largest files / folders / top-level breakdown, issues list | Implemented, tested |
-| SQLite scan history, migrations, interrupted-scan recovery | Implemented, tested |
-| Overview dashboard (measured values only) | Implemented, tested |
-| macOS and Windows builds | Scaffolded, **not yet built or verified** |
-| Detectors: Claude Code, Cursor, Codex ([evidence](docs/product/DETECTORS.md)) | Implemented, tested (Linux); macOS/Windows paths unit-tested only |
-| Classifier safety guards (monotonic, authoritative) | Implemented, tested |
-| Applications page; Overview reclaimable / review / protected / unknown | Implemented, tested (Linux) |
-| Ecosystem detectors: npm, pnpm, Yarn, Dart/Flutter pub cache, Gradle, Android SDK & Studio, Ollama, LM Studio ([evidence](docs/product/DETECTORS.md#phase-4-developer-ecosystem)) | Implemented, tested (Linux); Windows/macOS paths unit-tested only |
-| Docker disk usage via `docker system df` (read-only, on request) | Implemented, tested with fake CLIs; not run against a real Docker here |
-| Insights (trends from completed runs), Overview trend, clipboard reports (full or redacted) | Implemented, tested (Linux) |
-| User rules: protect, or review-only (never disposable) | Implemented, tested (Linux) |
-| Scheduled read-only scans while the app is open (no background service) | Implemented, tested (Linux) |
-| Detector SDK | Design only ([DETECTOR_SDK.md](docs/architecture/DETECTOR_SDK.md)) |
-| Cleanup preview, one-shot approval, revalidation, quarantine, restore, journal and restart recovery | Implemented, tested (Linux). macOS: compiles, blocked until process check exists. Windows: blocked |
-| Security review, OSV dependency scan in CI | Done ([review](docs/security/SECURITY_REVIEW.md)) |
-| Benchmarks: scanner and app launch, CPU, memory, network | Measured on Linux ([results](docs/testing/PERFORMANCE.md)); memory on GPU hardware open |
-| Accessibility: labels, contrast, keyboard (all pages, both themes) | Tested ([review](docs/testing/ACCESSIBILITY.md)); no screen-reader pass yet |
-| Linux `.deb` and tarball, checksums, optional GPG signatures | Built, installed and launched (Linux) |
-| macOS/Windows release workflow and signing | Written, **never run** |
+| **Safety before reclaimed bytes** | Only data the tool's own documentation describes as regenerated is ever offered. Protected and unknown data is never offered. |
+| **Transparency before automation** | Every location shows what it is, why it is classified that way, and the source that says so. |
+| **Reversible by default** | Cleanup moves items into a quarantine. Nothing is deleted unless you delete it from quarantine and type `DELETE`. |
+| **Local-first** | No account, no telemetry, no network requests. Measured with `strace`: no internet sockets are opened. |
+| **Honest numbers** | The UI shows measured values only. If something was not measured, it says so. |
 
-## Repository layout
+## Screenshots
+
+Sample data from a synthetic home folder, Linux build.
+
+| Overview | Applications |
+|---|---|
+| ![Overview: storage totals by classification and recent scans](docs/assets/screenshots/overview-light.png) | ![Applications: detected tools with per-location classification and sources](docs/assets/screenshots/applications-dark.png) |
+| **Explorer** | **Cleanup confirmation** |
+| ![Explorer: read-only folder scan with a size table](docs/assets/screenshots/explorer-light.png) | ![Cleanup: confirmation sheet listing what will move to quarantine](docs/assets/screenshots/cleanup-sheet-dark.png) |
+
+## Capabilities
+
+| Area | What you get |
+|---|---|
+| **Detection** | Finds supported AI tools and developer caches in their documented locations and classifies each folder as Protected, Unknown, Needs review or Verified disposable, with a cited source. Detection reads directory listings and sizes, never file contents. |
+| **Explorer** | A read-only scan of any folder: logical and allocated size, file and folder counts, largest folders and files, and anything that could not be measured. Symlinks are counted but never followed; other filesystems are skipped by default. |
+| **Cleanup Center** | A preview of what can move, why, and what happens if it does. Low-risk review items need an explicit acknowledgement per item. |
+| **Quarantine** | Restore any item, with a choice when something now exists at the original location (nothing is ever overwritten), or delete permanently after typing `DELETE`. |
+| **Insights** | Storage over time from completed detections and scans, change per tool and per folder, and reports copied to the clipboard, optionally with every path removed. |
+| **Automation** | Read-only scheduled scans while the app is open, and your own rules: protect a folder, or mark one for review. A rule can never make anything disposable. |
+| **Docker** | Docker's own `docker system df` report, on request. Prohori never changes Docker storage or touches Docker's internal folders. |
+
+## How cleanup stays safe
+
+Cleanup is the only operation that changes files, and it runs only when you start it.
 
 ```text
-apps/desktop/            Flutter desktop app (UI only; no filesystem mutation)
-  lib/app/               app, theme, sidebar shell, menu bar and shortcuts
-  lib/data/              ProhoriEngine interface + Rust-backed implementation
-  lib/features/          overview, explorer (scan), settings, planned sections
-  lib/src/rust/          generated bridge code (do not edit)
-  rust_builder/          cargokit plugin that builds crates/prohori_bridge
-  test/ integration_test/
-crates/
-  prohori_core/          contracts: options, progress, reports, errors, cancellation
-  prohori_filesystem/    root validation, no-follow metadata, platform adapters
-  prohori_platform/      home / XDG / AppData / Library resolution (injectable env)
-  prohori_discovery/     detector contract, rule engine, built-in detectors
-  prohori_classifier/    authoritative safety guards
-  prohori_cleanup/       cleanup preview, approval validation, revalidation (plans only)
-  prohori_adapters/      read-only official-CLI adapters (docker system df)
-  prohori_quarantine/    the only mutating crate: verified moves, restore, purge
-  prohori_analyzer/      bounded top-N aggregation
-  prohori_scanner/       read-only traversal engine
-  prohori_database/      SQLite migrations and scan history
-  prohori_bridge/        flutter_rust_bridge API + engine orchestration
-docs/                    product, architecture, security, testing, platform, ADRs
-scripts/check.sh         all local quality gates
+ Detect & classify ──► Preview ──► One-time approval ──► Re-check each item ──► Move to quarantine
+  (read-only)          (you read)   (valid 15 minutes,    (changed? tool         (journaled; restore
+                                     used once)            running? skipped)      any time)
 ```
 
-## Build and run
+- **Only documented caches are offered.** An item is offered only if it is *Verified
+  disposable* or a *low-risk* review item you acknowledged. Protected, Unknown and higher-risk
+  items are never offered. Community reports can protect data, but never mark it disposable.
+- **Monotonic safety guards.** The classifier can only make an item safer. Credentials, keys,
+  databases and version-control folders are always protected, and a disposable folder that
+  contains secrets, links or unexpectedly large data is no longer offered.
+- **Re-checked at the last moment.** Immediately before each move, Prohori re-verifies the item's
+  identity, size, contents, classification and your rules, and checks whether the owning tool
+  is running. Anything that changed is skipped and the reason is shown.
+- **One mutating component.** Only the `prohori_quarantine` crate can change the filesystem. It
+  uses handle-relative, no-replace moves so a swapped path cannot redirect a move. Every other
+  crate is read-only, and source-guard tests fail the build if that changes.
+- **Crash-safe.** Every move is journaled. After a crash or restart Prohori finishes or rolls back
+  interrupted moves and flags anything it cannot resolve.
+- **No background deletion.** Nothing is ever cleaned automatically or on a schedule.
 
-Prerequisites (verified versions): Flutter 3.50.1 stable (Dart 3.14.0), Rust 1.97.0
-(pinned in `rust-toolchain.toml`). Linux also needs `libgtk-3-dev`, `ninja-build`,
-`clang`, `cmake` and `pkg-config`.
+Full policy: [Cleanup safety](docs/security/CLEANUP_SAFETY.md) ·
+[ADR-0010](docs/decisions/0010-what-cleanup-may-offer.md) ·
+[ADR-0011](docs/decisions/0011-cleanup-journal-and-recovery.md).
+
+## Supported tools
+
+Every location and classification is backed by a cited source in the
+[detector evidence record](docs/product/DETECTORS.md).
+
+| Tool | What Prohori can offer for cleanup | Always protected (examples) |
+|---|---|---|
+| **Claude Code** | `cache/` (verified disposable); debug logs, shell snapshots and similar (review) | credentials, `settings.json`, `.claude.json`, projects and transcripts, history, skills |
+| **OpenAI Codex CLI** | `packages/` (review) | `auth.json`, `config.toml`, sessions, history |
+| **Cursor** | Nothing yet: cache folders are Unknown until documented | `User/` settings and chat-history databases, MCP config |
+| **npm** | `_cacache` (verified disposable) | — |
+| **pnpm** | Nothing: the store is medium risk (hard links); use `pnpm store prune` | — |
+| **Yarn (Berry)** | Nothing: the global folder's layout is undocumented, so it is Unknown | — |
+| **Dart & Flutter pub cache** | `hosted/`, `git/` (low-risk review) | global executables and activated tools |
+| **Gradle** | `caches/`, `wrapper/` (low-risk review) | `init.d/`, `gradle.properties` |
+| **Android SDK & Studio** | Nothing: SDK, emulators and settings are protected | every SDK component, AVDs, adb keys |
+| **Ollama, LM Studio** | Nothing: local models are inventory only | models |
+| **Docker** | Nothing: inventory via `docker system df` only | all Docker storage |
+
+## Platform support
+
+| Platform | Build | Tests | Packages | Status |
+|---|---|---|---|---|
+| **Linux x64** (Ubuntu 24.04) | ✅ | ✅ unit, widget, end-to-end | `.deb` and tarball, verified install and launch | **Verified** |
+| **macOS** | Scaffolded | Not run | Zipped `.app`, signing and notarization hooks (never run) | **Unverified**. Cleanup blocked until a process check exists |
+| **Windows 10/11** | Scaffolded | Not run | Zipped release folder, signing hook (never run) | **Unverified**. Cleanup blocked |
+
+Prohori does not claim a platform works until it has been built and tested there.
+Details: [Platform support](docs/platform/PLATFORM_SUPPORT.md).
+
+## Security and privacy
+
+| Control | Implementation |
+|---|---|
+| **No network** | No telemetry, analytics, update checks or accounts. Verified with `strace`: no `AF_INET`/`AF_INET6` sockets. |
+| **Local data only** | History stores paths, sizes and counts, never file contents, in an owner-only (`0700`) folder: `~/.local/share/dev.prohori.prohori/` on Linux. |
+| **Least privilege** | Runs as your user; no elevated helper, no background service, no launch agent. |
+| **External tools** | Only through fixed, read-only arguments: no shell, an allow-listed environment and a timeout ([ADR-0013](docs/decisions/0013-read-only-cli-adapters.md)). |
+| **Supply chain** | Every locked Rust crate and Dart package is checked against OSV.dev in CI; 237 packages, no known vulnerabilities at the last scan. |
+| **Review** | Phase 6 security review fixed two issues; open items are tracked ([Security review](docs/security/SECURITY_REVIEW.md), [Threat model](docs/security/THREAT_MODEL.md)). |
+| **Release integrity** | `SHA256SUMS` and detached GPG signatures for Linux packages; codesign, notarization and Authenticode hooks for macOS and Windows. |
+
+## Performance
+
+Measured on a 4-vCPU Linux container without a GPU, release builds, synthetic data.
+These are measurements, not guarantees. Method and caveats: [Performance](docs/testing/PERFORMANCE.md).
+
+| Measure | Result | Target |
+|---|---:|---:|
+| Scan 1,000,000 files (warm cache) | 0.70 s, ~1.43M files/s | — |
+| Scan 1,000,000 files (cold cache) | 3.01 s, ~332k files/s | — |
+| Scanner peak memory | 3 MiB, independent of tree size | — |
+| Cancel acknowledged | 53 ms | — |
+| App first frame | 1.62–1.68 s | < 3 s ✅ |
+| Idle CPU | 0.00% | minimal ✅ |
+| Idle memory | 354 MB under software rendering | < 250 MB ⚠️ to be measured on GPU hardware |
+
+## Accessibility and design
+
+- Follows Apple's Human Interface Guidelines for macOS on every platform: a sidebar, fixed
+  toolbars, sheets, tables and SF Symbols-style icons ([ADR-0016](docs/decisions/0016-apple-hig-design-language.md)).
+- Follows the system's light or dark appearance. Every text pairing meets WCAG AA contrast
+  (4.5:1), checked on every page in both appearances by automated tests.
+- Fully keyboard operable, with labelled controls for screen readers.
+- A manual screen-reader pass has not been done yet. Details: [Accessibility](docs/testing/ACCESSIBILITY.md).
+
+## Installation
+
+> [!NOTE]
+> No public release exists yet. Until one does, build packages yourself as shown below.
+
+### Linux
+
+| Package | Install |
+|---|---|
+| Debian / Ubuntu (`.deb`) | `sudo apt install ./prohori_0.1.0_amd64.deb`, then start **Prohori** from the app menu or run `prohori` |
+| Any distribution (tarball, needs GTK 3) | Extract `prohori-0.1.0-linux-x64.tar.gz` and run `bundle/prohori` |
+
+Verify downloads before installing:
+
+```bash
+sha256sum -c SHA256SUMS
+gpg --verify prohori_0.1.0_amd64.deb.asc prohori_0.1.0_amd64.deb   # when signatures are provided
+```
+
+To uninstall: `sudo apt remove prohori`. Your history and quarantine stay in
+`~/.local/share/dev.prohori.prohori/`. **Restore or permanently delete quarantined items
+before removing that folder.**
+
+### macOS and Windows
+
+Not yet available. The release workflow exists but has never run.
+
+## Using Prohori
+
+1. **Applications → Detect applications** finds supported tools and explains what each folder
+   holds. This step is read-only.
+2. **Cleanup → Review cleanup** shows what could move to quarantine. Close the tools whose data
+   you want to clean first: Prohori will not move data for a running tool.
+3. Select items, acknowledge any that need review, and confirm. Each item is re-checked just
+   before it moves.
+4. **Quarantine** restores items, or deletes them permanently after you type `DELETE`.
+
+| Shortcut (Linux, Windows) | macOS | Action |
+|---|---|---|
+| Ctrl+1 … Ctrl+7 | ⌘1 … ⌘7 | Overview, Applications, Explorer, Cleanup, Quarantine, Insights, Automation |
+| Ctrl+, | ⌘, | Settings |
+
+Full walkthrough: [User guide](docs/user/USER_GUIDE.md).
+
+## Architecture
+
+A Flutter desktop UI over a Rust engine, connected by a typed
+[flutter_rust_bridge](https://github.com/fzyzcjy/flutter_rust_bridge) API, with SQLite for history.
+
+```text
+apps/desktop (Flutter, UI only; never touches the filesystem)
+        │ typed async calls and streams (flutter_rust_bridge 2.13.0)
+crates/prohori_bridge ── engine orchestration, scheduler, reports
+   ├── prohori_scanner      read-only traversal          ├── prohori_discovery   detectors, rule engine
+   ├── prohori_analyzer     bounded top-N aggregation    ├── prohori_classifier  monotonic safety guards
+   ├── prohori_cleanup      preview, approval, re-check  ├── prohori_adapters    read-only CLI adapters
+   ├── prohori_database     SQLite migrations, history   ├── prohori_platform    per-OS known folders
+   ├── prohori_filesystem   no-follow metadata           └── prohori_core        shared contracts
+   └── prohori_quarantine   the ONLY crate that changes files: moves, restore, purge
+```
+
+Design decisions are recorded as [architecture decision records](docs/decisions/).
+Further reading: [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) ·
+[Module boundaries](docs/architecture/MODULE_BOUNDARIES.md) ·
+[Detector SDK (design)](docs/architecture/DETECTOR_SDK.md).
+
+## Development
+
+### Prerequisites
+
+| Tool | Version |
+|---|---|
+| Flutter | 3.50.1 stable (Dart 3.14.0) |
+| Rust | 1.97.0, pinned in `rust-toolchain.toml` |
+| flutter_rust_bridge_codegen | 2.13.0 (only when the bridge API changes) |
+| Linux build dependencies | `libgtk-3-dev`, `ninja-build`, `clang`, `cmake`, `pkg-config` |
+
+### Build and run
 
 ```bash
 cd apps/desktop
 flutter pub get
-flutter run -d linux        # or: -d macos / -d windows (not yet verified)
-flutter build linux --release
+flutter run -d linux                 # macOS and Windows are not yet verified
+flutter build linux --release        # cargokit compiles the Rust engine automatically
 ```
 
-The Rust crate is compiled automatically by cargokit during the Flutter build.
-
-### Linux packages
-
-```bash
-scripts/package_linux.sh            # dist/prohori-<ver>-linux-x64.tar.gz, .deb, SHA256SUMS
-PROHORI_SIGNING_KEY=<gpg-key-id> PROHORI_MAINTAINER="Name <email>" scripts/package_linux.sh
-```
-
-Without a signing key the artifacts are unsigned and the script says so. Installing and using
-the app is described in the [user guide](docs/user/USER_GUIDE.md).
-
-If you change anything in `crates/prohori_bridge/src/api`, regenerate the bridge:
+After changing anything in `crates/prohori_bridge/src/api`, regenerate the bridge:
 
 ```bash
 cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
 cd apps/desktop && flutter_rust_bridge_codegen generate
 ```
 
-## Test
+### Quality gates
 
 ```bash
-scripts/check.sh                 # fmt, clippy, Rust tests, codegen drift, Dart analyze/tests
-scripts/check.sh --integration   # + end-to-end tests with the real engine (xvfb on Linux);
-                                 #   detection runs against a temporary fake HOME
-scripts/check.sh --deps          # + OSV.dev vulnerability scan of Cargo.lock and pubspec.lock
-cargo run --release -p prohori_scanner --example bench_scan   # scanner benchmark
-scripts/bench_app.sh             # app launch, memory, idle CPU, network (Linux, Xvfb)
+scripts/check.sh                 # format, clippy, Rust tests, codegen drift, Flutter analyze and tests
+scripts/check.sh --integration   # + end-to-end tests with the real engine against a temporary fake HOME
+scripts/check.sh --deps          # + OSV.dev vulnerability scan of every lockfile
 ```
 
-Tests only ever use synthetic fixtures in temporary directories.
+| Suite | Count |
+|---|---:|
+| Rust unit, filesystem, guard and engine tests | 156 |
+| Flutter widget, accessibility and shortcut tests | 64 |
+| End-to-end tests (scan, detection, cleanup) | 3 |
 
-## Data and privacy
+Tests only ever use synthetic fixtures in temporary folders; the detection test refuses to run
+against a real home folder. Permission tests are skipped as root; run them as an unprivileged
+user (see [`CLAUDE.md`](CLAUDE.md)). Strategy: [Test strategy](docs/testing/TEST_STRATEGY.md).
 
-Scan history (paths, sizes, counts; never file contents) is stored in
-`prohori.sqlite3` in the per-user application support directory
-(Linux: `~/.local/share/dev.prohori.prohori/`). Settings › Diagnostics shows the exact
-path. Prohori makes no network requests.
+### Packaging
 
-## License
+```bash
+scripts/package_linux.sh       # dist/: tarball, .deb, SHA256SUMS
+PROHORI_SIGNING_KEY=<gpg-key-id> PROHORI_MAINTAINER="Name <email>" scripts/package_linux.sh
+```
 
-Not yet chosen. A `LICENSE` file will be added once the project owner decides. Until then the
-packages must not be published (release blocker B-1).
+Benchmarks: `cargo run --release -p prohori_scanner --example bench_scan` and `scripts/bench_app.sh`.
+
+### Repository layout
+
+```text
+apps/desktop/        Flutter app: lib/app (shell, theme, menus), lib/features (one folder per section)
+crates/              Rust engine crates (see Architecture)
+docs/                product, architecture, security, testing, platform, release, user docs and ADRs
+packaging/           icons and the Linux desktop entry
+scripts/             quality gates, dependency scan, benchmarks, packaging
+.github/workflows/   CI and the manual release workflow
+```
+
+## Project status
+
+| Area | Status |
+|---|---|
+| Phases 0–5: scanner, detectors, safe cleanup, ecosystem detectors, insights, rules, scheduling | **Done**, verified on Linux |
+| Phase 6: security review, dependency scan, benchmarks, accessibility, Linux packages | **Done** on Linux |
+| macOS-style interface (ADR-0016) | **Done** on Linux; macOS menu bar, title bar and system font not yet run on a Mac |
+| Detector SDK for third-party detectors | Design only |
+
+### Release blockers
+
+| # | Blocker | Owner |
+|---|---|---|
+| B-1 | Choose a license and add `LICENSE` | Project owner |
+| B-2 | Real maintainer identity for packages | Project owner |
+| B-3 | Release signing keys (GPG, Apple Developer ID, Authenticode) | Project owner |
+| B-4 | Build and verify macOS and Windows | Engineering |
+| B-5 | Measure memory on GPU hardware (target < 250 MB) | Engineering |
+| B-6 | Independent review of `prohori_quarantine` | Reviewer other than the author |
+| B-7 | Manual screen-reader pass | Engineering |
+
+Tracked in the [release checklist](docs/release/RELEASE_CHECKLIST.md). Changes are listed in
+the [changelog](CHANGELOG.md).
 
 ## Documentation
 
-- [Product requirements](docs/product/PRODUCT_REQUIREMENTS.md)
-- [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) · [Module boundaries](docs/architecture/MODULE_BOUNDARIES.md)
-- [Threat model](docs/security/THREAT_MODEL.md) · [Cleanup safety policy](docs/security/CLEANUP_SAFETY.md)
-- [Test strategy](docs/testing/TEST_STRATEGY.md) · [Platform support](docs/platform/PLATFORM_SUPPORT.md)
-- [Architecture decision records](docs/decisions/)
-- [User guide](docs/user/USER_GUIDE.md) · [Release checklist](docs/release/RELEASE_CHECKLIST.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)
-- [Security review](docs/security/SECURITY_REVIEW.md) · [Performance](docs/testing/PERFORMANCE.md) · [Accessibility](docs/testing/ACCESSIBILITY.md)
+| Audience | Documents |
+|---|---|
+| **Users** | [User guide](docs/user/USER_GUIDE.md) · [Changelog](CHANGELOG.md) |
+| **Product** | [Product requirements](docs/product/PRODUCT_REQUIREMENTS.md) · [Detector evidence](docs/product/DETECTORS.md) · [Product brief](docs/product/MASTER_PROMPT.md) |
+| **Security** | [Security policy](SECURITY.md) · [Threat model](docs/security/THREAT_MODEL.md) · [Cleanup safety](docs/security/CLEANUP_SAFETY.md) · [Security review](docs/security/SECURITY_REVIEW.md) |
+| **Engineering** | [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) · [Module boundaries](docs/architecture/MODULE_BOUNDARIES.md) · [ADRs](docs/decisions/) · [Platform support](docs/platform/PLATFORM_SUPPORT.md) |
+| **Quality** | [Test strategy](docs/testing/TEST_STRATEGY.md) · [Performance](docs/testing/PERFORMANCE.md) · [Accessibility](docs/testing/ACCESSIBILITY.md) |
+| **Release** | [Release checklist](docs/release/RELEASE_CHECKLIST.md) |
+
+## Security reporting, support and license
+
+- **Security and data-safety issues:** report privately through GitHub's *Report a
+  vulnerability* on the **Security** tab. Anything that could make Prohori move or delete data
+  it should protect counts as a security issue. See [SECURITY.md](SECURITY.md).
+- **Bugs and requests:** open an issue. Describe folder layouts instead of attaching real data.
+- **License:** not yet chosen. Until a `LICENSE` file is added, no rights to use, copy or
+  distribute this code are granted, and packages must not be published.
+- **Third-party:** the Inter typeface is bundled under the SIL Open Font License 1.1
+  ([licence](apps/desktop/assets/fonts/inter/OFL.txt)).
+
+---
+
+<sub>Prohori (প্রহরী) means "guard" in Bengali.</sub>
