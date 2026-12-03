@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security or data-safety problem privately
+    url: https://github.com/sohailmahmud/Prohori/security/advisories/new
+    about: Anything that could make Prohori move or delete data it should protect. Do not open a public issue.

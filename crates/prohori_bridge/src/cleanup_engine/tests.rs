@@ -6,7 +6,6 @@ use std::sync::Arc;
 
 use prohori_database::{CleanupItemState as S, Database};
 use prohori_platform::process::{FixedProcessProbe, ProcessCheck};
-use prohori_platform::{Environment, TargetOs};
 
 use super::*;
 use crate::engine::{Engine, DATABASE_FILE};
@@ -19,9 +18,7 @@ struct Fx {
 
 impl Fx {
     fn ctx(&self) -> DetectContext {
-        DetectContext::new(
-            Environment::new(TargetOs::Linux).with_var("HOME", self.home.as_os_str()),
-        )
+        crate::test_support::host_ctx(&self.home)
     }
     fn engine(&self, check: ProcessCheck) -> Engine {
         Engine::open_with(&self.data, Arc::new(FixedProcessProbe(check)))
@@ -56,7 +53,7 @@ fn fx() -> Fx {
 fn cid(p: &CleanupPreviewDto, name: &str) -> u32 {
     p.candidates
         .iter()
-        .find(|c| c.path.ends_with(&format!("/{name}")))
+        .find(|c| crate::test_support::path_ends_with(&c.path, name))
         .unwrap_or_else(|| panic!("{name}"))
         .id
 }
@@ -228,7 +225,7 @@ fn running_tool_blocks_approval() {
     let c = p
         .candidates
         .iter()
-        .find(|c| c.path.ends_with("/cache"))
+        .find(|c| crate::test_support::path_ends_with(&c.path, "cache"))
         .expect("cache");
     assert!(c.blockers.iter().any(|b| b.contains("running")));
     assert!(!c.selected_by_default);

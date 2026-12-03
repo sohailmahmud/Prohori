@@ -1,10 +1,14 @@
 //! Detector tests against synthetic fake home directories. No real user data.
 
+// Most tests simulate a Unix home or need the quarantine store, so they run on
+// Unix hosts only; on Windows their shared helpers are legitimately unused.
+#![cfg_attr(windows, allow(dead_code, unused_imports))]
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use prohori_core::{Classification, Confidence, Resource};
-use prohori_discovery::{DetectContext, DetectedApplication, LocationStatus, discover};
+use prohori_discovery::{DetectContext, DetectedApplication, discover};
 use prohori_platform::{Environment, TargetOs};
 
 fn touch(p: &Path) {
@@ -47,6 +51,8 @@ fn missing_home_detects_nothing() {
     assert!(discover(&DetectContext::new(Environment::new(TargetOs::Linux))).is_empty());
 }
 
+// Simulates a Linux home over real files; a Windows path is never absolute under Linux rules.
+#[cfg(unix)]
 #[test]
 fn claude_code_layout_is_classified_from_docs() {
     let t = tempfile::tempdir().expect("tempdir");
@@ -114,6 +120,8 @@ fn claude_code_layout_is_classified_from_docs() {
     }
 }
 
+// Simulates a Linux home over real files; a Windows path is never absolute under Linux rules.
+#[cfg(unix)]
 #[test]
 fn claude_config_dir_override_is_honoured() {
     let t = tempfile::tempdir().expect("tempdir");
@@ -150,7 +158,7 @@ fn links_are_never_followed() {
     let a = app(&apps, "anthropic.claude-code");
     assert!(matches!(
         a.locations[0].status,
-        LocationStatus::NotInspected(_)
+        prohori_discovery::LocationStatus::NotInspected(_)
     ));
     assert_eq!(a.resources.len(), 1);
     assert_eq!(a.resources[0].classification, Classification::Unknown);
@@ -167,6 +175,8 @@ fn links_are_never_followed() {
     );
 }
 
+// Simulates a Linux home over real files; a Windows path is never absolute under Linux rules.
+#[cfg(unix)]
 #[test]
 fn unexpected_type_for_documented_name_is_unknown() {
     let t = tempfile::tempdir().expect("tempdir");
@@ -182,6 +192,8 @@ fn unexpected_type_for_documented_name_is_unknown() {
     );
 }
 
+// Simulates a Linux home over real files; a Windows path is never absolute under Linux rules.
+#[cfg(unix)]
 #[test]
 fn codex_layout_and_overrides() {
     let t = tempfile::tempdir().expect("tempdir");
@@ -227,6 +239,8 @@ fn codex_layout_and_overrides() {
     assert!(a.resources.iter().all(|r| r.path.starts_with(&custom)));
 }
 
+// Simulates a Linux home over real files; a Windows path is never absolute under Linux rules.
+#[cfg(unix)]
 #[test]
 fn cursor_uses_platform_config_dir_and_never_marks_disposable() {
     let t = tempfile::tempdir().expect("tempdir");
@@ -261,14 +275,18 @@ fn cursor_uses_platform_config_dir_and_never_marks_disposable() {
 fn macos_and_windows_paths_resolve_per_platform() {
     let t = tempfile::tempdir().expect("tempdir");
     let h = t.path();
-    touch(&h.join("Library/Application Support/Cursor/User/settings.json"));
-    let env = Environment::new(TargetOs::MacOs).with_var("HOME", h.as_os_str());
-    let apps = discover(&DetectContext::new(env));
-    let a = app(&apps, "anysphere.cursor");
-    assert_eq!(
-        class_of(a, &h.join("Library/Application Support/Cursor/User")),
-        Classification::Protected
-    );
+    // A simulated macOS home needs a Unix-absolute path, like the Windows
+    // case below needs a Windows host.
+    if cfg!(unix) {
+        touch(&h.join("Library/Application Support/Cursor/User/settings.json"));
+        let env = Environment::new(TargetOs::MacOs).with_var("HOME", h.as_os_str());
+        let apps = discover(&DetectContext::new(env));
+        let a = app(&apps, "anysphere.cursor");
+        assert_eq!(
+            class_of(a, &h.join("Library/Application Support/Cursor/User")),
+            Classification::Protected
+        );
+    }
 
     // Windows variables pointing into the temp dir. Paths are validated for the
     // target OS, so build a Windows-looking absolute path only on Windows hosts.
@@ -324,4 +342,31 @@ fn walk(p: &Path) -> Vec<(PathBuf, u64)> {
         }
     }
     out
+}
+
+/// Real Windows environment over temporary folders (runs on Windows hosts).
+#[cfg(windows)]
+#[test]
+fn windows_home_layout_is_detected_and_classified() {
+    let t = tempfile::tempdir().expect("tempdir");
+    let h = t.path().join("home");
+    touch(&h.join(".claude").join("settings.json"));
+    touch(&h.join(".claude").join("cache").join("changelog.md"));
+    touch(&h.join(".codex").join("auth.json"));
+    let env = Environment::new(TargetOs::Windows).with_var("USERPROFILE", h.as_os_str());
+    let apps = discover(&DetectContext::new(env));
+    let claude = app(&apps, "anthropic.claude-code");
+    assert_eq!(
+        class_of(claude, &h.join(".claude").join("cache")),
+        Classification::VerifiedDisposable
+    );
+    assert_eq!(
+        class_of(claude, &h.join(".claude").join("settings.json")),
+        Classification::Protected
+    );
+    let codex = app(&apps, "openai.codex-cli");
+    assert_eq!(
+        class_of(codex, &h.join(".codex").join("auth.json")),
+        Classification::Protected
+    );
 }

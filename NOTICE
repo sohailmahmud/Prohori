@@ -1,0 +1,13 @@
+Prohori
+Copyright 2026 The Prohori Authors
+
+This product includes software developed by The Prohori Authors and
+contributors, licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product bundles the Inter typeface (apps/desktop/assets/fonts/inter/),
+Copyright 2016-2023 The Inter Project Authors, licensed under the
+SIL Open Font License, Version 1.1 (see apps/desktop/assets/fonts/inter/OFL.txt).
+
+Binary distributions also include third-party Rust crates and Dart packages
+under their own licenses. Their notices are listed in THIRD_PARTY_LICENSES.md
+and, in the app, under Settings > Open-source licenses.

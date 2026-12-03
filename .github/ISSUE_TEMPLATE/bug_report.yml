@@ -1,0 +1,46 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach real user data, file contents or credentials.** Describe folder layouts instead.
+        If the bug could make Prohori move or delete something it should not, report it privately instead (see SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Prohori version or commit
+      placeholder: "0.1.0 / abc1234"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Linux, macOS, Windows]
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS version and desktop environment
+      placeholder: "Ubuntu 24.04, GNOME 46"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use a synthetic folder layout where possible.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Settings › Diagnostics values, if relevant. Remove anything you consider private.

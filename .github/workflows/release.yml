@@ -26,7 +26,7 @@ jobs:
     env:
       HAS_KEY: ${{ secrets.LINUX_GPG_PRIVATE_KEY != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable }
       - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev ninja-build
@@ -44,16 +44,18 @@ jobs:
 
   macos:
     needs: checks
-    runs-on: macos-14
+    runs-on: macos-latest
     env:
       HAS_CERT: ${{ secrets.MACOS_CERTIFICATE_P12 != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable }
       - run: rustup show
       - working-directory: apps/desktop
         run: flutter build macos --release
+      - name: Add license files (before signing)
+        run: cp LICENSE NOTICE apps/desktop/build/macos/Build/Products/Release/Prohori.app/Contents/Resources/
       - name: Sign and notarize (only with secrets)
         if: env.HAS_CERT == 'true'
         env:
@@ -91,12 +93,15 @@ jobs:
     env:
       HAS_CERT: ${{ secrets.WINDOWS_CERTIFICATE_PFX != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable }
       - run: rustup show
       - working-directory: apps/desktop
         run: flutter build windows --release
+      - name: Add license files
+        shell: pwsh
+        run: Copy-Item LICENSE, NOTICE apps/desktop/build/windows/x64/runner/Release/
       - name: Sign (only with secrets)
         if: env.HAS_CERT == 'true'
         shell: pwsh

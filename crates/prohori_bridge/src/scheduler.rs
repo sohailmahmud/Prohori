@@ -154,7 +154,6 @@ mod tests {
     use std::sync::Arc;
 
     use prohori_platform::process::{FixedProcessProbe, ProcessCheck};
-    use prohori_platform::{Environment, TargetOs};
 
     use super::*;
 
@@ -194,9 +193,7 @@ mod tests {
             Arc::new(FixedProcessProbe(ProcessCheck::NotRunning)),
         )
         .expect("open");
-        let ctx = || {
-            DetectContext::new(Environment::new(TargetOs::Linux).with_var("HOME", home.as_os_str()))
-        };
+        let ctx = || crate::test_support::host_ctx(&home);
 
         assert_eq!(
             e.run_scheduled_if_due(1_000, Some(ctx())).expect("off"),

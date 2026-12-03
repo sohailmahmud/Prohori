@@ -1,0 +1,10 @@
+# Normalise text files; keep generated or verbatim files byte-identical on
+# every platform (a CRLF checkout on Windows would change them).
+* text=auto
+apps/desktop/assets/licenses/rust_crates.txt text eol=lf
+packaging/licenses/* text eol=lf
+LICENSE text eol=lf
+NOTICE text eol=lf
+*.png binary
+*.otf binary
+*.ico binary

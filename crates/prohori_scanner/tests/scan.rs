@@ -49,6 +49,15 @@ fn fixture() -> tempfile::TempDir {
     t
 }
 
+/// `base` joined with path components, using the platform's separator.
+fn under(base: &str, parts: &[&str]) -> String {
+    let mut p = std::path::PathBuf::from(base);
+    for part in parts {
+        p.push(part);
+    }
+    p.to_string_lossy().into_owned()
+}
+
 fn canon(p: &Path) -> String {
     fs::canonicalize(p)
         .expect("canon")
@@ -86,20 +95,20 @@ fn totals_and_rankings_are_exact() {
         .map(|c| (c.path.clone(), c.logical_bytes))
         .collect();
     let base = canon(t.path());
-    assert_eq!(children[&format!("{base}/a")], 2310);
-    assert_eq!(children[&format!("{base}/d")], 40);
-    assert_eq!(children[&format!("{base}/empty")], 0);
+    assert_eq!(children[&under(&base, &["a"])], 2310);
+    assert_eq!(children[&under(&base, &["d"])], 40);
+    assert_eq!(children[&under(&base, &["empty"])], 0);
     // Root children plus root-level files equal the total.
     assert_eq!(children.values().sum::<u64>() + 100, r.totals.logical_bytes);
 
     let dirs: Vec<(String, u64)> = r
         .top_dirs
         .iter()
-        .map(|d| (d.path.trim_start_matches(&base).to_owned(), d.logical_bytes))
+        .map(|d| (d.path.clone(), d.logical_bytes))
         .collect();
-    assert_eq!(dirs[0], ("/a".into(), 2310));
-    assert_eq!(dirs[1], ("/a/b".into(), 2300));
-    assert_eq!(dirs[2], ("/a/b/c".into(), 300));
+    assert_eq!(dirs[0], (under(&base, &["a"]), 2310));
+    assert_eq!(dirs[1], (under(&base, &["a", "b"]), 2300));
+    assert_eq!(dirs[2], (under(&base, &["a", "b", "c"]), 300));
     assert!(r.top_dirs.iter().all(|d| d.complete));
 }
 
@@ -136,9 +145,11 @@ fn top_n_limits_are_respected() {
 fn unicode_and_deep_paths() {
     let t = tempfile::tempdir().expect("tempdir");
     write(&t.path().join("প্রহরী/日本語/emoji 🚀.txt"), 42);
+    // 200 levels with one-letter names: deep, but within macOS's 1,024-byte
+    // PATH_MAX (Linux allows 4,096; Rust's std uses long paths on Windows).
     let mut deep = t.path().join("deep");
-    for i in 0..200 {
-        deep.push(format!("level_{i:03}"));
+    for _ in 0..200 {
+        deep.push("d");
     }
     write(&deep.join("leaf.bin"), 8);
     let r = run(t.path(), &opts(2));
@@ -366,7 +377,10 @@ fn snapshot(root: &Path) -> BTreeMap<PathBuf, (u64, SystemTime, Vec<u8>)> {
     while let Some(d) = stack.pop() {
         for e in fs::read_dir(&d).expect("read_dir") {
             let e = e.expect("entry");
-            let md = e.metadata().expect("meta");
+            // Not `DirEntry::metadata`: on Windows that returns the copy of a
+            // folder's timestamps cached in its parent's listing, which NTFS
+            // updates lazily, so a stale value could look like a change.
+            let md = fs::symlink_metadata(e.path()).expect("meta");
             let content = if md.is_file() {
                 fs::read(e.path()).expect("read")
             } else {

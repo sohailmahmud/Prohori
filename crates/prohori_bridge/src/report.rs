@@ -70,8 +70,13 @@ struct Paths {
 
 impl Paths {
     fn show(&self, p: &Path) -> String {
+        // Same form as the app (tildePath): `~` plus the platform's separator,
+        // so Windows shows `~\.claude\cache` rather than a mixed `~/.claude\cache`.
         if let Some(rest) = self.home.as_ref().and_then(|h| p.strip_prefix(h).ok()) {
-            return format!("~/{}", rest.display());
+            if rest.as_os_str().is_empty() {
+                return "~".into();
+            }
+            return format!("~{}{}", std::path::MAIN_SEPARATOR, rest.display());
         }
         p.display().to_string()
     }
@@ -348,9 +353,7 @@ mod tests {
     use std::fs;
     use std::sync::Arc;
 
-    use prohori_discovery::DetectContext;
     use prohori_platform::process::{FixedProcessProbe, ProcessCheck};
-    use prohori_platform::{Environment, TargetOs};
 
     use super::*;
     use crate::api::rules::UserRuleKindDto;
@@ -385,9 +388,7 @@ mod tests {
             Arc::new(FixedProcessProbe(ProcessCheck::NotRunning)),
         )
         .expect("open");
-        let ctx = || {
-            DetectContext::new(Environment::new(TargetOs::Linux).with_var("HOME", home.as_os_str()))
-        };
+        let ctx = || crate::test_support::host_ctx(&home);
 
         let empty = e.build_report(true, Some(home.clone())).expect("report");
         assert!(empty.contains("No completed detection yet."), "{empty}");
@@ -419,7 +420,11 @@ mod tests {
 
         let full = e.build_report(false, Some(home.clone())).expect("full");
         assert!(full.contains("| Claude Code |"), "{full}");
-        assert!(full.contains("~/.claude/cache"), "home shown as ~");
+        let sep = std::path::MAIN_SEPARATOR;
+        assert!(
+            full.contains(&format!("~{sep}.claude{sep}cache")),
+            "home shown as ~"
+        );
         assert!(full.contains("## Trend"));
         assert!(
             !full.contains(&home.to_string_lossy().to_string()),

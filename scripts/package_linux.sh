@@ -26,10 +26,16 @@ mkdir -p "$STAGE/$NAME"
 cp -a "$BUNDLE/." "$STAGE/$NAME/"
 cp packaging/linux/dev.prohori.prohori.desktop "$STAGE/$NAME/"
 cp packaging/icons/prohori-256.png "$STAGE/$NAME/dev.prohori.prohori.png"
+# Apache-2.0 requires the license and NOTICE to travel with every distribution,
+# together with the notices of bundled third-party code.
+cp LICENSE NOTICE "$STAGE/$NAME/"
+cp apps/desktop/assets/licenses/rust_crates.txt "$STAGE/$NAME/THIRD_PARTY_RUST_CRATES.txt"
 cat > "$STAGE/$NAME/README.txt" <<TXT
 Prohori $VERSION for Linux (x86-64): portable build.
 Run ./prohori. Requires GTK 3. Data is stored in ~/.local/share/dev.prohori.prohori.
 Prohori makes no network connections. Documentation: README.md in the source repository.
+Licensed under the Apache License, Version 2.0 (LICENSE). Third-party notices: NOTICE,
+THIRD_PARTY_RUST_CRATES.txt, and Settings > Open-source licenses in the app.
 TXT
 tar -C "$STAGE" --owner=0 --group=0 --sort=name -czf "$DIST/$NAME.tar.gz" "$NAME"
 
@@ -45,6 +51,27 @@ for s in 16 32 48 64 128 256 512; do
 done
 mkdir -p "$PKG/usr/share/icons/hicolor/scalable/apps"
 cp packaging/icons/prohori.svg "$PKG/usr/share/icons/hicolor/scalable/apps/dev.prohori.prohori.svg"
+DOC="$PKG/usr/share/doc/prohori"; mkdir -p "$DOC"
+cp NOTICE apps/desktop/assets/licenses/rust_crates.txt "$DOC/"
+cat > "$DOC/copyright" <<COPYRIGHT
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Prohori
+Source: https://github.com/sohailmahmud/Prohori
+
+Files: *
+Copyright: 2026 The Prohori Authors
+License: Apache-2.0
+ On Debian systems the full text is in /usr/share/common-licenses/Apache-2.0.
+
+Files: opt/prohori/data/flutter_assets/assets/fonts/inter/*
+Copyright: 2016-2023 The Inter Project Authors
+License: OFL-1.1
+ The full text is in /opt/prohori/data/flutter_assets/assets/fonts/inter/OFL.txt.
+
+Comment: Third-party Rust crates are listed with their license texts in
+ /usr/share/doc/prohori/rust_crates.txt; Dart package licenses are shown in the
+ app under Settings > Open-source licenses.
+COPYRIGHT
 SIZE_KB="$(du -sk "$PKG" | cut -f1)"
 cat > "$PKG/DEBIAN/control" <<CTRL
 Package: prohori

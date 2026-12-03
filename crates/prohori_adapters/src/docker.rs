@@ -190,6 +190,16 @@ mod tests {
             ]
         }
 
+        /// These tests write an executable and then run it. If another test
+        /// thread forks while the file is still open for writing, the child
+        /// briefly inherits that descriptor and exec fails with ETXTBSY ("Text
+        /// file busy"). Running them one at a time removes that race.
+        static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+        fn serial() -> std::sync::MutexGuard<'static, ()> {
+            SERIAL.lock().unwrap_or_else(|e| e.into_inner())
+        }
+
         fn script(dir: &std::path::Path, body: &str) {
             let p = dir.join("docker");
             std::fs::write(&p, format!("#!/bin/sh\n{body}\n")).expect("write");
@@ -198,6 +208,7 @@ mod tests {
 
         #[test]
         fn reads_output_and_passes_fixed_args() {
+            let _serial = serial();
             let t = tempfile::tempdir().expect("tempdir");
             script(
                 t.path(),
@@ -213,6 +224,7 @@ mod tests {
 
         #[test]
         fn environment_is_allowlisted() {
+            let _serial = serial();
             let t = tempfile::tempdir().expect("tempdir");
             script(
                 t.path(),
@@ -223,6 +235,7 @@ mod tests {
 
         #[test]
         fn daemon_errors_are_reported() {
+            let _serial = serial();
             let t = tempfile::tempdir().expect("tempdir");
             script(
                 t.path(),
@@ -234,6 +247,7 @@ mod tests {
 
         #[test]
         fn hung_cli_is_killed_after_timeout() {
+            let _serial = serial();
             let t = tempfile::tempdir().expect("tempdir");
             script(t.path(), "while :; do :; done");
             let started = std::time::Instant::now();
@@ -245,6 +259,7 @@ mod tests {
 
         #[test]
         fn missing_or_relative_path_entries_mean_not_installed() {
+            let _serial = serial();
             let t = tempfile::tempdir().expect("tempdir");
             assert_eq!(
                 disk_usage(&env_with(t.path()), DEFAULT_TIMEOUT),

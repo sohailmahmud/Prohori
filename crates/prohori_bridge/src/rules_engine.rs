@@ -125,10 +125,12 @@ mod tests {
     use std::sync::Arc;
 
     use prohori_platform::process::{FixedProcessProbe, ProcessCheck};
-    use prohori_platform::{Environment, TargetOs};
 
     use super::*;
+    // Used by the quarantine tests, which run where the store exists (Unix).
+    #[cfg(unix)]
     use crate::api::cleanup::CleanupApprovalDto;
+    #[cfg(unix)]
     use crate::api::discovery::ClassificationDto;
 
     struct Fx {
@@ -165,16 +167,18 @@ mod tests {
 
     impl Fx {
         fn ctx(&self) -> DetectContext {
-            DetectContext::new(
-                Environment::new(TargetOs::Linux).with_var("HOME", self.home.as_os_str()),
-            )
+            crate::test_support::host_ctx(&self.home)
+        }
+        /// `rel` starting with `/` is absolute from the filesystem root (`/` on
+        /// Unix, the home folder's drive on Windows); otherwise home-relative.
+        fn abs(&self, rel: &str) -> PathBuf {
+            match rel.strip_prefix('/') {
+                Some(r) => self.home.ancestors().last().expect("root").join(r),
+                None => self.home.join(rel),
+            }
         }
         fn add(&self, rel: &str, kind: UserRuleKindDto) -> anyhow::Result<UserRuleDto> {
-            let p = if rel.starts_with('/') {
-                PathBuf::from(rel)
-            } else {
-                self.home.join(rel)
-            };
+            let p = self.abs(rel);
             self.engine
                 .add_user_rule(&p.to_string_lossy(), kind, "test", Some(self.ctx()))
         }
@@ -195,10 +199,8 @@ mod tests {
                 "relative/dir".to_owned()
             } else if rel.is_empty() {
                 f.home.to_string_lossy().into_owned()
-            } else if rel.starts_with('/') {
-                rel.to_owned()
             } else {
-                f.home.join(rel).to_string_lossy().into_owned()
+                f.abs(rel).to_string_lossy().into_owned()
             };
             assert!(
                 f.engine
@@ -212,9 +214,12 @@ mod tests {
             f.add(".ssh/old", UserRuleKindDto::Review).is_err(),
             "credential component"
         );
-        std::os::unix::fs::symlink(f.home.join("old-builds"), f.home.join("link"))
-            .expect("symlink");
-        assert!(f.add("link", UserRuleKindDto::Review).is_err(), "link");
+        #[cfg(unix)] // Unix symlinks; Windows links need extra privileges.
+        {
+            std::os::unix::fs::symlink(f.home.join("old-builds"), f.home.join("link"))
+                .expect("symlink");
+            assert!(f.add("link", UserRuleKindDto::Review).is_err(), "link");
+        }
         f.add("old-builds", UserRuleKindDto::Review).expect("valid");
         assert!(
             f.add("old-builds/app", UserRuleKindDto::Review).is_err(),
@@ -223,6 +228,8 @@ mod tests {
         assert!(f.engine.list_user_rules().expect("list").len() == 1);
     }
 
+    // Needs the quarantine store, which Windows does not support yet (see PLATFORM_SUPPORT).
+    #[cfg(unix)]
     #[test]
     fn review_rule_item_is_detected_offered_with_ack_and_quarantined() {
         let f = fx();
@@ -241,7 +248,7 @@ mod tests {
             .apps
             .iter()
             .flat_map(|a| a.resources.iter())
-            .find(|r| r.path.ends_with("/old-builds"))
+            .find(|r| crate::test_support::path_ends_with(&r.path, "old-builds"))
             .expect("rule item");
         assert_eq!(item.classification, ClassificationDto::ReviewRequired);
         assert!(
@@ -257,7 +264,7 @@ mod tests {
         let c = prev
             .candidates
             .iter()
-            .find(|c| c.path.ends_with("/old-builds"))
+            .find(|c| crate::test_support::path_ends_with(&c.path, "old-builds"))
             .expect("candidate");
         assert!(
             c.requires_acknowledgement && !c.selected_by_default && c.blockers.is_empty(),
@@ -282,6 +289,8 @@ mod tests {
         f.engine.delete_user_rule(rule.id).expect("delete");
     }
 
+    // Needs the quarantine store, which Windows does not support yet (see PLATFORM_SUPPORT).
+    #[cfg(unix)]
     #[test]
     fn protect_rule_added_after_approval_stops_the_move() {
         let f = fx();
@@ -292,7 +301,7 @@ mod tests {
         let cache = prev
             .candidates
             .iter()
-            .find(|c| c.path.ends_with("/.claude/cache"))
+            .find(|c| crate::test_support::path_ends_with(&c.path, ".claude/cache"))
             .expect("cache");
         let job = f
             .engine
@@ -335,7 +344,7 @@ mod tests {
         assert!(prev
             .candidates
             .iter()
-            .all(|c| !c.path.ends_with("/.claude/cache")));
+            .all(|c| !crate::test_support::path_ends_with(&c.path, ".claude/cache")));
     }
 
     #[test]

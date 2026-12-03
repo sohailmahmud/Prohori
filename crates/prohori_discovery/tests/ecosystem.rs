@@ -1,5 +1,9 @@
 //! Phase 4 detectors against a synthetic fake home. No real user data.
 
+// Most tests simulate a Unix home or need the quarantine store, so they run on
+// Unix hosts only; on Windows their shared helpers are legitimately unused.
+#![cfg_attr(windows, allow(dead_code, unused_imports))]
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -71,6 +75,8 @@ fn populate(h: &Path) {
     touch(&h.join(".lmstudio/models/org/model.gguf"));
 }
 
+// Simulates a Linux home over real files; a Windows path is never absolute under Linux rules.
+#[cfg(unix)]
 #[test]
 fn npm_cache_is_the_only_verified_disposable_node_item() {
     let (_t, h) = home();
@@ -94,6 +100,8 @@ fn npm_cache_is_the_only_verified_disposable_node_item() {
     );
 }
 
+// Simulates a Linux home over real files; a Windows path is never absolute under Linux rules.
+#[cfg(unix)]
 #[test]
 fn pnpm_store_is_never_offered() {
     let (_t, h) = home();
@@ -108,6 +116,8 @@ fn pnpm_store_is_never_offered() {
     assert!(!offerable(&r));
 }
 
+// Simulates a Linux home over real files; a Windows path is never absolute under Linux rules.
+#[cfg(unix)]
 #[test]
 fn pub_cache_downloads_are_low_risk_review_and_tools_protected() {
     let (_t, h) = home();
@@ -175,6 +185,8 @@ fn override_pointing_at_home_is_refused() {
     }
 }
 
+// Simulates a Linux home over real files; a Windows path is never absolute under Linux rules.
+#[cfg(unix)]
 #[test]
 fn gradle_classification() {
     let (_t, h) = home();
@@ -204,6 +216,8 @@ fn gradle_classification() {
     );
 }
 
+// Simulates a Linux home over real files; a Windows path is never absolute under Linux rules.
+#[cfg(unix)]
 #[test]
 fn android_protects_emulators_keys_and_sdk_and_ignores_other_google_apps() {
     let (_t, h) = home();
@@ -253,6 +267,8 @@ fn android_protects_emulators_keys_and_sdk_and_ignores_other_google_apps() {
     );
 }
 
+// Simulates a Linux home over real files; a Windows path is never absolute under Linux rules.
+#[cfg(unix)]
 #[test]
 fn local_models_are_protected_inventory() {
     let (_t, h) = home();
@@ -283,6 +299,8 @@ fn local_models_are_protected_inventory() {
 /// Across every detector: anything offerable after the classifier rests on
 /// high-confidence official documentation with a cited source, and nothing in
 /// a credentials, AI-session, AI-model or user-content category is offerable.
+// Simulates a Linux home over real files; a Windows path is never absolute under Linux rules.
+#[cfg(unix)]
 #[test]
 fn global_offer_invariants() {
     let (_t, h) = home();
@@ -321,4 +339,36 @@ fn global_offer_invariants() {
         }
     }
     assert!(offered > 0);
+}
+
+/// Real Windows environment over temporary folders (runs on Windows hosts):
+/// npm's cache lives under %LOCALAPPDATA%, Gradle's under %USERPROFILE%.
+#[cfg(windows)]
+#[test]
+fn windows_npm_and_gradle_locations_are_detected() {
+    let t = tempfile::tempdir().expect("tempdir");
+    let h = t.path().join("home");
+    let local = t.path().join("local");
+    let cacache = local.join("npm-cache").join("_cacache");
+    fs::create_dir_all(cacache.join("index-v5")).expect("mkdir");
+    fs::write(cacache.join("index-v5").join("x"), b"x").expect("write");
+    let gradle = h.join(".gradle");
+    fs::create_dir_all(gradle.join("caches")).expect("mkdir");
+    fs::write(gradle.join("gradle.properties"), b"x").expect("write");
+    let env = Environment::new(TargetOs::Windows)
+        .with_var("USERPROFILE", h.as_os_str())
+        .with_var("LOCALAPPDATA", local.as_os_str());
+    let apps = run(env);
+    assert_eq!(
+        res(app(&apps, "npm.cli"), &cacache).classification,
+        C::VerifiedDisposable
+    );
+    assert_eq!(
+        res(
+            app(&apps, "gradle.user-home"),
+            &gradle.join("gradle.properties")
+        )
+        .classification,
+        C::Protected
+    );
 }

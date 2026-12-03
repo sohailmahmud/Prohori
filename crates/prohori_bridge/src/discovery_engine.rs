@@ -331,7 +331,6 @@ fn report_dto(run_id: i64, started_at_ms: i64, r: &DiscoveryReport) -> Discovery
 mod tests {
     use super::*;
     use crate::api::scan::ScanStatusDto;
-    use prohori_platform::{Environment, TargetOs};
 
     fn fake_home() -> tempfile::TempDir {
         let t = tempfile::tempdir().expect("tempdir");
@@ -351,7 +350,7 @@ mod tests {
     }
 
     fn ctx(home: &Path) -> DetectContext {
-        DetectContext::new(Environment::new(TargetOs::Linux).with_var("HOME", home.as_os_str()))
+        crate::test_support::host_ctx(home)
     }
 
     #[test]
@@ -410,7 +409,7 @@ mod tests {
         let cache = rep.apps[0]
             .resources
             .iter()
-            .find(|r| r.path.ends_with("/cache"))
+            .find(|r| crate::test_support::path_ends_with(&r.path, "cache"))
             .expect("cache");
         assert_eq!(cache.classification, ClassificationDto::ReviewRequired);
         assert!(!cache.cleanup_eligible);

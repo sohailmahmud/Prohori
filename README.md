@@ -12,14 +12,15 @@ space only through a reversible, approval-gated quarantine.
 
 `Offline` · `No account` · `No telemetry` · `Read-only by default` · `Reversible cleanup`
 
-**Version 0.1.0 · release candidate · verified on Linux** · [Release checklist](docs/release/RELEASE_CHECKLIST.md)
+**Version 0.1.0 · release candidate · verified on Linux · Apache-2.0** · [Release checklist](docs/release/RELEASE_CHECKLIST.md)
 
 </div>
 
 > [!IMPORTANT]
-> Prohori is **not yet released**. A license has not been chosen, release signing keys are not
-> configured, and the macOS and Windows builds have not been built or verified. See
-> [Project status](#project-status) for exactly what is verified and what is open.
+> Prohori is open source under the [Apache License 2.0](LICENSE) and is **not yet released**:
+> release signing keys are not configured, and the macOS and Windows apps build and pass
+> their tests in CI but have not yet been launched or verified by hand. See [Project status](#project-status) for exactly what is verified and
+> what is open.
 
 ---
 
@@ -40,7 +41,7 @@ space only through a reversible, approval-gated quarantine.
 - [Development](#development)
 - [Project status](#project-status)
 - [Documentation](#documentation)
-- [Security reporting, support and license](#security-reporting-support-and-license)
+- [Contributing, security and license](#contributing-security-and-license)
 
 ---
 
@@ -137,8 +138,8 @@ Every location and classification is backed by a cited source in the
 | Platform | Build | Tests | Packages | Status |
 |---|---|---|---|---|
 | **Linux x64** (Ubuntu 24.04) | ✅ | ✅ unit, widget, end-to-end | `.deb` and tarball, verified install and launch | **Verified** |
-| **macOS** | Scaffolded | Not run | Zipped `.app`, signing and notarization hooks (never run) | **Unverified**. Cleanup blocked until a process check exists |
-| **Windows 10/11** | Scaffolded | Not run | Zipped release folder, signing hook (never run) | **Unverified**. Cleanup blocked |
+| **macOS** | ✅ in CI | ✅ unit and widget in CI | Zipped `.app`, signing and notarization hooks (never run) | **Builds and tests pass; not yet launched**. Cleanup blocked until a process check exists |
+| **Windows 10/11** | ✅ in CI | ✅ unit and widget in CI | Zipped release folder, signing hook (never run) | **Builds and tests pass; not yet launched**. Cleanup blocked |
 
 Prohori does not claim a platform works until it has been built and tested there.
 Details: [Platform support](docs/platform/PLATFORM_SUPPORT.md).
@@ -261,7 +262,7 @@ Further reading: [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
 ```bash
 cd apps/desktop
 flutter pub get
-flutter run -d linux                 # macOS and Windows are not yet verified
+flutter run -d linux                 # macOS and Windows build in CI but are not yet verified by hand
 flutter build linux --release        # cargokit compiles the Rust engine automatically
 ```
 
@@ -283,7 +284,7 @@ scripts/check.sh --deps          # + OSV.dev vulnerability scan of every lockfil
 | Suite | Count |
 |---|---:|
 | Rust unit, filesystem, guard and engine tests | 156 |
-| Flutter widget, accessibility and shortcut tests | 64 |
+| Flutter widget, accessibility, shortcut and license tests | 66 |
 | End-to-end tests (scan, detection, cleanup) | 3 |
 
 Tests only ever use synthetic fixtures in temporary folders; the detection test refuses to run
@@ -323,10 +324,9 @@ scripts/             quality gates, dependency scan, benchmarks, packaging
 
 | # | Blocker | Owner |
 |---|---|---|
-| B-1 | Choose a license and add `LICENSE` | Project owner |
 | B-2 | Real maintainer identity for packages | Project owner |
 | B-3 | Release signing keys (GPG, Apple Developer ID, Authenticode) | Project owner |
-| B-4 | Build and verify macOS and Windows | Engineering |
+| B-4 | Launch and verify macOS and Windows (they build and pass tests in CI) | Engineering |
 | B-5 | Measure memory on GPU hardware (target < 250 MB) | Engineering |
 | B-6 | Independent review of `prohori_quarantine` | Reviewer other than the author |
 | B-7 | Manual screen-reader pass | Engineering |
@@ -345,16 +345,20 @@ the [changelog](CHANGELOG.md).
 | **Quality** | [Test strategy](docs/testing/TEST_STRATEGY.md) · [Performance](docs/testing/PERFORMANCE.md) · [Accessibility](docs/testing/ACCESSIBILITY.md) |
 | **Release** | [Release checklist](docs/release/RELEASE_CHECKLIST.md) |
 
-## Security reporting, support and license
+## Contributing, security and license
 
 - **Security and data-safety issues:** report privately through GitHub's *Report a
   vulnerability* on the **Security** tab. Anything that could make Prohori move or delete data
   it should protect counts as a security issue. See [SECURITY.md](SECURITY.md).
 - **Bugs and requests:** open an issue. Describe folder layouts instead of attaching real data.
-- **License:** not yet chosen. Until a `LICENSE` file is added, no rights to use, copy or
-  distribute this code are granted, and packages must not be published.
-- **Third-party:** the Inter typeface is bundled under the SIL Open Font License 1.1
-  ([licence](apps/desktop/assets/fonts/inter/OFL.txt)).
+- **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md) and the
+  [Code of Conduct](CODE_OF_CONDUCT.md). Contributions are accepted under Apache-2.0.
+- **License:** Copyright 2026 The Prohori Authors. Licensed under the
+  [Apache License, Version 2.0](LICENSE); see also [NOTICE](NOTICE).
+- **Third-party:** every bundled Rust crate, Dart package and the Inter typeface (SIL Open Font
+  License 1.1) keeps its own license. All are permissive and Apache-2.0 compatible. Their notices
+  ship with the app (Settings › Open-source licenses) and in the packages; the Rust list is
+  generated by `scripts/third_party_licenses.py`.
 
 ---
 

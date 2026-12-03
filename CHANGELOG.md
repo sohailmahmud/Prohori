@@ -27,6 +27,11 @@ not been built or tested. See `docs/release/RELEASE_CHECKLIST.md` for what block
 - Keyboard navigation; labelled controls; WCAG AA text contrast in both appearances.
 - Linux tarball and `.deb` packaging with checksums and optional GPG signatures.
 
+### Licensing
+- Open source under the Apache License 2.0 (`LICENSE`, `NOTICE`).
+- Third-party notices for every bundled Rust crate, Dart package and the Inter font, shown in
+  Settings › Open-source licenses and shipped in the packages.
+
 ### Security
 - The cleanup lock is released on every path (it could previously stay held until restart).
 - The application data directory is created owner-only (0700).

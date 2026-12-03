@@ -1,5 +1,9 @@
 //! Planner tests on synthetic fake homes with a scripted process probe.
 
+// Most tests simulate a Unix home or need the quarantine store, so they run on
+// Unix hosts only; on Windows their shared helpers are legitimately unused.
+#![cfg_attr(windows, allow(dead_code, unused_imports))]
+
 use std::fs;
 
 use std::time::Instant;
@@ -62,6 +66,8 @@ fn by_name<'a>(p: &'a Preview, name: &str) -> &'a Candidate {
         .unwrap_or_else(|| panic!("{name} not offered"))
 }
 
+// Needs the quarantine store, which Windows does not support yet (see PLATFORM_SUPPORT).
+#[cfg(unix)]
 #[test]
 fn only_disposable_and_low_risk_review_are_offered() {
     let f = fx();
@@ -108,6 +114,8 @@ fn only_disposable_and_low_risk_review_are_offered() {
     assert!(!debug.selected_by_default && debug.requires_acknowledgement);
 }
 
+// Needs the quarantine store, which Windows does not support yet (see PLATFORM_SUPPORT).
+#[cfg(unix)]
 #[test]
 fn running_tool_or_unknown_process_state_blocks_everything() {
     let f = fx();
@@ -123,6 +131,8 @@ fn running_tool_or_unknown_process_state_blocks_everything() {
     assert!(p.candidates.iter().all(Candidate::is_blocked));
 }
 
+// Needs the quarantine store, which Windows does not support yet (see PLATFORM_SUPPORT).
+#[cfg(unix)]
 #[test]
 fn different_volume_blocks() {
     let f = fx();
@@ -143,6 +153,8 @@ fn different_volume_blocks() {
     assert!(pl.preview(1).candidates.iter().all(Candidate::is_blocked));
 }
 
+// Unix-only: relies on Unix symlinks and permission bits.
+#[cfg(unix)]
 #[test]
 fn review_folder_with_links_is_blocked() {
     let f = fx();
@@ -161,6 +173,8 @@ fn approval(p: &Preview, items: &[u32], ack: &[u32]) -> Approval {
     }
 }
 
+// Needs the quarantine store, which Windows does not support yet (see PLATFORM_SUPPORT).
+#[cfg(unix)]
 #[test]
 fn approval_rules() {
     let f = fx();
@@ -228,6 +242,8 @@ fn approval_rules() {
     );
 }
 
+// Needs the quarantine store, which Windows does not support yet (see PLATFORM_SUPPORT).
+#[cfg(unix)]
 #[test]
 fn revalidation_detects_every_kind_of_change() {
     let f = fx();
@@ -301,6 +317,8 @@ fn planner_source_never_mutates() {
     }
 }
 
+// Unix-only: relies on Unix symlinks and permission bits.
+#[cfg(unix)]
 #[test]
 fn unwritable_parent_blocks_as_not_movable() {
     use std::os::unix::fs::{MetadataExt, PermissionsExt};

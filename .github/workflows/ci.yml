@@ -1,5 +1,5 @@
-# Quality gates. Status: written and run locally on Linux only; the macOS and
-# Windows jobs have not yet been observed passing on GitHub-hosted runners.
+# Quality gates on Linux, macOS and Windows. macos-latest is used because the
+# pinned macos-14 image is no longer offered ("configuration not supported").
 name: CI
 
 on:
@@ -19,36 +19,38 @@ jobs:
     name: Known vulnerabilities (OSV.dev)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: python3 scripts/osv_scan.py
+      - name: Third-party license notices are up to date
+        run: python3 scripts/third_party_licenses.py --check
 
   rust:
     name: Rust (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-14, windows-2022]
+        os: [ubuntu-24.04, macos-latest, windows-2022]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Toolchain (from rust-toolchain.toml)
         run: rustup show
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
+      - run: cargo test --workspace --no-fail-fast
 
   flutter:
     name: Flutter (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-14, windows-2022]
+        os: [ubuntu-24.04, macos-latest, windows-2022]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         working-directory: apps/desktop
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
