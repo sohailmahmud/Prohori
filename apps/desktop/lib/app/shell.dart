@@ -353,22 +353,11 @@ class _Sidebar extends StatelessWidget {
                 excludeSemantics: true,
                 child: Row(
                   children: [
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(7),
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Color(0xFF3FB6A8), Color(0xFF0F766E)],
-                        ),
-                      ),
-                      child: const Icon(
-                        CupertinoIcons.checkmark_shield_fill,
-                        size: 17,
-                        color: Colors.white,
-                      ),
+                    Image.asset(
+                      'assets/icon/prohori-128.png',
+                      width: 30,
+                      height: 30,
+                      filterQuality: FilterQuality.medium,
                     ),
                     const SizedBox(width: 10),
                     Text('Prohori', style: t.textTheme.titleMedium),

@@ -12,15 +12,15 @@ space only through a reversible, approval-gated quarantine.
 
 `Offline` · `No account` · `No telemetry` · `Read-only by default` · `Reversible cleanup`
 
-**Version 0.1.0 · release candidate · verified on Linux · Apache-2.0** · [Release checklist](docs/release/RELEASE_CHECKLIST.md)
+**[Download Prohori 0.1.0](https://github.com/sohailmahmud/Prohori/releases/latest)** · Linux · macOS (preview) · Windows (preview) · Apache-2.0
 
 </div>
 
 > [!IMPORTANT]
-> Prohori is open source under the [Apache License 2.0](LICENSE) and is **not yet released**:
-> release signing keys are not configured, and the macOS and Windows apps build and pass
-> their tests in CI but have not yet been launched or verified by hand. See [Project status](#project-status) for exactly what is verified and
-> what is open.
+> **Version 0.1.0 is the first public release.** Linux is verified. macOS and Windows are
+> **previews**: they build and pass every automated test, but have not yet been launched by
+> hand, and cleanup is turned off on both. Packages are not code-signed yet. See
+> [Project status](#project-status) for exactly what is verified and what is open.
 
 ---
 
@@ -138,8 +138,8 @@ Every location and classification is backed by a cited source in the
 | Platform | Build | Tests | Packages | Status |
 |---|---|---|---|---|
 | **Linux x64** (Ubuntu 24.04) | ✅ | ✅ unit, widget, end-to-end | `.deb` and tarball, verified install and launch | **Verified** |
-| **macOS** | ✅ in CI | ✅ unit and widget in CI | Zipped `.app`, signing and notarization hooks (never run) | **Builds and tests pass; not yet launched**. Cleanup blocked until a process check exists |
-| **Windows 10/11** | ✅ in CI | ✅ unit and widget in CI | Zipped release folder, signing hook (never run) | **Builds and tests pass; not yet launched**. Cleanup blocked |
+| **macOS** | ✅ in CI | ✅ unit and widget in CI | Zipped `.app` (ad-hoc signed; Developer ID and notarization hooks ready) | **Preview**: not yet launched by hand. Cleanup off until a process check exists |
+| **Windows 10/11** | ✅ in CI | ✅ unit and widget in CI | Zipped app folder (Authenticode hook ready) | **Preview**: not yet launched by hand. Cleanup off |
 
 Prohori does not claim a platform works until it has been built and tested there.
 Details: [Platform support](docs/platform/PLATFORM_SUPPORT.md).
@@ -182,30 +182,48 @@ These are measurements, not guarantees. Method and caveats: [Performance](docs/t
 
 ## Installation
 
-> [!NOTE]
-> No public release exists yet. Until one does, build packages yourself as shown below.
+Download the files for your platform from the **[latest release](https://github.com/sohailmahmud/Prohori/releases/latest)**, then check them
+against `SHA256SUMS`:
 
-### Linux
+```bash
+sha256sum -c SHA256SUMS --ignore-missing          # Linux
+shasum -a 256 -c SHA256SUMS --ignore-missing      # macOS
+```
+
+On Windows: `Get-FileHash .\prohori-0.1.0-windows-x64-unsigned.zip -Algorithm SHA256`, and
+compare with the matching line in `SHA256SUMS`.
+
+### Linux (verified)
 
 | Package | Install |
 |---|---|
-| Debian / Ubuntu (`.deb`) | `sudo apt install ./prohori_0.1.0_amd64.deb`, then start **Prohori** from the app menu or run `prohori` |
-| Any distribution (tarball, needs GTK 3) | Extract `prohori-0.1.0-linux-x64.tar.gz` and run `bundle/prohori` |
-
-Verify downloads before installing:
-
-```bash
-sha256sum -c SHA256SUMS
-gpg --verify prohori_0.1.0_amd64.deb.asc prohori_0.1.0_amd64.deb   # when signatures are provided
-```
+| Debian / Ubuntu: `prohori_0.1.0_amd64.deb` | `sudo apt install ./prohori_0.1.0_amd64.deb`, then start **Prohori** from the app menu or run `prohori` |
+| Any distribution: `prohori-0.1.0-linux-x64.tar.gz` (needs GTK 3) | Extract it and run `prohori-0.1.0-linux-x64/prohori` |
 
 To uninstall: `sudo apt remove prohori`. Your history and quarantine stay in
 `~/.local/share/dev.prohori.prohori/`. **Restore or permanently delete quarantined items
 before removing that folder.**
 
-### macOS and Windows
+### macOS (preview)
 
-Not yet available. The release workflow exists but has never run.
+1. Unzip `prohori-0.1.0-macos-unsigned.zip` and move **Prohori** to Applications.
+2. The app is not notarized yet, so the first time, right-click it and choose **Open** (or
+   allow it in System Settings › Privacy & Security).
+
+Detection, Explorer, Insights and rules work; cleanup is turned off until Prohori can check
+for running tools on macOS.
+
+### Windows 10/11 (preview)
+
+1. Unzip `prohori-0.1.0-windows-x64-unsigned.zip` to a folder of your choice.
+2. Run `prohori.exe`. The app is not code-signed yet, so SmartScreen may warn: choose
+   **More info** › **Run anyway**.
+
+Detection, Explorer, Insights and rules work; cleanup is turned off on Windows.
+
+### Build from source
+
+See [Development](#development).
 
 ## Using Prohori
 
@@ -317,16 +335,17 @@ scripts/             quality gates, dependency scan, benchmarks, packaging
 |---|---|
 | Phases 0–5: scanner, detectors, safe cleanup, ecosystem detectors, insights, rules, scheduling | **Done**, verified on Linux |
 | Phase 6: security review, dependency scan, benchmarks, accessibility, Linux packages | **Done** on Linux |
-| macOS-style interface (ADR-0016) | **Done** on Linux; macOS menu bar, title bar and system font not yet run on a Mac |
+| macOS-style interface (ADR-0016), vault-door app icon | **Done** on Linux; macOS menu bar, title bar and system font not yet run on a Mac |
+| **Release 0.1.0** | **Published** for Linux (verified), macOS and Windows (previews), unsigned |
 | Detector SDK for third-party detectors | Design only |
 
-### Release blockers
+### Open before a fully supported release
 
-| # | Blocker | Owner |
+| # | Item | Owner |
 |---|---|---|
 | B-2 | Real maintainer identity for packages | Project owner |
 | B-3 | Release signing keys (GPG, Apple Developer ID, Authenticode) | Project owner |
-| B-4 | Launch and verify macOS and Windows (they build and pass tests in CI) | Engineering |
+| B-4 | Launch and verify macOS and Windows, and enable cleanup there | Engineering |
 | B-5 | Measure memory on GPU hardware (target < 250 MB) | Engineering |
 | B-6 | Independent review of `prohori_quarantine` | Reviewer other than the author |
 | B-7 | Manual screen-reader pass | Engineering |
