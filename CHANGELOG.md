@@ -2,10 +2,11 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-03
 
-First release candidate. **Verified on Linux only.** macOS and Windows are scaffolded but have
-not been built or tested. See `docs/release/RELEASE_CHECKLIST.md` for what blocks a release.
+First public release. **Linux is verified.** macOS and Windows are previews: they build and
+pass every automated test in CI but have not been launched by hand, and cleanup is disabled
+on both. Packages are not code-signed yet. See `docs/release/notes/v0.1.0.md`.
 
 ### Added
 - Read-only folder scanner: streaming progress, cancellation, symlink, mount and hard-link
@@ -26,6 +27,14 @@ not been built or tested. See `docs/release/RELEASE_CHECKLIST.md` for what block
   appearance. Inter font on Linux and Windows (SIL OFL 1.1).
 - Keyboard navigation; labelled controls; WCAG AA text contrast in both appearances.
 - Linux tarball and `.deb` packaging with checksums and optional GPG signatures.
+
+### Design
+- macOS-style interface (ADR-0016) and a new vault-door app icon on every platform.
+
+### Platforms and CI
+- CI builds the app and runs every Rust and Flutter test on Linux, macOS and Windows.
+- The release workflow publishes Linux (`.deb`, tarball), macOS and Windows packages with one
+  `SHA256SUMS` when a `v*` tag is pushed.
 
 ### Licensing
 - Open source under the Apache License 2.0 (`LICENSE`, `NOTICE`).

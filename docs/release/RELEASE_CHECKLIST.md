@@ -3,7 +3,13 @@
 Status of release readiness for **0.1.0** as of 2026-11-30. Each line says whether it is
 **done** (with evidence), **open**, or **blocked** on an owner decision.
 
-## Blockers (must be resolved before any public release)
+## Release history
+
+| Version | Date | Scope |
+|---|---|---|
+| 0.1.0 | 2026-12-03 | First public release, published by `.github/workflows/release.yml` from tag `v0.1.0`. Linux verified; macOS and Windows previews (cleanup off); all packages unsigned. Released at the owner's request with B-2, B-3 and B-4..B-7 still open. |
+
+## Blockers (to resolve before a fully supported release)
 
 | # | Item | State | Notes |
 |---|---|---|---|

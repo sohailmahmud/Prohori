@@ -6,13 +6,14 @@ you can undo. It never deletes anything unless you delete it from quarantine you
 
 Prohori works fully offline. It has no account, no telemetry and makes no network requests.
 
-> Version 0.1.0 is verified on **Linux** only.
+> Version 0.1.0: Linux is verified. macOS and Windows are previews with cleanup turned off;
+> see the [README](../../README.md#installation) for installing them.
 
 ## Install (Linux)
 
 - **Debian/Ubuntu:** `sudo apt install ./prohori_0.1.0_amd64.deb`, then start **Prohori** from
   your app menu or run `prohori`.
-- **Any distribution:** extract `prohori-0.1.0-linux-x64.tar.gz` and run `bundle/prohori`.
+- **Any distribution:** extract `prohori-0.1.0-linux-x64.tar.gz` and run `prohori-0.1.0-linux-x64/prohori`.
   It needs GTK 3.
 
 Check the download first: `sha256sum -c SHA256SUMS`, and if `.asc` files are provided,
