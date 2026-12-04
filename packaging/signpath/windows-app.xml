@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "windows-app" (paste into SignPath).
+     Input: the Flutter Release folder uploaded as a GitHub artifact (ZIP root).
+     Signs only Prohori's own executable, with metadata restrictions as the
+     SignPath Foundation requires. Upstream DLLs (Flutter engine, plugins) are
+     not listed and are not signed with the Foundation certificate. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="prohori.exe" product-name="Prohori" product-version="${version}"
+             company-name="The Prohori Authors" original-filename="prohori.exe">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

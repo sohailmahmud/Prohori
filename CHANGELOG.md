@@ -2,6 +2,19 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.1] - Unreleased
+
+### Added
+- Windows installer (`prohori-<version>-windows-x64-setup.exe`, Inno Setup): per-user install
+  without an administrator prompt, Start menu entry, optional desktop icon, uninstaller.
+  Uninstalling never removes Prohori's data or quarantine.
+- Windows code signing through SignPath (free for open source), set up in the release
+  workflow; it switches on once the SignPath Foundation approves the project. Code signing
+  policy: `docs/release/CODE_SIGNING.md`.
+
+### Changed
+- Windows file properties now show product "Prohori" and publisher "The Prohori Authors".
+
 ## [0.1.0] - 2026-12-03
 
 First public release. **Linux is verified.** macOS and Windows are previews: they build and
