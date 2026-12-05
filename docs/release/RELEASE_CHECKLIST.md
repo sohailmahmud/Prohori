@@ -47,14 +47,19 @@ Status of release readiness for **0.1.0** as of 2026-11-30. Each line says wheth
 | App icon on all three platforms | `packaging/icons/` |
 | User guide, changelog, security policy | `docs/user/USER_GUIDE.md`, `CHANGELOG.md`, `SECURITY.md` |
 
-## Release steps (once the blockers are resolved)
+## Release steps
 
-1. Update `version:` in `apps/desktop/pubspec.yaml` and the `CHANGELOG.md` heading.
-2. Run `scripts/check.sh --integration --deps` on Linux; confirm CI is green on all platforms.
-3. Run the Rust tests as an unprivileged user to cover permission tests (see `CLAUDE.md`).
-4. Run `scripts/bench_app.sh` on target hardware and record the results.
-5. Run the **Release artifacts** workflow (Actions → manual dispatch) with signing secrets set.
-6. Download the artifacts; verify `SHA256SUMS` and signatures (`gpg --verify`, `codesign -dv --verify`,
-   `spctl -a -vv`, `signtool verify /pa`).
-7. Install each package on a clean machine; launch; run one scan; quit; uninstall.
-8. Tag the commit `v<version>` and publish the release with the checksums.
+1. Bump `version:` in `apps/desktop/pubspec.yaml` and `version` in `Cargo.toml`
+   (`[workspace.package]`); add the `CHANGELOG.md` entry and `docs/release/notes/v<version>.md`.
+2. Update the README's download buttons and links (top of `README.md`, and the file names in
+   *Installation* and *For teams and organizations*) to the new version's file names. Drop
+   `-unsigned` from Windows names once SignPath signing is active.
+3. Run `scripts/check.sh --integration --deps` on Linux and the Rust tests as an unprivileged
+   user (see `CLAUDE.md`); merge only with CI green on all platforms.
+4. Start **Actions › Release › Run workflow** on `main` with tag `v<version>`. It runs every gate,
+   builds all platforms, creates the tag on the commit it built and publishes the release with
+   `SHA256SUMS`. With SignPath configured, approve the two signing requests in SignPath.
+5. Check the published files: `SHA256SUMS`, and signatures where configured
+   (`Get-AuthenticodeSignature` / `signtool verify /pa`, `codesign -dv --verify`, `gpg --verify`).
+6. Install each package on a clean machine; launch; run one scan; quit; uninstall.
+7. Date the `CHANGELOG.md` entry and add the version to *Release history* above.

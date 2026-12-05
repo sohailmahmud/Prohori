@@ -32,10 +32,10 @@ AppPublisherURL=https://github.com/sohailmahmud/Prohori
 AppSupportURL=https://github.com/sohailmahmud/Prohori/issues
 AppUpdatesURL=https://github.com/sohailmahmud/Prohori/releases
 AppCopyright=Copyright (C) 2026 The Prohori Authors
-; Per-user install by default (no administrator prompt); the user may choose
-; an all-users install in the first dialog.
+; Per-user install by default (no administrator prompt); the user may choose an
+; all-users install in the first dialog, or IT can pass /ALLUSERS or /CURRENTUSER.
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
+PrivilegesRequiredOverridesAllowed=commandline dialog
 DefaultDirName={autopf}\Prohori
 DisableProgramGroupPage=yes
 ArchitecturesAllowed=x64compatible
