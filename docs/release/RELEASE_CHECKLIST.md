@@ -8,6 +8,7 @@ Status of release readiness for **0.1.0** as of 2026-11-30. Each line says wheth
 | Version | Date | Scope |
 |---|---|---|
 | 0.1.0 | 2026-12-03 | First public release, published by `.github/workflows/release.yml` from tag `v0.1.0`. Linux verified; macOS and Windows previews (cleanup off); all packages unsigned. Released at the owner's request with B-2, B-3 and B-4..B-7 still open. |
+| 0.1.1 | 2026-12-05 | Adds the Windows installer (Inno Setup). Published from Actions › Release › Run workflow (tag `v0.1.1`, commit `4460c6d`). Windows files unsigned until SignPath is approved and configured (`docs/release/CODE_SIGNING.md`). |
 
 ## Blockers (to resolve before a fully supported release)
 
