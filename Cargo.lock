@@ -606,7 +606,7 @@ dependencies = [
 
 [[package]]
 name = "prohori_adapters"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde_json",
  "tempfile",
@@ -614,14 +614,14 @@ dependencies = [
 
 [[package]]
 name = "prohori_analyzer"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "prohori_core",
 ]
 
 [[package]]
 name = "prohori_bridge"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "flutter_rust_bridge",
@@ -640,7 +640,7 @@ dependencies = [
 
 [[package]]
 name = "prohori_classifier"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "prohori_core",
  "prohori_filesystem",
@@ -649,7 +649,7 @@ dependencies = [
 
 [[package]]
 name = "prohori_cleanup"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "prohori_classifier",
  "prohori_core",
@@ -663,14 +663,14 @@ dependencies = [
 
 [[package]]
 name = "prohori_core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "prohori_database"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "prohori_core",
  "rusqlite",
@@ -679,7 +679,7 @@ dependencies = [
 
 [[package]]
 name = "prohori_discovery"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "prohori_classifier",
  "prohori_core",
@@ -690,7 +690,7 @@ dependencies = [
 
 [[package]]
 name = "prohori_filesystem"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "prohori_core",
  "tempfile",
@@ -698,14 +698,14 @@ dependencies = [
 
 [[package]]
 name = "prohori_platform"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "tempfile",
 ]
 
 [[package]]
 name = "prohori_quarantine"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "prohori_core",
  "rustix",
@@ -714,7 +714,7 @@ dependencies = [
 
 [[package]]
 name = "prohori_scanner"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "prohori_analyzer",
  "prohori_core",

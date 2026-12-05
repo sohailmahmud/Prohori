@@ -4,8 +4,9 @@
 #   - Actions › Release › Run workflow on `main` with "tag" set to `v<version>`;
 #     the workflow then creates the tag on the commit it built.
 # Running it by hand with no tag builds the packages without publishing.
-# Signing steps run only when their secrets are configured; otherwise artifacts
-# are named "-unsigned" (the macOS app is ad-hoc signed).
+# Signing runs only when configured: Windows through SignPath (see
+# docs/release/CODE_SIGNING.md), macOS and Linux through their secrets.
+# Otherwise artifacts are named "-unsigned" (the macOS app is ad-hoc signed).
 name: Release
 
 on:
@@ -108,8 +109,17 @@ jobs:
   windows:
     needs: checks
     runs-on: windows-2022
+    permissions:
+      contents: read
+      actions: read   # SignPath fetches the unsigned artifacts from this run
     env:
-      HAS_CERT: ${{ secrets.WINDOWS_CERTIFICATE_PFX != '' }}
+      # Signing goes through SignPath (docs/release/CODE_SIGNING.md). Without it
+      # the installer and zip are built unsigned and named "-unsigned".
+      HAS_SIGNPATH: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+      APP_DIR: apps/desktop/build/windows/x64/runner/Release
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
@@ -118,27 +128,98 @@ jobs:
       - working-directory: apps/desktop
         run: flutter build windows --release
       - name: Add license files
-        shell: pwsh
-        run: Copy-Item LICENSE, NOTICE apps/desktop/build/windows/x64/runner/Release/
-      - name: Sign (only with secrets)
-        if: env.HAS_CERT == 'true'
-        shell: pwsh
-        env:
-          PFX: ${{ secrets.WINDOWS_CERTIFICATE_PFX }}
-          PFX_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: Copy-Item LICENSE, NOTICE $env:APP_DIR
+      - name: Versions
+        id: v
         run: |
-          [IO.File]::WriteAllBytes("cert.pfx", [Convert]::FromBase64String($env:PFX))
-          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Select-Object -Last 1
-          Get-ChildItem apps/desktop/build/windows/x64/runner/Release -Include *.exe,*.dll -Recurse |
-            ForEach-Object { & $signtool.FullName sign /f cert.pfx /p $env:PFX_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $_.FullName }
-      - name: Zip
-        shell: pwsh
+          $full = (Select-String -Path apps/desktop/pubspec.yaml -Pattern '^version: (\S+)').Matches[0].Groups[1].Value
+          $short = $full.Split('+')[0]
+          $build = if ($full.Contains('+')) { $full.Split('+')[1] } else { '0' }
+          "full=$full" >> $env:GITHUB_OUTPUT
+          "short=$short" >> $env:GITHUB_OUTPUT
+          "numeric=$short.$build" >> $env:GITHUB_OUTPUT
+
+      # 1. Sign Prohori's own executable (SignPath, manual approval).
+      - name: Upload app for signing
+        if: env.HAS_SIGNPATH == 'true'
+        id: app-unsigned
+        uses: actions/upload-artifact@v4
+        with: { name: signpath-windows-app, path: "${{ env.APP_DIR }}/" }
+      - name: Sign app (SignPath)
+        if: env.HAS_SIGNPATH == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'prohori' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: windows-app
+          github-artifact-id: ${{ steps.app-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-app
+          parameters: |
+            version: ${{ toJSON(steps.v.outputs.full) }}
+      - name: Use signed app
+        if: env.HAS_SIGNPATH == 'true'
         run: |
-          $version = (Select-String -Path apps/desktop/pubspec.yaml -Pattern '^version: ([0-9.]+)').Matches[0].Groups[1].Value
-          $suffix = if ($env:HAS_CERT -eq "true") { "" } else { "-unsigned" }
+          Remove-Item -Recurse -Force $env:APP_DIR
+          Move-Item signed-app $env:APP_DIR
+          $sig = Get-AuthenticodeSignature "$env:APP_DIR/prohori.exe"
+          "prohori.exe signature: $($sig.Status) $($sig.SignerCertificate.Subject)"
+          if ($sig.Status -ne 'Valid') { throw "prohori.exe is not validly signed" }
+
+      # 2. Build the installer from the (signed) app.
+      - name: Build installer (Inno Setup)
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          New-Item -ItemType Directory -Force installer | Out-Null
+          & $iscc /DAppVersion=${{ steps.v.outputs.short }} /DAppVersionFull=${{ steps.v.outputs.full }} `
+            /DAppVersionNumeric=${{ steps.v.outputs.numeric }} "/DAppDir=$PWD\$env:APP_DIR" `
+            "/O$PWD\installer" packaging\windows\prohori.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+
+      # 3. Sign the installer (SignPath, manual approval).
+      - name: Upload installer for signing
+        if: env.HAS_SIGNPATH == 'true'
+        id: installer-unsigned
+        uses: actions/upload-artifact@v4
+        with: { name: signpath-windows-installer, path: installer/ }
+      - name: Sign installer (SignPath)
+        if: env.HAS_SIGNPATH == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'prohori' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: windows-installer
+          github-artifact-id: ${{ steps.installer-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-installer
+          parameters: |
+            version: ${{ toJSON(steps.v.outputs.full) }}
+      - name: Use signed installer
+        if: env.HAS_SIGNPATH == 'true'
+        run: |
+          Remove-Item -Recurse -Force installer
+          Move-Item signed-installer installer
+          Get-ChildItem installer/*.exe | ForEach-Object {
+            $sig = Get-AuthenticodeSignature $_.FullName
+            "$($_.Name) signature: $($sig.Status) $($sig.SignerCertificate.Subject)"
+            if ($sig.Status -ne 'Valid') { throw "$($_.Name) is not validly signed" }
+          }
+
+      - name: Package
+        run: |
+          $v = "${{ steps.v.outputs.short }}"
+          $suffix = if ($env:HAS_SIGNPATH -eq "true") { "" } else { "-unsigned" }
           New-Item -ItemType Directory -Force dist | Out-Null
-          Compress-Archive -Path apps/desktop/build/windows/x64/runner/Release/* -DestinationPath "dist/prohori-$version-windows-x64$suffix.zip"
-          Get-FileHash dist/*.zip -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content dist/SHA256SUMS
+          Copy-Item "installer/prohori-$v-windows-x64-setup.exe" "dist/prohori-$v-windows-x64-setup$suffix.exe"
+          Compress-Archive -Path "$env:APP_DIR/*" -DestinationPath "dist/prohori-$v-windows-x64$suffix.zip"
+          Get-ChildItem dist
       - uses: actions/upload-artifact@v4
         with: { name: prohori-windows, path: dist/ }
 
@@ -162,7 +243,7 @@ jobs:
           [ "$TAG" = "v$VERSION" ] || { echo "tag $TAG != v$VERSION"; exit 1; }
           echo "TAG=$TAG" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
-        with: { path: artifacts }
+        with: { path: artifacts, pattern: "prohori-*" }
       - name: Collect files and checksums
         run: |
           mkdir dist

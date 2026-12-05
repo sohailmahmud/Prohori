@@ -71,6 +71,16 @@ jobs:
             macOS) flutter build macos --release ;;
             Windows) flutter build windows --release ;;
           esac
+      - name: Build Windows installer (unsigned check)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: .
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          & $iscc /DAppVersion=0.0.0-ci /DAppVersionNumeric=0.0.0.0 "/O$PWD\installer-check" packaging\windows\prohori.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          Get-ChildItem installer-check
       - name: Integration tests (real engine, synthetic fixtures, fake HOME for detection)
         if: runner.os == 'Linux'
         working-directory: .

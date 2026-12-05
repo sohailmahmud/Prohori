@@ -29,6 +29,8 @@ Product brief: `docs/product/MASTER_PROMPT.md`. Current phase and status: `READM
 - Release status and blockers: `docs/release/RELEASE_CHECKLIST.md`. Prohori is open source under Apache-2.0 (public repo).
 - Dependency changed (`Cargo.lock`): `python3 scripts/third_party_licenses.py` regenerates the bundled Rust notices (a gate checks it).
   New dependencies must have an Apache-2.0-compatible permissive license; no copyleft.
+- Windows installer: `packaging/windows/prohori.iss` (Inno Setup, built in CI). Windows signing goes through SignPath
+  (`docs/release/CODE_SIGNING.md`, configs in `packaging/signpath/`); only sign our own binaries, keep metadata restrictions.
 - Bridge API changed (`crates/prohori_bridge/src/api`): `cd apps/desktop && flutter_rust_bridge_codegen generate` (codegen 2.13.0).
 - Flutter is 3.50.1. Material is imported from `package:material_ui/material_ui.dart`.
 - UI follows Apple HIG (ADR-0016): style through `lib/app/theme.dart` tokens and shared widgets, use `CupertinoIcons`,

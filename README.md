@@ -41,6 +41,7 @@ space only through a reversible, approval-gated quarantine.
 - [Development](#development)
 - [Project status](#project-status)
 - [Documentation](#documentation)
+- [Code signing policy](#code-signing-policy)
 - [Contributing, security and license](#contributing-security-and-license)
 
 ---
@@ -139,7 +140,7 @@ Every location and classification is backed by a cited source in the
 |---|---|---|---|---|
 | **Linux x64** (Ubuntu 24.04) | ✅ | ✅ unit, widget, end-to-end | `.deb` and tarball, verified install and launch | **Verified** |
 | **macOS** | ✅ in CI | ✅ unit and widget in CI | Zipped `.app` (ad-hoc signed; Developer ID and notarization hooks ready) | **Preview**: not yet launched by hand. Cleanup off until a process check exists |
-| **Windows 10/11** | ✅ in CI | ✅ unit and widget in CI | Zipped app folder (Authenticode hook ready) | **Preview**: not yet launched by hand. Cleanup off |
+| **Windows 10/11** | ✅ in CI | ✅ unit and widget in CI | Installer (Inno Setup) and zip; SignPath signing set up, pending approval | **Preview**: not yet launched by hand. Cleanup off |
 
 Prohori does not claim a platform works until it has been built and tested there.
 Details: [Platform support](docs/platform/PLATFORM_SUPPORT.md).
@@ -154,7 +155,7 @@ Details: [Platform support](docs/platform/PLATFORM_SUPPORT.md).
 | **External tools** | Only through fixed, read-only arguments: no shell, an allow-listed environment and a timeout ([ADR-0013](docs/decisions/0013-read-only-cli-adapters.md)). |
 | **Supply chain** | Every locked Rust crate and Dart package is checked against OSV.dev in CI; 237 packages, no known vulnerabilities at the last scan. |
 | **Review** | Phase 6 security review fixed two issues; open items are tracked ([Security review](docs/security/SECURITY_REVIEW.md), [Threat model](docs/security/THREAT_MODEL.md)). |
-| **Release integrity** | `SHA256SUMS` and detached GPG signatures for Linux packages; codesign, notarization and Authenticode hooks for macOS and Windows. |
+| **Release integrity** | One `SHA256SUMS` per release; Windows signing through SignPath ([policy](#code-signing-policy)); GPG signatures for Linux and Developer ID notarization for macOS when their keys are configured. |
 
 ## Performance
 
@@ -215,9 +216,14 @@ for running tools on macOS.
 
 ### Windows 10/11 (preview)
 
-1. Unzip `prohori-0.1.0-windows-x64-unsigned.zip` to a folder of your choice.
-2. Run `prohori.exe`. The app is not code-signed yet, so SmartScreen may warn: choose
-   **More info** › **Run anyway**.
+- **Installer** (from the next release): run `prohori-<version>-windows-x64-setup.exe`. It installs
+  for your user without an administrator prompt, adds a Start menu entry, and can be removed
+  from **Settings › Apps**. Uninstalling never removes your Prohori data or quarantine.
+- **Portable** (0.1.0): unzip `prohori-0.1.0-windows-x64-unsigned.zip` and run `prohori.exe`.
+
+Until code signing is active, Windows files are unsigned and SmartScreen may warn: choose
+**More info** › **Run anyway**. Signing is set up through SignPath and switches on once
+approved; see the [code signing policy](#code-signing-policy).
 
 Detection, Explorer, Insights and rules work; cleanup is turned off on Windows.
 
@@ -363,6 +369,22 @@ the [changelog](CHANGELOG.md).
 | **Engineering** | [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) · [Module boundaries](docs/architecture/MODULE_BOUNDARIES.md) · [ADRs](docs/decisions/) · [Platform support](docs/platform/PLATFORM_SUPPORT.md) |
 | **Quality** | [Test strategy](docs/testing/TEST_STRATEGY.md) · [Performance](docs/testing/PERFORMANCE.md) · [Accessibility](docs/testing/ACCESSIBILITY.md) |
 | **Release** | [Release checklist](docs/release/RELEASE_CHECKLIST.md) |
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org).
+
+Windows releases are signed through SignPath once the project's application is approved; until
+then they are published unsigned and named `-unsigned`. Only binaries built from this
+repository by GitHub Actions are signed, and every signing request is approved by hand.
+
+- **Committers and reviewers:** [repository collaborators](https://github.com/sohailmahmud/Prohori/graphs/contributors)
+- **Approvers:** [repository owner](https://github.com/sohailmahmud)
+- **Privacy:** this program will not transfer any information to other networked systems
+  unless specifically requested by the user or the person installing or operating it.
+
+Full policy, process and setup: [docs/release/CODE_SIGNING.md](docs/release/CODE_SIGNING.md).
 
 ## Contributing, security and license
 

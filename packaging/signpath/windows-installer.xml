@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "windows-installer" (paste into SignPath).
+     Input: the Inno Setup installer (built from the already-signed app)
+     uploaded as a GitHub artifact (ZIP root). -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="prohori-*-windows-x64-setup.exe" product-name="Prohori"
+             product-version="${version}" company-name="The Prohori Authors">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>
