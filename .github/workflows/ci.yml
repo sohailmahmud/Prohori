@@ -19,7 +19,7 @@ jobs:
     name: Known vulnerabilities (OSV.dev)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: python3 scripts/osv_scan.py
       - name: Third-party license notices are up to date
         run: python3 scripts/third_party_licenses.py --check
@@ -32,7 +32,7 @@ jobs:
         os: [ubuntu-24.04, macos-latest, windows-2022]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Toolchain (from rust-toolchain.toml)
         run: rustup show
       - run: cargo fmt --all -- --check
@@ -50,7 +50,7 @@ jobs:
       run:
         working-directory: apps/desktop
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
