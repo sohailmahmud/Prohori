@@ -48,7 +48,7 @@ jobs:
           PROHORI_SIGNING_KEY: ${{ secrets.LINUX_GPG_KEY_ID }}
           PROHORI_MAINTAINER: ${{ vars.PROHORI_MAINTAINER }}
         run: scripts/package_linux.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: prohori-linux, path: dist/ }
 
   macos:
@@ -103,7 +103,7 @@ jobs:
           mkdir -p dist
           ditto -c -k --keepParent apps/desktop/build/macos/Build/Products/Release/Prohori.app "dist/prohori-$VERSION-macos$SUFFIX.zip"
           (cd dist && shasum -a 256 *.zip > SHA256SUMS)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: prohori-macos, path: dist/ }
 
   windows:
@@ -143,7 +143,7 @@ jobs:
       - name: Upload app for signing
         if: env.HAS_SIGNPATH == 'true'
         id: app-unsigned
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: signpath-windows-app, path: "${{ env.APP_DIR }}/" }
       - name: Sign app (SignPath)
         if: env.HAS_SIGNPATH == 'true'
@@ -184,7 +184,7 @@ jobs:
       - name: Upload installer for signing
         if: env.HAS_SIGNPATH == 'true'
         id: installer-unsigned
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: signpath-windows-installer, path: installer/ }
       - name: Sign installer (SignPath)
         if: env.HAS_SIGNPATH == 'true'
@@ -220,7 +220,7 @@ jobs:
           Copy-Item "installer/prohori-$v-windows-x64-setup.exe" "dist/prohori-$v-windows-x64-setup$suffix.exe"
           Compress-Archive -Path "$env:APP_DIR/*" -DestinationPath "dist/prohori-$v-windows-x64$suffix.zip"
           Get-ChildItem dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: prohori-windows, path: dist/ }
 
   publish:
