@@ -242,7 +242,7 @@ jobs:
           VERSION=$(sed -n 's/^version: \([0-9.]*\).*/\1/p' apps/desktop/pubspec.yaml)
           [ "$TAG" = "v$VERSION" ] || { echo "tag $TAG != v$VERSION"; exit 1; }
           echo "TAG=$TAG" >> "$GITHUB_ENV"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { path: artifacts, pattern: "prohori-*" }
       - name: Collect files and checksums
         run: |
