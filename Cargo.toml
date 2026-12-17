@@ -37,7 +37,7 @@ prohori_scanner = { path = "crates/prohori_scanner" }
 prohori_database = { path = "crates/prohori_database" }
 
 thiserror = "2.0.21"
-rusqlite = { version = "0.43.0", features = ["bundled"] }
+rusqlite = { version = "0.44.0", features = ["bundled"] }
 tempfile = "3.27.0"
 anyhow = "1"
 serde_json = "1.0.154"
